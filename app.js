@@ -2332,12 +2332,12 @@ function heroLeagueCopy(league) {
 
 async function renderModeHeroCopy(league) {
   if (!els.heroCopy || PAGE !== "current" || isPreseasonMode() || isDraftCompletePreview() || isHistoricalCurrentPreview()) return;
-  if (thanksgivingWeekendDate()) return;
+  const holiday = thanksgivingWeekendDate();
   const label = nflData?.mode?.label;
-  if (!["Tuesday", "Wednesday", "Friday", "Saturday", "Sunday", "Monday"].includes(label)) return;
+  if (!holiday && !["Tuesday", "Wednesday", "Friday", "Saturday", "Sunday", "Monday"].includes(label)) return;
   setHeroCopyLoading();
   try {
-    const modeCopy = await asyncModeHeroCopy();
+    const modeCopy = await (holiday ? currentWeekTopPprCopy() : asyncModeHeroCopy());
     setHeroCopy(modeCopy || "");
   } catch (error) {
     console.warn("Mode hero copy unavailable.", error);
@@ -2539,21 +2539,20 @@ async function saturdayTopPprAndSnfCopy() {
   return [topPlayerText, snfText].filter(Boolean).join("\n");
 }
 
+async function currentWeekTopPprCopy() {
+  const [leader] = await topPprPlayersForWeek(currentWeek, null, 1);
+  return leader ? topPprLeaderCopy(`Top Week ${currentWeek} Player So Far`, leader) : "";
+}
+
 async function sundayTopPprAndSnfCopy() {
-  const topPlayer = await topPprPlayersForWeek(currentWeek, null, 1);
+  const topPlayerText = await currentWeekTopPprCopy();
   const snfText = saturdayFootballCopy(nflData?.events || []);
-  const topPlayerText = topPlayer.length
-    ? topPprLeaderCopy(`Top Week ${currentWeek} Player So Far`, topPlayer[0])
-    : "";
   return [topPlayerText, snfText].filter(Boolean).join("\n");
 }
 
 async function mondayTopPprAndMnfCopy() {
-  const topPlayer = await topPprPlayersForWeek(currentWeek, null, 1);
+  const topPlayerText = await currentWeekTopPprCopy();
   const mnfText = mondayFootballCopy(nflData?.events || []);
-  const topPlayerText = topPlayer.length
-    ? topPprLeaderCopy(`Top Week ${currentWeek} Player So Far`, topPlayer[0])
-    : "";
   return [topPlayerText, mnfText].filter(Boolean).join("\n");
 }
 
