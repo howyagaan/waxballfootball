@@ -519,6 +519,46 @@ body[data-theme="midweek"] .hero {
   display: block;
 }
 
+.hero-scorer-recap-title {
+  margin-bottom: .45rem;
+  color: var(--ink);
+  font-size: .85rem;
+  font-weight: 800;
+}
+.hero-top-scorer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .25rem .8rem;
+  margin-bottom: .65rem;
+  padding: .75rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: linear-gradient(110deg, var(--panel-2), var(--panel));
+  line-height: 1.25;
+  white-space: normal;
+}
+.hero-top-scorer-label {
+  grid-column: 1 / -1;
+  color: var(--teal);
+  font-size: .72rem;
+  font-weight: 850;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.hero-top-scorer-name {
+  color: var(--ink);
+  font-size: clamp(1.05rem, 3vw, 1.35rem);
+  overflow-wrap: anywhere;
+}
+.hero-top-scorer-points {
+  color: var(--teal);
+  font-size: clamp(.95rem, 3vw, 1.2rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.hero-top-scorer-details { grid-column: 1 / -1; font-size: .85rem; }
+
 .hero-lineup-status {
   font-weight: 850;
   white-space: nowrap;

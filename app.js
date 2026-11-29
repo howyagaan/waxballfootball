@@ -2368,10 +2368,30 @@ function setHeroCopy(copy) {
     if (/^(TNF|SNF|MNF) game:|^Next NFL game:/.test(line)) {
       lineElement.classList.add("hero-game-preview-line");
     }
-    const statusPattern = /\[\[(STARTED|BENCHED|UNROSTERED|WIN|LOSS|DRAW)\]\]/g;
+    if (line === "Previous week top PPR players:") lineElement.classList.add("hero-scorer-recap-title");
+    const scorer = line.match(/^(Top Week \d+ Player So Far|[1-3])[:.] (.+?) \((\d+\.\d{2})\)(.*)$/);
+    let details = lineElement;
     let cursor = 0;
+    if (scorer) {
+      const [, title, name, points] = scorer;
+      lineElement.classList.add("hero-top-scorer");
+      const label = document.createElement("span");
+      label.className = "hero-top-scorer-label";
+      label.textContent = /^\d$/.test(title) ? `#${title}` : title;
+      const player = document.createElement("strong");
+      player.className = "hero-top-scorer-name";
+      player.textContent = name;
+      const score = document.createElement("span");
+      score.className = "hero-top-scorer-points";
+      score.textContent = `${points} PPR`;
+      details = document.createElement("span");
+      details.className = "hero-top-scorer-details";
+      lineElement.append(label, player, score, details);
+      cursor = line.length - scorer[4].length;
+    }
+    const statusPattern = /\[\[(STARTED|BENCHED|UNROSTERED|WIN|LOSS|DRAW)\]\]/g;
     for (const match of line.matchAll(statusPattern)) {
-      lineElement.append(document.createTextNode(line.slice(cursor, match.index)));
+      details.append(document.createTextNode(line.slice(cursor, match.index)));
       const status = document.createElement("span");
       const resultLabels = { WIN: "W", LOSS: "L", DRAW: "D" };
       const isResult = Boolean(resultLabels[match[1]]);
@@ -2379,10 +2399,10 @@ function setHeroCopy(copy) {
       status.textContent = isResult
         ? resultLabels[match[1]]
         : `(${match[1][0]}${match[1].slice(1).toLowerCase()})`;
-      lineElement.append(status);
+      details.append(status);
       cursor = match.index + match[0].length;
     }
-    lineElement.append(document.createTextNode(line.slice(cursor)));
+    details.append(document.createTextNode(line.slice(cursor)));
     els.heroCopy.appendChild(lineElement);
   });
   els.heroCopy.hidden = !text;
