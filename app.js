@@ -349,6 +349,14 @@ const DRAFT_COMPLETE_PREVIEW = QUERY_PARAMS.get("preview") === "post-draft";
 const WEEK_COMPLETE_PREVIEW = QUERY_PARAMS.get("preview") === "week-complete";
 const ARTICLES_2026 = [
   {
+    week: 12,
+    headline: "WILLPOWER... ALMOST",
+    url: "./articles/2026/week-12.html",
+    thumbnail: "./assets/articles/2026/week-12/week-12-thumb.jpg",
+    published: true,
+    publishedAt: "2026-12-01",
+  },
+  {
     week: 11,
     headline: "CERO PUNTO UNO",
     url: "./articles/2026/week-11.html",
@@ -2377,7 +2385,9 @@ function setHeroCopy(copy) {
       lineElement.classList.add("hero-top-scorer");
       const label = document.createElement("span");
       label.className = "hero-top-scorer-label";
-      label.textContent = /^\d$/.test(title) ? `#${title}` : title;
+      const ranked = /^\d$/.test(title);
+      if (ranked) lineElement.classList.add("hero-scorer-recap-entry");
+      label.textContent = ranked ? `#${title}` : title;
       const player = document.createElement("strong");
       player.className = "hero-top-scorer-name";
       player.textContent = name;
