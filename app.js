@@ -2373,8 +2373,28 @@ function setHeroCopy(copy) {
   text.split("\n").filter(Boolean).forEach((line) => {
     const lineElement = document.createElement("span");
     lineElement.className = "hero-copy-line";
-    if (/^(TNF|SNF|MNF) game:|^Next NFL game:/.test(line)) {
-      lineElement.classList.add("hero-game-preview-line");
+    const gamePreview = line.match(/^(TNF game|SNF game|MNF game|Next NFL game): (.+?) - (.+)\.$/);
+    if (gamePreview) {
+      const [, kind, matchup, timing] = gamePreview;
+      const titles = {
+        "TNF game": "Thursday Night Football",
+        "SNF game": "Sunday Night Football",
+        "MNF game": "Monday Night Football",
+        "Next NFL game": "Next NFL game",
+      };
+      lineElement.classList.add("hero-game-preview-line", "holiday-feature");
+      const label = document.createElement("span");
+      label.className = "eyebrow hero-game-preview-label";
+      label.textContent = titles[kind];
+      const teams = document.createElement("strong");
+      teams.className = "hero-game-preview-matchup";
+      teams.textContent = matchup;
+      const details = document.createElement("span");
+      details.className = "hero-game-preview-kickoff";
+      details.textContent = timing.replace(" on ", " · ");
+      lineElement.append(label, teams, details);
+      els.heroCopy.appendChild(lineElement);
+      return;
     }
     if (line === "Previous week top PPR players:") lineElement.classList.add("hero-scorer-recap-title");
     const scorer = line.match(/^(Top Week \d+ Player So Far|[1-3])[:.] (.+?) \((\d+\.\d{2})\)(.*)$/);

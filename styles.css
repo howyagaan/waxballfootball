@@ -621,9 +621,20 @@ body[data-theme="midweek"] .hero {
 }
 
 .hero-game-preview-line {
+  margin-top: .65rem;
   color: var(--muted);
-  font-weight: 400;
+  line-height: 1.3;
 }
+.hero-game-preview-label,
+.hero-game-preview-matchup,
+.hero-game-preview-kickoff { display: block; }
+.hero-game-preview-matchup {
+  margin: .25rem 0;
+  color: var(--ink);
+  font-size: clamp(1.75rem, 6vw, 3.25rem);
+  line-height: 1;
+}
+.hero-game-preview-kickoff { margin-top: .55rem; font-size: .95rem; }
 
 .article-manager-name {
   color: var(--article-manager-color);
