@@ -31,6 +31,23 @@
   Object.entries(managerAliases).forEach(([manager, aliases]) => {
     aliases.forEach((alias) => aliasToManager.set(alias, manager));
   });
+  if (document.body.dataset.articleSeason === "2025") {
+    aliasToManager.set("Steeler Virginity", "Christian Engelhardt");
+    aliasToManager.set("Erik Dagoberg", "Erik Ohno Dagoberg");
+    aliasToManager.set("Ricky McFricky", "Erik Ohno Dagoberg");
+    aliasToManager.set("Donna Engelhardt", "Erik Ohno Dagoberg");
+    aliasToManager.set("fantasyboy12345", "Jacob Moskovitz");
+    aliasToManager.set("Jakob", "Jakob Cooper");
+    aliasToManager.set("PapiCoop", "Jakob Cooper");
+    aliasToManager.set("BlueBalls", "Miles Blue");
+    aliasToManager.set("Daddy Campbell", "Miles Elliot");
+    aliasToManager.set("EvianDon", "Milo Manheim");
+    aliasToManager.set("Dickless Cameltoe", "Nic Hamilton");
+    aliasToManager.set("Trav Rogers", "Travis Roy Rogers");
+    aliasToManager.set("yumyucker", "Travis Roy Rogers");
+    aliasToManager.set("Willy Price", "Will Price");
+    aliasToManager.set("Leaping Jesters", "Will Price");
+  }
   const escapedAliases = [...aliasToManager.keys()]
     .sort((a, b) => b.length - a.length)
     .map((alias) => alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
@@ -77,8 +94,15 @@
     });
   }
 
-  colorManagerNames();
-  new MutationObserver(() => colorManagerNames()).observe(document.querySelector(".wax-article-page") || document.body, {
+  window.waxballManagerColor = (manager) => {
+    const color = Object.hasOwn(managerColors, manager) ? managerColors[manager] : null;
+    return color ? `rgb(${color})` : null;
+  };
+
+  const article = document.querySelector(".wax-article-page");
+  if (!article) return;
+  colorManagerNames(article);
+  new MutationObserver(() => colorManagerNames(article)).observe(article, {
     childList: true,
     subtree: true,
   });

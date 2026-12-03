@@ -5132,6 +5132,37 @@ select {
   line-height: 1.35;
 }
 
+.manager-rank-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.manager-rank-toggle {
+  max-width: 100%;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid rgba(0, 206, 190, 0.55);
+  border-radius: 999px;
+  background: rgba(0, 206, 190, 0.12);
+  color: var(--teal);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.manager-rank-toggle:hover,
+.manager-rank-toggle:focus-visible {
+  background: rgba(0, 206, 190, 0.22);
+  border-color: var(--teal);
+}
+
 .manager-rank-close {
   position: absolute;
   right: 0.85rem;
@@ -5363,6 +5394,36 @@ select {
 
 .wax-stat-rank-list li {
   cursor: default;
+}
+
+.wax-stat-profile-row-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wax-stat-profile-row-link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.wax-stat-profile-row-link:focus-visible::after {
+  outline: 2px solid var(--teal);
+}
+
+.wax-stat-rank-list .rank-line-share {
+  z-index: 1;
+}
+
+.wax-stat-profile-name-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.wax-stat-profile-name-link:hover,
+.wax-stat-profile-name-link:focus-visible {
+  text-decoration: underline;
 }
 
 .wax-stat-rank-list li:hover,
@@ -6338,6 +6399,11 @@ body[data-page="archive-2024"] .season-notes-grid p {
   color: var(--teal);
   font-size: clamp(1.5rem, 5vw, 2.45rem);
   line-height: 1;
+}
+
+.article-matchup-teams .article-matchup-points {
+  color: var(--ink);
+  font-style: italic;
 }
 
 .article-matchup-teams em {

@@ -210,13 +210,24 @@
   const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const managerDisplayNames = [...new Set([...managers, ...Object.keys(MANAGER_NAME_ALIASES)])]
     .sort((a, b) => b.length - a.length);
+  // Match the whole team name, including the apostrophe used in escaped details.
+  const erikTeamPattern = "Erik *(?:'|’|&#039;|&#39;|&apos;)s Excellent Entourage";
+  const managerNameExclusions = ["Christian McCaffrey", erikTeamPattern].join("|");
   const managerNamePattern = new RegExp(
-    `(^|[^A-Za-z])(${managerDisplayNames.map(escapeRegExp).join("|")})(?=$|[^A-Za-z])`,
+    `(^|[^A-Za-z])(${managerNameExclusions}|${managerDisplayNames.map(escapeRegExp).join("|")})(?=$|[^A-Za-z])`,
     "g"
   );
-  const colorizeManagerNames = (html) => String(html || "").replace(
+  const colorizeManagerNames = (html, profileLinks = []) => String(html || "").replace(
     managerNamePattern,
-    (_match, prefix, label) => `${prefix}${managerNameHtml(MANAGER_NAME_ALIASES[label] || label, label)}`
+    (match, prefix, label) => {
+      if (label.startsWith("Erik") && label.endsWith("Excellent Entourage")) return `${prefix}Erik&#039;s Excellent Entourage`;
+      if (label === "Christian McCaffrey") return match;
+      const manager = MANAGER_NAME_ALIASES[label] || label;
+      const name = managerNameHtml(manager, label);
+      return profileLinks.includes(manager)
+        ? `${prefix}<a class="wax-stat-profile-name-link" href="${managerProfileHref(manager)}">${name}</a>`
+        : prefix + name;
+    }
   );
   const ordinal = (n) => {
     const suffix = n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th";
@@ -1234,8 +1245,8 @@
     const matchupLabel = (row) => `${row.game.managers?.[0]} vs ${row.game.managers?.[1]}`;
     const matchupDetail = (row, value) => `${value} pts • ${gameLabel(row.game)}`;
     statLeaderboards = new Map([
-      ["Highest one-week score", rankedLeaderboard(personalExtremeRows(rows, (row) => row.points, "max"), (row) => row.points, "max", (row) => row.manager, (row) => `${fmt(row.points)} pts • ${gameLabel(row.game)}`)],
-      ["Lowest one-week score", rankedLeaderboard(personalExtremeRows(rows, (row) => row.points, "min"), (row) => row.points, "min", (row) => row.manager, (row) => `${fmt(row.points)} pts • ${gameLabel(row.game)}`)],
+      ["Highest one-week score", rankedLeaderboard(rows, (row) => row.points, "max", (row) => row.manager, (row) => `${fmt(row.points)} pts • ${gameLabel(row.game)}`)],
+      ["Lowest one-week score", rankedLeaderboard(rows, (row) => row.points, "min", (row) => row.manager, (row) => `${fmt(row.points)} pts • ${gameLabel(row.game)}`)],
       ["Lowest score in win", rankedLeaderboard(personalExtremeRows(wins, (row) => row.points, "min"), (row) => row.points, "min", (row) => row.manager, (row) => `${fmt(row.points)} pts • ${gameLabel(row.game)}`)],
       ["Highest score in loss", rankedLeaderboard(personalExtremeRows(losses, (row) => row.points, "max"), (row) => row.points, "max", (row) => row.manager, (row) => `${fmt(row.points)} pts • ${gameLabel(row.game)}`)],
       ["Highest rostered-player PPR week", rankedLeaderboard(playerRows, (row) => row.points, "max", (row) => row.playerName, (row) => `${fmt(row.points)} pts • ${row.manager} • ${gameLabel(row.game)}`)],
@@ -1292,8 +1303,14 @@
     if (popover) popover.hidden = true;
   }
 
+  function managerProfileHref(manager) {
+    const slug = manager.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return `./managers.html#${slug}`;
+  }
+
   function showStatLeaderboard(title) {
-    const rows = statLeaderboards.get(title) || [];
+    const rows = (statLeaderboards.get(title) || []).slice(0, 20);
+    const note = ["Most brutal schedule", "Easiest schedule"].includes(title) ? "Regular season only" : "";
     const selectedManager = filterEl?.value || "";
     let popover = document.querySelector("#wax-stat-leaderboard");
     if (!popover) {
@@ -1311,16 +1328,23 @@
         <button class="share-capture-button" type="button" data-share-capture data-share-title="Wax Stats - ${escapeHtml(title)}">Share</button>
         <p class="eyebrow">Wax Stats leaderboard</p>
         <h3>${escapeHtml(title)}</h3>
+        ${note ? `<p class="manager-rank-note">${escapeHtml(note)}</p>` : ""}
         <ol class="manager-rank-list wax-stat-rank-list">
-          ${rows.map((row) => `
+          ${rows.map((row) => {
+            const profiles = [...new Set(row.managers)].filter((manager) => managers.includes(manager));
+            const [manager] = profiles;
+            const label = colorizeManagerNames(escapeHtml(row.label), profiles.length > 1 ? profiles : []);
+            return `
             <li class="${selectedManager && row.managers.includes(selectedManager) ? "is-active" : ""}" style="${managerRowStyle(row.managers)}">
               <small class="rank-line-title" data-share-only>${escapeHtml(title)}</small>
               <span>${row.rank}</span>
-              <strong>${colorizeManagerNames(escapeHtml(row.label))}</strong>
+              <strong>${profiles.length === 1
+                ? `<a class="wax-stat-profile-row-link" href="${managerProfileHref(manager)}" aria-label="Open ${escapeHtml(manager)} in the Manager Database">${label}</a>`
+                : label}</strong>
               <em>${escapeHtml(row.detail)}</em>
               <button class="share-capture-button rank-line-share" type="button" data-share-capture data-share-title="${escapeHtml(row.label)} - ${escapeHtml(title)}">Share</button>
             </li>
-          `).join("")}
+          `; }).join("")}
         </ol>
       </div>
     `;

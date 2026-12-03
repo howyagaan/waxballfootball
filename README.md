@@ -28,6 +28,14 @@ const CURRENT_LEAGUE_ID = "YOUR_CURRENT_SLEEPER_LEAGUE_ID";
 const ARCHIVE_2025_LEAGUE_ID = "YOUR_ARCHIVE_SLEEPER_LEAGUE_ID";
 ```
 
+## Publishing 2026 articles
+
+Register published articles in `assets/data/articles-2026.js`, the catalog
+used by the homepage, archive, and older article rank pop-ups. Once the
+article's results are available in the standings data, run
+`node scripts/freeze-article-ranks.cjs` to save its publish-date leaderboards.
+The command leaves existing snapshots intact.
+
 ## Data
 
 The page uses Sleeper's public read-only API for:

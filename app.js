@@ -347,104 +347,7 @@ const DATE_PREVIEW = QUERY_PARAMS.get("date");
 const PRESENTATION_PREVIEW = QUERY_PARAMS.get("presentation") || document.body.dataset.presentation || "";
 const DRAFT_COMPLETE_PREVIEW = QUERY_PARAMS.get("preview") === "post-draft";
 const WEEK_COMPLETE_PREVIEW = QUERY_PARAMS.get("preview") === "week-complete";
-const ARTICLES_2026 = [
-  {
-    week: 12,
-    headline: "WILLPOWER... ALMOST",
-    url: "./articles/2026/week-12.html",
-    thumbnail: "./assets/articles/2026/week-12/week-12-thumb.jpg",
-    published: true,
-    publishedAt: "2026-12-01",
-  },
-  {
-    week: 11,
-    headline: "CERO PUNTO UNO",
-    url: "./articles/2026/week-11.html",
-    thumbnail: "./assets/articles/2026/week-11/week11articlecover.png",
-    published: true,
-    publishedAt: "2026-11-24",
-  },
-  {
-    week: 10,
-    headline: "CHRISTIANITY FUCKS!",
-    url: "./articles/2026/week-10.html",
-    thumbnail: "./assets/articles/2026/week-10/week10articlecover.png?v=1",
-    published: true,
-    publishedAt: "2026-11-17",
-  },
-  {
-    week: 9,
-    headline: "EIGHT MILE(S)",
-    url: "./articles/2026/week-9.html",
-    thumbnail: "./assets/articles/2026/week-9/week9articlecover.png?v=1",
-    published: true,
-    publishedAt: "2026-11-10",
-  },
-  {
-    week: 8,
-    headline: "SEVENTH HEAVEN",
-    url: "./articles/2026/week-8.html",
-    thumbnail: "./assets/articles/2026/week-8/week8articlecover.png?v=1",
-    published: true,
-    publishedAt: "2026-11-03",
-  },
-  {
-    week: 7,
-    headline: "50.90 SHADES OF TRAV",
-    url: "./articles/2026/week-7.html",
-    thumbnail: "./assets/articles/2026/week-7/week7articlecover.png?v=2",
-    published: true,
-    publishedAt: "2026-10-27",
-  },
-  {
-    week: 6,
-    headline: "COMEBACK KID KEEPS ON CUMMING",
-    url: "./articles/2026/week-6.html",
-    thumbnail: "./assets/articles/2026/week-6/week6articlecover.png?v=1",
-    published: true,
-    publishedAt: "2026-10-20",
-  },
-  {
-    week: 5,
-    headline: "MILES HIGH CLUB",
-    url: "./articles/2026/week-5.html",
-    thumbnail: "./assets/articles/2026/week-5/week5articlecover.png?v=1",
-    published: true,
-    publishedAt: "2026-10-13",
-  },
-  {
-    week: 4,
-    headline: "COMEBACK KID COMES BACK",
-    url: "./articles/2026/week-4.html",
-    thumbnail: "./assets/articles/2026/week-4/week4articlecover.png?v=1",
-    published: true,
-    publishedAt: "2026-10-06",
-  },
-  {
-    week: 3,
-    headline: "MOMMY AND DADDY ON TOP",
-    url: "./articles/2026/week-3.html",
-    thumbnail: "./assets/articles/2026/week-3/week3articlecover.png?v=1",
-    published: true,
-    publishedAt: "2026-09-29",
-  },
-  {
-    week: 2,
-    headline: "STEEL HIS VIRGINITY!",
-    url: "./articles/2026/week-2.html",
-    thumbnail: "./assets/articles/2026/week-2/week2articlecover.png?v=2",
-    published: true,
-    publishedAt: "2026-09-22",
-  },
-  {
-    week: 1,
-    headline: "STAT FAG GAGS TEA HOUSE DOWN BOOTS IN WEEK 1",
-    url: "./articles/2026/week-1.html",
-    thumbnail: "./assets/articles/2026/week-1/week-1-thumb.jpeg",
-    published: true,
-    publishedAt: "2026-09-15",
-  },
-];
+const ARTICLES_2026 = window.WAXBALL_ARTICLES_2026 || [];
 const PPR_LEADERS_2025 = [
   { name: "Christian McCaffrey", position: "RB", team: "SF" },
   { name: "Puka Nacua", position: "WR", team: "LAR" },
@@ -2418,6 +2321,16 @@ function setHeroCopy(copy) {
       details.className = "hero-top-scorer-details";
       lineElement.append(label, player, score, details);
       cursor = line.length - scorer[4].length;
+      const owner = ranked ? scorer[4].match(/^( - )([^[]+?)(?=\s*(?:\[\[|$))/) : null;
+      const color = owner && window.waxballManagerColor?.(owner[2]);
+      if (color) {
+        const manager = document.createElement("span");
+        manager.className = "article-manager-name";
+        manager.style.setProperty("--article-manager-color", color);
+        manager.textContent = owner[2];
+        details.append(owner[1], manager);
+        cursor += owner[0].length;
+      }
     }
     const statusPattern = /\[\[(STARTED|BENCHED|UNROSTERED|WIN|LOSS|DRAW)\]\]/g;
     for (const match of line.matchAll(statusPattern)) {
