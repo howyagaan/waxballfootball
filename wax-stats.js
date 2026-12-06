@@ -551,6 +551,35 @@
     return includeAll ? rows : tiedRows(rows, (row) => row.pointsAgainst, mode);
   }
 
+  const allPlayTitle = "Best all-play record";
+
+  function completedSeasonAllPlayRows(rows) {
+    const records = new Map();
+    const completedRows = regularSeasonRows(rows).filter((row) => FINAL_FINISH[row.game.season]);
+    for (const weekRows of groupByWeek(completedRows).values()) {
+      for (const row of weekRows) {
+        const { manager, points, game: { season } } = row;
+        const key = `${season}|${manager}`;
+        if (!records.has(key)) records.set(key, { manager, season, wins: 0, losses: 0, ties: 0 });
+        const record = records.get(key);
+        for (const opponent of weekRows) {
+          if (opponent.manager === manager) continue;
+          if (points > opponent.points) record.wins += 1;
+          else if (points < opponent.points) record.losses += 1;
+          else record.ties += 1;
+        }
+      }
+    }
+    return [...records.values()].map((record) => {
+      const { wins, losses, ties } = record;
+      return {
+        ...record,
+        percent: 100 * (wins + ties / 2) / (wins + losses + ties),
+        record: ties ? `${wins}-${losses}-${ties}` : `${wins}-${losses}`,
+      };
+    });
+  }
+
   function seasonPfRows(mode, includeAll = false, completedOnly = false) {
     const rows = [];
     regularSeasonRows(sideRows())
@@ -998,6 +1027,8 @@
     const worstAverage = tiedRows(averages, (row) => row.average, "min");
     const mostSeasonPf = seasonPfRows("max");
     const leastSeasonPf = seasonPfRows("min", false, true);
+    const allPlayRecords = completedSeasonAllPlayRows(rows);
+    const bestAllPlay = tiedRows(allPlayRecords, (row) => row.percent, "max");
     const mostBrutalSchedule = scheduleRows("max");
     const easiestSchedule = scheduleRows("min", false, true);
     const bestPlayoffPerformer = playoffPerformerRows();
@@ -1139,6 +1170,13 @@
         managers: managerList(leastSeasonPf),
       },
       {
+        title: allPlayTitle,
+        value: bestAllPlay[0]?.record || "—",
+        details: bestAllPlay.map((row) => `<b>${escapeHtml(row.manager)}</b><span>${row.season} regular season • ${fmt(row.percent)}%</span>`),
+        tone: "is-green",
+        managers: managerList(bestAllPlay),
+      },
+      {
         title: "Most brutal schedule",
         value: `${fmt(mostBrutalSchedule[0]?.pointsAgainst)} PA`,
         details: mostBrutalSchedule.map(scheduleDetail),
@@ -1225,6 +1263,7 @@
       "Tightest game",
       "Most PF in a regular season",
       "Least PF in a regular season",
+      allPlayTitle,
       "Most brutal schedule",
       "Easiest schedule",
       "Best playoff performer",
@@ -1262,6 +1301,7 @@
       ["Worst average score", rankedLeaderboard(averages, (row) => row.average, "min", (row) => row.manager, (row) => `${fmt(row.average)} pts • ${row.games} games`)],
       ["Most PF in a regular season", rankedLeaderboard(seasonPfRows("max", true), (row) => row.pointsFor, "max", (row) => `${row.manager} • ${row.season}`, (row) => `${fmt(row.pointsFor)} PF • ${row.games} games`)],
       ["Least PF in a regular season", rankedLeaderboard(seasonPfRows("min", true, true), (row) => row.pointsFor, "min", (row) => `${row.manager} • ${row.season}`, (row) => `${fmt(row.pointsFor)} PF • ${row.games} games`)],
+      [allPlayTitle, rankedLeaderboard(allPlayRecords, (row) => row.percent, "max", (row) => `${row.manager} • ${row.season}`, (row) => `${row.record} • ${fmt(row.percent)}%`)],
       ["Most brutal schedule", rankedLeaderboard(scheduleRows("max", true), (row) => row.pointsAgainst, "max", (row) => `${row.manager} • ${row.season}`, (row) => `${fmt(row.pointsAgainst)} PA • regular season ${row.regularFinish}`)],
       ["Easiest schedule", rankedLeaderboard(scheduleRows("min", true, true), (row) => row.pointsAgainst, "min", (row) => `${row.manager} • ${row.season}`, (row) => `${fmt(row.pointsAgainst)} PA • regular season ${row.regularFinish}`)],
       ["Best playoff performer", rankedLeaderboard(playoffPerformerRows(true), (row) => row.average, "max", (row) => row.manager, (row) => `${fmt(row.average)} pts avg. • ${row.games} games`)],
@@ -1310,7 +1350,9 @@
 
   function showStatLeaderboard(title) {
     const rows = (statLeaderboards.get(title) || []).slice(0, 20);
-    const note = ["Most brutal schedule", "Easiest schedule"].includes(title) ? "Regular season only" : "";
+    const heading = title === allPlayTitle ? "All-Play Record" : title;
+    const note = title === allPlayTitle ? "Completed Regular Season Only"
+      : ["Most brutal schedule", "Easiest schedule"].includes(title) ? "Regular season only" : "";
     const selectedManager = filterEl?.value || "";
     let popover = document.querySelector("#wax-stat-leaderboard");
     if (!popover) {
@@ -1321,13 +1363,13 @@
       popover.setAttribute("role", "dialog");
       document.body.appendChild(popover);
     }
-    popover.setAttribute("aria-label", `${title} leaderboard`);
+    popover.setAttribute("aria-label", `${heading} leaderboard`);
     popover.innerHTML = `
       <div class="manager-rank-dialog wax-stat-rank-dialog">
         <button class="manager-rank-close" type="button" data-close-wax-stat aria-label="Close leaderboard">&times;</button>
-        <button class="share-capture-button" type="button" data-share-capture data-share-title="Wax Stats - ${escapeHtml(title)}">Share</button>
+        <button class="share-capture-button" type="button" data-share-capture data-share-title="Wax Stats - ${escapeHtml(heading)}">Share</button>
         <p class="eyebrow">Wax Stats leaderboard</p>
-        <h3>${escapeHtml(title)}</h3>
+        <h3>${escapeHtml(heading)}</h3>
         ${note ? `<p class="manager-rank-note">${escapeHtml(note)}</p>` : ""}
         <ol class="manager-rank-list wax-stat-rank-list">
           ${rows.map((row) => {
@@ -1336,13 +1378,13 @@
             const label = colorizeManagerNames(escapeHtml(row.label), profiles.length > 1 ? profiles : []);
             return `
             <li class="${selectedManager && row.managers.includes(selectedManager) ? "is-active" : ""}" style="${managerRowStyle(row.managers)}">
-              <small class="rank-line-title" data-share-only>${escapeHtml(title)}</small>
+              <small class="rank-line-title" data-share-only>${escapeHtml(heading)}</small>
               <span>${row.rank}</span>
               <strong>${profiles.length === 1
                 ? `<a class="wax-stat-profile-row-link" href="${managerProfileHref(manager)}" aria-label="Open ${escapeHtml(manager)} in the Manager Database">${label}</a>`
                 : label}</strong>
               <em>${escapeHtml(row.detail)}</em>
-              <button class="share-capture-button rank-line-share" type="button" data-share-capture data-share-title="${escapeHtml(row.label)} - ${escapeHtml(title)}">Share</button>
+              <button class="share-capture-button rank-line-share" type="button" data-share-capture data-share-title="${escapeHtml(row.label)} - ${escapeHtml(heading)}">Share</button>
             </li>
           `; }).join("")}
         </ol>
