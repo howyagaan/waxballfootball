@@ -1397,6 +1397,77 @@ function renderPrizeCard(element, row, data, label, prize) {
   `;
 }
 
+const standingsClinchBadges = {
+  top: ["✓", "Clinched No. 1 seed"],
+  bye: ["✓", "Clinched a playoff bye"],
+  berth: ["✓", "Clinched playoffs"],
+  out: ["−", "Eliminated from playoffs"],
+};
+
+function standingsClinchStatus(rosters, users, data) {
+  const statuses = new Map();
+  const settings = data?.league?.settings;
+  const playoffTeams = Number(settings?.playoff_teams);
+  const remaining = Number(settings?.playoff_week_start) - 1 - completedThroughWeek(data?.league, data?.state);
+  if (!playoffTeams || !Number.isInteger(remaining) || remaining > 2 || !rosters.length) return statuses;
+  const byeSeeds = playoffTeams === 6 ? 2 : 0;
+  const classify = (best, worst) => worst === 1 ? "top"
+    : worst <= byeSeeds ? "bye"
+    : worst <= playoffTeams ? "berth" : best > playoffTeams ? "out" : "";
+  if (remaining <= 0) {
+    sortRosters(rosters, users).forEach((roster, index) => {
+      statuses.set(Number(roster.roster_id), classify(index + 1, index + 1));
+    });
+    return statuses;
+  }
+
+  // Match the league table's wins-first, fewer-losses-second ordering.
+  const records = new Map(rosters.map((roster) => [
+    Number(roster.roster_id), 100 * stat(roster, "wins") - stat(roster, "losses"),
+  ]));
+  const pairs = [];
+  for (let week = Number(settings.playoff_week_start) - remaining; week < Number(settings.playoff_week_start); week += 1) {
+    const groups = groupBy((data.matchupsByWeek?.[week] || []).filter((row) => row.matchup_id != null), (row) => row.matchup_id);
+    const slate = [...groups.values()].map((pair) => pair.map((row) => Number(row.roster_id)));
+    const scheduled = slate.flat();
+    if (slate.some((pair) => pair.length !== 2) || new Set(scheduled).size !== records.size || scheduled.length !== records.size || scheduled.some((id) => !records.has(id))) return statuses;
+    pairs.push(...slate);
+  }
+
+  const ranges = new Map([...records.keys()].map((id) => [id, { best: records.size, worst: 1 }]));
+  function simulate(index) {
+    if (index === pairs.length) {
+      for (const [id, result] of records) {
+        let best = 1;
+        let worst = 1;
+        for (const [opponent, total] of records) {
+          if (opponent === id) continue;
+          if (total > result) best += 1;
+          if (total >= result) worst += 1;
+        }
+        const range = ranges.get(id);
+        range.best = Math.min(range.best, best);
+        range.worst = Math.max(range.worst, worst);
+      }
+      return;
+    }
+    const [a, b] = pairs[index];
+    const first = records.get(a);
+    const second = records.get(b);
+    // Equal records remain open in both directions until season PF is final.
+    for (const result of [0, 1, 2]) {
+      records.set(a, first + [-1, 0, 100][result]);
+      records.set(b, second + [100, 0, -1][result]);
+      simulate(index + 1);
+    }
+    records.set(a, first);
+    records.set(b, second);
+  }
+  simulate(0);
+  for (const [id, { best, worst }] of ranges) statuses.set(id, classify(best, worst));
+  return statuses;
+}
+
 function renderStandings(rosters, users) {
   const isDraftOrder = shouldShowDraftOrderMock(rosters);
   renderStandingsHeader(isDraftOrder);
@@ -1416,6 +1487,9 @@ function renderStandings(rosters, users) {
   const allPlay = allPlayRecords(currentData?.matchupsByWeek || {}, displayedThroughWeek);
   const recentResults = recentResultsByRoster(currentData?.matchupsByWeek || {}, displayedThroughWeek);
   const regularRanks = new Map(sortRosters(rosters, users).map((roster, index) => [Number(roster.roster_id), index + 1]));
+  const clinches = PAGE === "current" && !isHistoricalCurrentPreview()
+    ? standingsClinchStatus(rosters, users, currentData)
+    : new Map();
   const sortedRosters = sortStandingsRows(displayedRosters, users, allPlay);
   const rows = sortedRosters
     .map((roster, index) => {
@@ -1430,7 +1504,7 @@ function renderStandings(rosters, users) {
       return `
         <tr class="${selected ? "selected-row" : ""} ${useProjection ? "projected-row" : ""}">
           <td class="rank">${index + 1}${movement}</td>
-          <td>${teamCell(roster, users, { projectedResult: projectedResults.get(Number(roster.roster_id)) })}</td>
+          <td>${teamCell(roster, users, { projectedResult: projectedResults.get(Number(roster.roster_id)), clinch: clinches.get(Number(roster.roster_id)) })}</td>
           <td class="record-cell">
             <span class="standings-record">${record}</span>
             ${renderRecentResults(recentResults.get(Number(roster.roster_id)), rosters, users)}
@@ -4989,13 +5063,16 @@ function trueFirstName(name) {
 }
 
 function teamCell(roster, users, options = {}) {
+  const badge = standingsClinchBadges[options.clinch];
   const tag = PAGE === "current" ? "button" : "div";
   const attrs = PAGE === "current"
-    ? `type="button" data-roster-link="${escapeHtml(roster.roster_id)}" aria-label="Open ${escapeHtml(teamName(roster, users))} team page"`
+    ? `type="button" data-roster-link="${escapeHtml(roster.roster_id)}" aria-label="Open ${escapeHtml(teamName(roster, users))} team page${badge ? `. ${badge[1]}` : ""}"`
     : "";
   return `
     <${tag} class="team-cell" ${attrs}>
-      ${avatar(roster, users)}
+      ${badge
+        ? `<span class="standings-avatar">${avatar(roster, users)}<span class="standings-clinch is-${options.clinch}" title="${badge[1]}" aria-hidden="true">${badge[0]}</span></span>`
+        : avatar(roster, users)}
       <div class="team-copy">
         <strong><span class="team-name-text">${escapeHtml(teamName(roster, users))}</span>${projectedResultBadge(options.projectedResult)}</strong>
         <span class="username">${escapeHtml(ownerIdentityName(roster, users))}</span>

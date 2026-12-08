@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WAXBALL 2026 Week 13 - THE LAST SEAT</title>
+  <meta name="description" content="The Week 14 playoff race, Mosko’s Points For targets, and Miles E’s chase for the Waxball scoring record.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="WAXBALL 2026 Week 13 - THE LAST SEAT">
+  <meta property="og:url" content="https://waxballfootball.com/articles/2026/week-13.html">
+  <meta property="og:image" content="https://waxballfootball.com/assets/articles/2026/week-13/week-13-cover.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../styles.css">
+  <style>
+    .wax-article-card > .article-audio-player + .wax-article-copy { margin-top: calc(-1 * clamp(1rem, 3vw, 1.6rem)); padding-top: 0; }
+    .wax-article-card > .article-audio-player + .wax-article-copy > p:first-child { margin-top: .65rem; }
+    .week13-details summary { color: var(--teal); cursor: pointer; }
+    .week13-details table { width: 100%; margin-top: .75rem; border-collapse: collapse; font-size: .85rem; }
+    .week13-details caption { text-align: left; margin-bottom: .4rem; }
+    .week13-details th, .week13-details td { padding: .45rem .25rem; border-bottom: 1px solid var(--line); text-align: right; }
+    .week13-details th:first-child { text-align: left; }
+    .week13-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; margin: 1rem 0; }
+    .week13-feature { min-width: 0; margin: .9rem 0; padding: clamp(.75rem, 3vw, 1.25rem); border: 1px solid var(--line); border-radius: 15px; background: var(--panel-2); color: var(--ink); }
+    .week13-card-grid .week13-feature { margin: 0; border-top: 2px solid var(--teal); }
+    .week13-feature p { margin: .5rem 0 0; color: var(--muted); line-height: 1.5; }
+    .week13-feature em { color: var(--ink); }
+    .week13-feature figcaption { display: grid; gap: .15rem; margin-bottom: .65rem; }
+    .week13-feature small, .week13-record-meter > div { color: var(--muted); }
+    .week13-odds-row { display: grid; grid-template-columns: minmax(4.2rem, .8fr) minmax(2.6rem, 1fr) minmax(5.8rem, .9fr); align-items: center; gap: .5rem; padding: .42rem 0; border-top: 1px solid var(--line); font-size: clamp(.72rem, 2.6vw, .92rem); }
+    .week13-playoff-cut { border-top: 2px dashed var(--teal);  }
+    .week13-playoff-cut + .week13-odds-row { border-top: 0; }
+    .week13-odds-row > span:last-child { text-align: right; }
+    .week13-feature meter { width: 100%; accent-color: var(--teal); }
+    .week13-feature meter::-webkit-meter-optimum-value { background: var(--teal); }
+    .week13-record-meter > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem .8rem; }
+    .week13-targets { margin-bottom: 0; }
+    .week13-targets > div { display: flex; justify-content: space-between; gap: .5rem; padding-block: .35rem; border-top: 1px solid var(--line); }
+    .week13-targets dd { margin: 0; font-variant-numeric: tabular-nums; }
+    .wax-article-card > .wax-article-copy:has(+ .week13-piece) { padding-bottom: 0; }
+    .wax-article-card > .wax-article-copy:has(+ .week13-piece)::after { margin-bottom: .65rem; }
+    .week13-manager-details { display: grid; gap: .65rem; }
+    .week13-manager-details .week13-feature { margin: 0; padding: 0; overflow: hidden; }
+    .week13-manager-details summary { cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .8rem; padding: .85rem 1rem; color: var(--ink); list-style: none; }
+    .week13-manager-details summary::-webkit-details-marker { display: none; }
+    .week13-manager-details summary:focus-visible { outline: 2px solid var(--teal); outline-offset: -3px; }
+    .week13-manager-details summary::after { content: ""; width: .48rem; height: .48rem; margin-inline: .15rem; border: solid var(--teal); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .week13-manager-details details[open] summary::after { transform: rotate(225deg); }
+    .week13-path-manager { display: flex; flex-wrap: wrap; align-items: baseline; gap: .18rem .55rem; }
+    .week13-path-manager strong { font-size: 1.08rem; }
+    .week13-path-status { display: block; color: var(--muted); font-size: .78rem; margin-top: .28rem; }
+    .week13-path-body { border-top: 1px solid var(--line); display: grid; gap: .75rem; padding: .85rem 1rem 1rem; }
+    .week13-path-group h5 { color: var(--teal); font-size: .86rem; line-height: 1.3; margin: 0 0 .4rem; }
+    .week13-path-group ul { display: grid; gap: .35rem; list-style: none; margin: 0; padding: 0; }
+    .week13-path-group li { padding: .52rem .7rem; border-radius: .45rem; background: var(--panel); color: var(--ink); font-size: .94rem; line-height: 1.4; overflow-wrap: anywhere; }
+    .week13-piece { display: grid; gap: clamp(.8rem, 3vw, 1.15rem); }
+    .week13-piece > :is(.wax-article-copy, .week13-feature, .week13-card-grid) { margin-block: 0; }
+    .article-week3 .week13-piece > .wax-article-copy { padding-block: 0; }
+    .week13-piece > .wax-article-copy > :first-child,
+    .week13-piece > .wax-article-copy > h4:last-child { margin-block: 0; }
+  </style>
+</head>
+<body class="article-week2 article-week3 article-week4 article-week9" data-page="article">
+    <header class="topbar">
+      <a class="brand" href="../../index.html" aria-label="Waxball home"><span class="brand-mark has-image"><img alt="" src="https://sleepercdn.com/avatars/thumbs/d67df8318914ca45733a411d66cbc8dd" /></span><span>Waxball</span></a>
+      <nav aria-label="Primary navigation"><a href="../../index.html">2026</a><span class="nav-divider" aria-hidden="true">|</span><details class="nav-archives nav-stats"><summary>Wax Stats</summary><div><a href="../../wax-stats.html">Wax Stats</a><a href="../../managers.html">Managers</a></div></details><a href="../../h2h.html">Rivals</a><a href="../../bylaws.html">Bylaws</a><details class="nav-archives"><summary>Archives</summary><div><a href="../../archive-2025.html">2025</a><a href="../../archive-2024.html">2024</a></div></details></nav>
+    </header>
+
+
+<main id="top" class="wax-article-page">
+  <section class="hero article-hero article-week4-hero">
+    <div class="hero-main"><p class="eyebrow">2026 Week 13</p><h1>THE LAST SEAT</h1><p>12/8/2026 - <strong>Nic Hamilton</strong></p></div>
+  </section>
+  <article class="wax-article-card">
+    <div class="wax-article-meta"><span>Waxball 2026</span><span>Week 13</span><span>2026-12-08</span></div>
+    <figure class="wax-article-image article-week4-cover"><img src="../../assets/articles/2026/week-13/week-13-cover.webp" alt="A golden chair in a shaft of light inside a dark room" width="1672" height="941"></figure>
+    <section class="article-audio-player" aria-labelledby="week-13-audio-title">
+          <div>
+            <span class="eyebrow">Audio article</span>
+            <strong id="week-13-audio-title">Listen to Week 13</strong>
+          </div>
+          <audio controls preload="metadata">
+            <source src="../../assets/articles/2026/week-13/week-13-2026.m4a" type="audio/mp4" />
+            Your browser does not support embedded audio.
+          </audio>
+        </section>
+    <div class="wax-article-copy">
+  <p>The regular season all comes down to this. One week left. Two Toilet Bowl spots open. Three guys in play. And me? I'm going to cum.</p>
+  <p>As always, I’m your thankful for <strong>Paul</strong> <strong>Stat Fag Nic Hamilton</strong>. Let’s wrap up Week 13 of 2026.</p>
+</div>
+
+<section class="week13-piece" aria-labelledby="week13-playoff-heading">
+  <figure class="week13-feature week13-odds">
+    <figcaption><strong>WEEK 14 PLAYOFF ODDS</strong><small>After the Week 13 results</small></figcaption>
+    <div class="week13-odds-row"><span><strong>Miles E</strong></span><meter min="0" max="100" value="100.0000" aria-label="Miles E simulated playoff rate"></meter><span>Clinched a bye</span></div>
+    <div class="week13-odds-row"><span><strong>Havi</strong></span><meter min="0" max="100" value="100.0000" aria-label="Havi simulated playoff rate"></meter><span>Clinched a bye</span></div>
+    <div class="week13-odds-row"><span><strong>Blue</strong></span><meter min="0" max="100" value="100.0000" aria-label="Blue simulated playoff rate"></meter><span>Above 99.99%</span></div>
+    <div class="week13-odds-row"><span><strong>Nic</strong></span><meter min="0" max="100" value="100.0000" aria-label="Nic simulated playoff rate"></meter><span>Above 99.99%</span></div>
+    <div class="week13-odds-row"><span><strong>Christian</strong></span><meter min="0" max="100" value="99.9986" aria-label="Christian simulated playoff rate"></meter><span>Above 99.99%</span></div>
+    <div class="week13-odds-row"><span><strong>Erik</strong></span><meter min="0" max="100" value="59.9923" aria-label="Erik simulated playoff rate"></meter><span>60.0%</span></div>
+    <div class="week13-playoff-cut" aria-hidden="true"></div>
+    <div class="week13-odds-row"><span><strong>Trav</strong></span><meter min="0" max="100" value="40.0025" aria-label="Trav simulated playoff rate"></meter><span>40.0%</span></div>
+    <div class="week13-odds-row"><span><strong>Mosko</strong></span><meter min="0" max="100" value="0.0066" aria-label="Mosko simulated playoff rate"></meter><span>About 0.007%</span></div>
+    <div class="week13-odds-row"><span><strong>Will</strong></span><meter min="0" max="100" value="0.0000" aria-label="Will simulated playoff rate"></meter><span>Eliminated</span></div>
+    <div class="week13-odds-row"><span><strong>Milo</strong></span><meter min="0" max="100" value="0.0000" aria-label="Milo simulated playoff rate"></meter><span>Eliminated</span></div>
+    <div class="week13-odds-row"><span><strong>Sam</strong></span><meter min="0" max="100" value="0.0000" aria-label="Sam simulated playoff rate"></meter><span>Eliminated</span></div>
+    <div class="week13-odds-row"><span><strong>Paul</strong></span><meter min="0" max="100" value="0.0000" aria-label="Paul simulated playoff rate"></meter><span>Eliminated</span></div>
+  </figure>
+  <div class="wax-article-copy wax-article-no-divider">
+    <h4 id="week13-playoff-heading">THE DOOR IS AJAR</h4>
+  </div>
+  <div class="wax-article-copy wax-article-no-divider">
+    <p><strong>Miles E</strong> and <strong>Havi</strong> will both get a rest in Week 1 of the 2026 playoffs after finishing last and second-last in 2025. It’s the first year either manager has qualified for the Waxball playoffs. It's worth mentioning that both the ’24 and ’25 trophies went to the fourth seed, <strong>Christian</strong> in 2024 and <strong>Milo</strong> in 2025, with the regular season winner losing both playoff matches in each year.</p>
+    <p><strong>Christian</strong>, <strong>Blue</strong> and <strong>Nic</strong> all won in Week 13 reaching seven wins apiece. The playoff cut in 2026 will be 7–7, the same as in 2025, when <strong>Mosko</strong> took sixth on PF over 7–7 <strong>Will</strong> and <strong>Sam</strong>. Christian took the last spot at 8–6 in 2024, when only four teams qualified.</p>
+    <p>Only <strong>Trav</strong>, <strong>Erik</strong> and <strong>Mosko</strong> are sitting at 6–7. With <strong>Trav</strong> playing <strong>Erik</strong> in Week 14, <strong>Will</strong>, <strong>Milo</strong> and <strong>Sam</strong> are all mathematically eliminated. The loser of Trav v Erik is out. The winner takes the last spot if Blue beats Mosko.</p>
+  </div>
+  <div class="week13-card-grid">
+    <div class="week13-feature"><strong>IF MOSKO LOSES</strong><p><strong>Blue</strong>, <strong>Nic</strong>, <strong>Christian</strong> and the <strong>Trav–Erik</strong> winner take the four open spots. <strong>Mosko</strong> and the Trav–Erik loser are out.</p></div>
+    <div class="week13-feature"><strong>IF MOSKO WINS</strong><p><strong>Mosko</strong>, <strong>Blue</strong> and the <strong>Trav–Erik</strong> winner all finish 7–7. Add <strong>Nic</strong> if he loses to Miles E and <strong>Christian</strong> if he loses to Havi. The lowest final Points For total in that group misses. That’s likely <strong>Mosko</strong> unless he gets a LOT of help elsewhere.</p></div>
+  </div>
+  <details class="week13-feature week13-details" open>
+    <summary>Mosko’s Point Targets</summary>
+    <p>Mosko must beat Blue and outscore at least one eligible team by the amount shown to qualify.</p>
+    <dl class="week13-targets">
+      <div><dt>Trav, if he wins</dt><dd>106.09</dd></div>
+      <div><dt>Christian, if he loses</dt><dd>134.47</dd></div>
+      <div><dt>Nic, if he loses</dt><dd>179.21</dd></div>
+      <div><dt>Blue</dt><dd>197.33</dd></div>
+      <div><dt>Erik, if he wins</dt><dd>250.09</dd></div>
+    </dl>
+  </details>
+  <div class="wax-article-copy wax-article-no-divider"><p>The model puts <strong>Erik</strong> at <strong>60%</strong> and <strong>Trav</strong> at <strong>40%</strong> to make the playoffs. It gives <strong>Mosko</strong> a <strong>34%</strong> chance to beat Blue, but only about <strong>0.007%</strong> to make the playoffs. His easiest PF path still requires outscoring a winning <strong>Trav</strong> by <em>106.09pts</em>. For reference, the widest one-week scoring gap between two winners this year was <em>79.62pts</em> in Week 12, when <strong>Will</strong> scored <em>190.54</em> and <strong>Trav</strong> scored <em>110.92</em>.</p></div>
+  <figure class="week13-feature week13-odds">
+    <figcaption><strong>TOILET BOWL BYE ODDS</strong><small>Same Week 14 simulations</small></figcaption>
+    <div class="week13-odds-row"><span><strong>Paul</strong></span><meter min="0" max="100" value="100" aria-label="Paul’s Toilet Bowl bye odds"></meter><span>Clinched</span></div>
+    <div class="week13-odds-row"><span><strong>Sam</strong></span><meter min="0" max="100" value="62.6463" aria-label="Sam’s Toilet Bowl bye odds"></meter><span>62.6%</span></div>
+    <div class="week13-odds-row"><span><strong>Will</strong></span><meter min="0" max="100" value="25.3688" aria-label="Will’s Toilet Bowl bye odds"></meter><span>25.4%</span></div>
+    <div class="week13-odds-row"><span><strong>Milo</strong></span><meter min="0" max="100" value="11.9849" aria-label="Milo’s Toilet Bowl bye odds"></meter><span>12.0%</span></div>
+  </figure>
+  <div class="wax-article-copy wax-article-no-divider">
+    <p><strong>Paul</strong> was already out after <strong>Will</strong> hung <em>190.54pts</em> on him in Week 12. Seven days later, karma found <strong>Will</strong> as he started Justin Jefferson for a week-high <em>40.90pts</em> and still lost to <strong>Miles E</strong> <em>163.62–126.58</em> in the biggest blowout of the week. <strong>Milo</strong> lost <em>95.12–68.32</em> to <strong>Blue</strong> and <strong>Sam</strong> went into Monday night needing <em>30.15pts</em> from CeeDee Lamb and Cooper Kupp to beat <strong>Havi</strong>. They gave him <em>23.10</em>, leaving him <em>7.05pts</em> short. Havi took the second playoff bye, and all of those three Week 13 losers were eliminated.</p>
+    <p>Last year's regular season winner <strong>Paul</strong> clinched 12th-place with his Week 13 loss, flipping 2025's standings on its head as last year's regular season dunce <strong>Miles</strong> holds 1st-place in 2026.</p>
+    <p>Oddly, the four eliminated managers play each other this week. In 2025, eventual Shit King <strong>Havi</strong> ended the regular season in 11th place, receiving a first-round bye and getting one less chance to save himself. The <strong>Will–Sam</strong> winner is safe from the bye. The loser gets a week off if <strong>Milo</strong> beats <strong>Paul</strong>. If Milo loses, the lower final PF between Milo and the Will–Sam loser gets it. Milo will be rooting for a Sam loss, as he trails <strong>Will</strong> by <em>14.14 PF</em> and starts <em>153.16pts</em> ahead of <strong>Sam</strong>.</p>
+  </div>
+</section>
+
+<hr class="wax-article-standalone-divider">
+<section class="week13-piece" aria-labelledby="week13-record-heading">
+  <figure class="week13-feature week13-record-meter">
+    <figcaption><strong>THE CHASE FOR 1,890.76</strong><small>Regular-season Points For</small></figcaption>
+    <meter min="0" max="1890.77" value="1796.76" aria-label="Miles E’s progress toward breaking the scoring record">1,796.76 of 1,890.77</meter>
+    <div><span><strong>1,796.76</strong> through Week 13</span><span><strong>94.01</strong> to break it</span></div>
+  </figure>
+  <div class="wax-article-copy wax-article-no-divider">
+    <h4 id="week13-record-heading">DADDY NEARS EVEN MORE HISTORY</h4>
+    <p><strong>Miles</strong> beat <strong>Will</strong> for his 12th straight win and pushed his season average to <em>138.21pts</em>. He's passed <strong>Paul</strong>’s 12-manager scoring record and now sits at <em>1,796.76 PF</em>. Against <strong>Nic</strong> this week, he needs <em>94.01</em> to break <strong>Erik</strong>’s all-time regular-season record of <em>1,890.76</em>. He’s cleared that number in all 13 games so far this year and is on pace for <em>1,934.97</em>.</p>
+  </div>
+  <div class="wax-article-copy wax-article-no-divider">
+    <p>Here's a look at the records we're near or on track to breaking this season:</p>
+  </div>
+  <div class="week13-card-grid">
+    <div class="week13-feature"><strong>MOSKO’S TWO LOW MARKS</strong><p><strong>Mosko</strong> breaks the record for least points in a season with <em>121.15pts</em> or fewer this week. <strong>Sam</strong> can do the same with <em>94.27pts</em> or fewer. If <strong>Blue</strong> scores <em>88.95pts</em> or fewer against Mosko, Mosko also sets a new easiest schedule despite sitting below the playoff line.</p></div>
+    <div class="week13-feature"><strong>DADYY'S HAUL</strong><p><strong>Miles</strong> already has the wins and streak records, plus 10 weeks in first, one more than <strong>Paul</strong> last year. He’ll finish with 11. He’s also guaranteed the best completed-season all-play percentage. Even if he goes 0–11 against the field this week, he finishes at <em>71.43%</em>, clear of <strong>Erik</strong>’s <em>70.63%</em> from 2024. He'll also take the best one-season Point Difference title unless he loses to <strong>Nic</strong> by more than <em>127.15pts</em>.</p></div>
+    <div class="week13-feature"><strong>TOP AND BOTTOM</strong><p><strong>Miles E</strong> and <strong>Blue</strong> are tied with <strong>Paul</strong>’s record of 11 weeks in the top three in one season. Miles will get to 12, as may Blue. <strong>Mosko</strong> has four weekly low scores this season, tied with <strong>Nic</strong>’s 2024 mark. A lowest score this week breaks that record.</p></div>
+    <div class="week13-feature"><strong>THE LEAGUE’S SCORING PACE</strong><p>Waxball needs <em>927.99 combined points</em> this week to break last year’s league total. That's an average of <em>77.33pts</em> per manager. Waxball has cleared that average every week this year. Its lowest was <em>105.30pts</em> per manager in Week 13.</p></div>
+  </div>
+</section>
+
+
+<hr class="wax-article-standalone-divider">
+<section class="week13-piece" aria-labelledby="week13-manager-heading">
+  <div class="wax-article-copy wax-article-no-divider">
+    <h4 id="week13-manager-heading">EVERY MANAGER’S WEEK 14 PATH</h4>
+    <p>Assuming outright winners, take a look at your path to clinching whatever it is you're still up for:</p>
+  </div>
+  <div class="week13-manager-details">
+    <details class="week13-feature"><summary><span><span class="week13-path-manager"><strong>Miles E</strong> <small>12–1 · vs Nic</small></span><span class="week13-path-status">No. 1 seed and playoff bye clinched</span></span></summary><div class="week13-path-body"><section class="week13-path-group"><h5>Week 14 targets</h5><ul><li>Beat Nic for 13 straight wins.</li><li>Score <em>94.01pts</em> to break Erik’s regular-season record.</li></ul></section></div></details>
+    <details class="week13-feature"><summary><span><span class="week13-path-manager"><strong>Havi</strong> <small>9–4 · vs Christian</small></span><span class="week13-path-status">No. 2 seed and playoff bye clinched</span></span></summary><div class="week13-path-body"><section class="week13-path-group"><h5>If Havi wins</h5><ul><li>Christian finishes 7–7. If Mosko also wins, Christian enters the PF tiebreak.</li></ul></section></div></details>
+    <details class="week13-feature"><summary><span><span class="week13-path-manager"><strong>Blue</strong> <small>7–6 · vs Mosko</small></span><span class="week13-path-status">Playoff berth in play</span></span></summary><div class="week13-path-body"><section class="week13-path-group"><h5>Clinches with either result</h5><ul><li><b>Win</b> against Mosko.</li><li><b>Lose by 197.31pts or fewer</b> to Mosko.</li></ul></section></div></details>
+    <details class="week13-feature"><summary><span><span class="week13-path-manager"><strong>Nic</strong> <small>7–6 · vs Miles E</small></span><span class="week13-path-status">Playoff berth in play</span></span></summary><div class="week13-path-body"><section class="week13-path-group"><h5>Clinches with any of these paths</h5><ul><li><b>Win</b> against Miles E.</li><li><b>Mosko loses.</b></li><li>If Nic loses and Mosko wins, score no more than <em>179.19pts</em> fewer than Mosko.</li></ul></section></div></details>
+    <details class="week13-feature"><summary><span><span class="week13-path-manager"><strong>Christian</strong> <small>7–6 · vs Havi</small></span><span class="week13-path-status">Playoff berth in play</span></span></summary><div class="week13-path-body"><section class="week13-path-group"><h5>Clinches with any of these paths</h5><ul><li><b>Win</b> against Havi.</li><li><b>Mosko loses.</b></li><li>If Christian loses and Mosko wins, score no more than <em>134.45pts</em> fewer than Mosko.</li></ul></section></div></details>
+    <details class="week13-feature"><summary><span><span class="week13-path-manager"><strong>Erik</strong> <small>6–7 · vs Trav</small></span><span class="week13-path-status">Must beat Trav</span></span></summary><div class="week13-path-body"><section class="week13-path-group"><h5>After a win, clinches with either result</h5><ul><li><b>Blue wins.</b></li><li>If Mosko wins, score no more than <em>250.07pts</em> fewer than Mosko.</li></ul></section><section class="week13-path-group"><h5>If Erik loses</h5><ul><li>Goes to the Toilet Bowl.</li></ul></section></div></details>
+    <details class="week13-feature"><summary><span><span class="week13-path-manager"><strong>Trav</strong> <small>6–7 · vs Erik</small></span><span class="week13-path-status">Must beat Erik</span></span></summary><div class="week13-path-body"><section class="week13-path-group"><h5>After a win, clinches with any of these paths</h5><ul><li><b>Blue wins.</b></li><li>If Mosko wins, finish ahead of any eligible 7–7 team on PF. For example, score no more than <em>106.07pts</em> fewer than Mosko, or outscore Christian by <em>28.39pts</em> if Christian loses.</li></ul></section><section class="week13-path-group"><h5>If Trav loses</h5><ul><li>Goes to the Toilet Bowl.</li></ul></section></div></details>
+    <details class="week13-feature"><summary><span><span class="week13-path-manager"><strong>Mosko</strong> <small>6–7 · vs Blue</small></span><span class="week13-path-status">Must beat Blue</span></span></summary><div class="week13-path-body"><section class="week13-path-group"><h5>After a win, outscore any eligible team by the margin shown</h5><ul><li><b>Trav</b> · <em>106.09pts</em> if Trav wins</li><li><b>Christian</b> · <em>134.47pts</em> if Christian loses</li><li><b>Nic</b> · <em>179.21pts</em> if Nic loses</li><li><b>Blue</b> · <em>197.33pts</em></li><li><b>Erik</b> · <em>250.09pts</em> if Erik wins</li></ul></section><section class="week13-path-group"><h5>If Mosko loses</h5><ul><li>Goes to the Toilet Bowl.</li></ul></section></div></details>
+    <details class="week13-feature"><summary><span><span class="week13-path-manager"><strong>Will</strong> <small>5–8 · vs Sam</small></span><span class="week13-path-status">Toilet Bowl berth</span></span></summary><div class="week13-path-body"><section class="week13-path-group"><h5>Plays in the first round with a win</h5><ul><li><b>Beat Sam.</b></li></ul></section><section class="week13-path-group"><h5>With a loss, gets a bye in either case</h5><ul><li><b>Milo wins.</b></li><li>Milo loses and outscores Will by at least <em>14.15pts</em>.</li></ul></section></div></details>
+    <details class="week13-feature"><summary><span><span class="week13-path-manager"><strong>Milo</strong> <small>5–8 · vs Paul</small></span><span class="week13-path-status">Toilet Bowl berth</span></span></summary><div class="week13-path-body"><section class="week13-path-group"><h5>Plays in the first round with a win</h5><ul><li><b>Beat Paul.</b></li></ul></section><section class="week13-path-group"><h5>With a loss, gets a bye if</h5><ul><li>Milo finishes below the Will–Sam loser on final PF.</li></ul></section></div></details>
+    <details class="week13-feature"><summary><span><span class="week13-path-manager"><strong>Sam</strong> <small>5–8 · vs Will</small></span><span class="week13-path-status">Toilet Bowl berth</span></span></summary><div class="week13-path-body"><section class="week13-path-group"><h5>Plays in the first round with a win</h5><ul><li><b>Beat Will.</b></li></ul></section><section class="week13-path-group"><h5>With a loss</h5><ul><li><b>Milo wins:</b> Sam gets a bye.</li><li><b>Milo loses:</b> Sam gets the bye if he stays below Milo on PF. Sam is currently <em>153.16pts</em> behind.</li></ul></section></div></details>
+    <details class="week13-feature"><summary><span><span class="week13-path-manager"><strong>Paul</strong> <small>3–10 · vs Milo</small></span><span class="week13-path-status">No. 12 seed and Toilet Bowl bye clinched</span></span></summary><div class="week13-path-body"><section class="week13-path-group"><h5>Record watch</h5><ul><li>A loss to Milo gives Paul 11 losses, a record for a 12-manager season.</li></ul></section></div></details>
+  </div>
+</section>
+<hr class="wax-article-standalone-divider article-week4-closing-divider" />
+<div class="wax-article-copy wax-article-no-divider article-copy-tight-top article-week4-closing">
+<p>WEEK 14 KICKS OFF WITH <a href="https://www.nfl.com/schedules/2026/by-week/week-14">VIKINGS @ PATRIOTS</a> ON THURSDAY AT 8:15 P.M. ET ON PRIME VIDEO.</p><p>CHECK OUT YOUR <a href="../../managers.html">MANAGER DATABASE</a> AND <a href="../../h2h.html">RIVALRIES</a> FOR THE LATEST WAX STATS.</p><p>UNTIL NEXT TIME, HERE’S ME SAYING GOODBYE. GOODBYE!</p>
+</div></article>
+<nav class="article-footer-nav" aria-label="Article navigation"><a class="button" href="../../articles/2026/week-12.html">Week 12</a><a class="button" href="../../index.html">2026 Home</a></nav></main>
+<footer>Waxball Week 13 <span aria-hidden="true">|</span> <a href="../../index.html">Return to 2026</a></footer>
+<script src="../../article-manager-colors.js"></script>
+</body>
+</html>

@@ -3055,6 +3055,33 @@ button.team-cell:focus-visible {
   font-weight: 1000;
 }
 
+.standings-avatar {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.standings-clinch {
+  position: absolute;
+  right: -.2rem;
+  bottom: -.12rem;
+  display: grid;
+  width: .95rem;
+  height: .95rem;
+  place-items: center;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  color: #111923;
+  font-size: .65rem;
+  font-weight: 1000;
+  line-height: 1;
+}
+
+.standings-clinch.is-top { background: #ffcc65; }
+.standings-clinch.is-bye { background: #c3dbec; }
+.standings-clinch.is-berth { background: #38e294; }
+.standings-clinch.is-out { background: #ff6684; }
+
 .avatar img {
   width: 100%;
   height: 100%;
