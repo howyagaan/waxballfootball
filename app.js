@@ -2478,8 +2478,12 @@ function nextScheduledGameCopy(events, mode) {
 }
 
 function thursdayGameCopy(events, mode) {
-  const game = thursdayNightGame(events) || prioritizedGameForMode(events, mode);
-  if (!game) return "";
+  const day = easternParts(modeRolloverDate());
+  const game = events.find((event) => {
+    const kickoff = easternParts(event.date);
+    return kickoff.weekday === 4 && kickoff.year === day.year && kickoff.month === day.month && kickoff.day === day.day;
+  }) || thursdayNightGame(events);
+  if (!game) return nextScheduledGameCopy(events, mode);
   const parsed = parseGame(game);
   return `TNF game: ${parsed.shortName} - ${parsed.kickoff}${parsed.broadcast ? ` on ${parsed.broadcast}` : ""}.`;
 }
