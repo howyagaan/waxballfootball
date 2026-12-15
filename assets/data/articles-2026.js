@@ -1,5 +1,13 @@
 window.WAXBALL_ARTICLES_2026 = [
   {
+    week: 14,
+    headline: "THE BEGINNING OF THE END, TAKE THREE",
+    url: "./articles/2026/week-14.html",
+    thumbnail: "./assets/articles/2026/week-14/week-14-cover.png",
+    published: true,
+    publishedAt: "2026-12-15",
+  },
+  {
     week: 13,
     headline: "THE LAST SEAT",
     url: "./articles/2026/week-13.html",
