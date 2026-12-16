@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Waxball Wrapped</title>
-<meta property="og:title" content="Waxball Wrapped">
+<title>WAXBALL 2026 WRAPPED</title>
+<meta property="og:title" content="WAXBALL 2026 WRAPPED">
+<meta name="twitter:title" content="WAXBALL 2026 WRAPPED">
 <meta property="og:image" content="https://waxballfootball.com/assets/social/waxball-wrapped-2026.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -609,6 +610,7 @@ button.finale-card:hover, button.finale-card:focus-visible { outline:2px solid v
 .leader-avatars { display:grid; gap:.2rem }
 .leader-avatar .story-portrait { width:clamp(1.65rem,5vw,3rem); font-weight:800 }
 .leader-copy { display:grid; gap:.16rem }
+.cover-year { color:#fff4df; font-size:clamp(.8rem,3vw,1.2rem); font-weight:850; letter-spacing:.2em; margin:0 }
 </style>
 </head>
 <body><main>
@@ -935,7 +937,7 @@ function draftStory(){
 }
 const recordHeadline=newHigh&&newLow?"You rewrote both ends of the record book.":newLow?`${num(latest.low)} against ${storyName(currentLowGame.opponent)}. A new career low.`:newHigh?"You raised your scoring ceiling.":highlighted.length?"The rankings moved around you.":"Your career marks held.";
 function managerPicker(){
- return `<h1 id="story-title">WAXBALL<br>WRAPPED</h1>
+ return `<p class="cover-year">2026</p><h1 id="story-title">WAXBALL<br>WRAPPED</h1>
  <p class="cover-prompt">Pick a manager</p>
  <div class="manager-bubbles">${data.managers.map(({name,avatar,color},index)=>{
   const slug=name.split(" ")[0].toLowerCase()+(name.startsWith("Miles ")?`-${name.split(" ").at(-1).toLowerCase()}`:"");
@@ -972,7 +974,6 @@ const stories=[
  ...(data.leagueLeaders?[{name:"League leaders",tone:"gold",body:leagueLeadersStory()}]:[]),
 
 ];
-document.title=`${text(pickerNames[data.manager]||data.manager)} · Waxball Wrapped`;
 const steps=stories.map((panel,index)=>{
   const button=document.createElement("button");
   button.type="button";
@@ -1013,6 +1014,7 @@ function show(index,announce=true){
  const story=$("story");
  const outgoingStage=getComputedStyle(story).backgroundColor;
  current=index;
+ document.title=current===0?"WAXBALL 2026 WRAPPED":`${pickerNames[data.manager]||data.manager} · Waxball Wrapped`;
  updateNavigation();
  const panel=stories[index];
  $("story").dataset.tone=panel.tone;
