@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waxball Wrapped</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1016;--ink:#f2f7fb;--muted:#b1c1ce;--line:#354a58;--teal:#61e6d0;--gold:#ffc575;--lilac:#c6b5ff;font:1rem/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:55rem;margin:auto;padding:clamp(.85rem,4vw,2rem)}p,h1,h2,h3{margin:0}button,summary{cursor:pointer}button{font:inherit;color:var(--ink)}a{color:var(--teal)}:focus-visible{outline:2px solid var(--teal);outline-offset:3px}button:disabled{opacity:.35;cursor:default}[hidden]{display:none!important}
+.brand,.label{font-size:.75rem;letter-spacing:.15em;font-weight:800;text-transform:uppercase}.brand{color:var(--teal)}.mast{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.6rem}.muted,.mast span{color:var(--muted)}.progress{display:flex;gap:.3rem;margin-bottom:.75rem}.progress button{flex:1;min-width:0;min-height:44px;padding:0;border:0;background:none;display:flex;align-items:center}.progress button::before{content:"";display:block;width:100%;height:.3rem;background:#2c3c48;border-radius:30px}.progress button.done::before{background:#378f84}.progress button[aria-current=step]::before{background:var(--teal)}
+.story{--story-accent:var(--teal);--glow:#224348;position:relative;min-height:31rem;padding:clamp(1.25rem,6vw,3.6rem);border:1px solid var(--line);border-radius:clamp(1rem,4vw,1.8rem);background:radial-gradient(ellipse at 93% 4%,var(--glow),transparent 65%),#131e29;display:grid;align-content:center;gap:1rem;overflow-wrap:anywhere;touch-action:pan-y}.story[data-tone=gold]{--story-accent:var(--gold);--glow:#493323}.story[data-tone=lilac]{--story-accent:var(--lilac);--glow:#312c51}.story .label{font-size:.75rem;color:var(--story-accent)}.story h1{font-size:clamp(2.9rem,10vw,6.7rem);line-height:.91;letter-spacing:-.075em;font-weight:900}.story h2{font-size:clamp(2.2rem,7vw,4.55rem);line-height:.98;letter-spacing:-.063em}.story p{max-width:47ch;font-size:clamp(1rem,2.7vw,1.25rem)}.lead{color:var(--muted)}.story .hero-number{max-width:none;font-size:clamp(3.7rem,14vw,7.4rem);line-height:.9;font-weight:900;letter-spacing:-.08em;color:var(--story-accent);font-variant-numeric:tabular-nums}.hero-unit{font-size:.9rem;color:var(--muted);font-weight:650;margin-top:.4rem}
+.comparison{display:grid;gap:.55rem;margin-block:.45rem}.compare-row{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;gap:.65rem;align-items:center;font-variant-numeric:tabular-nums;font-weight:700}.compare-track{height:.62rem;border-radius:1rem;background:#293846;overflow:hidden}.compare-track i{display:block;width:var(--fill);height:100%;border-radius:inherit;background:#718394}.compare-row.current i{background:var(--story-accent)}.compare-row.current{color:var(--story-accent)}.compare-row small{font-weight:500;color:var(--muted)}.callout{border-left:2px solid var(--story-accent);padding-left:.75rem}.footer-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem;margin-top:.75rem}.footer-nav button{min-height:44px;border:1px solid var(--line);border-radius:.65rem;background:#172530;padding:.48rem .8rem}.footer-nav #next{justify-self:end;color:#062521;background:var(--teal);border-color:transparent;font-weight:750}.footer-nav #prev{justify-self:start}.count{color:var(--muted);font-size:.88rem}.rank-list{display:grid;gap:.2rem}.rank-list div{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.36rem 0;border-bottom:1px solid var(--line)}.rank-list strong{white-space:nowrap;color:var(--story-accent);font-variant-numeric:tabular-nums}.all-ranks{margin-top:1.1rem;padding:1rem;border:1px solid var(--line);border-radius:.8rem;background:#111c25}.all-ranks summary{font-weight:750}.all-ranks p{color:var(--muted);margin:.45rem 0}.rank-board{border-top:1px solid var(--line);padding:.45rem 0}.rank-board summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem}.rank-board small{color:var(--muted)}.rank-board strong{font-variant-numeric:tabular-nums}.footnote{margin-top:1.35rem;color:var(--muted);font-size:.8rem}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:430px){.story{min-height:27rem}.footer-nav button{font-size:.9rem}.compare-row{gap:.45rem}}
+body:has(.story[data-cover]) main{max-width:78rem;padding-top:.55rem}
+body:has(.story[data-cover]) :is(.mast,.footer-nav,.footnote){display:none}
+body:has(.story[data-cover]) .progress{margin-bottom:0}
+.story[data-cover]{border:0;min-height:calc(100svh - 5rem);text-align:center;justify-items:center;gap:clamp(.9rem,4vw,2rem);background:radial-gradient(ellipse at 50% 46%,#184e51 0%,#201e42 38%,transparent 72%);padding:1rem 1rem 2rem}
+.story[data-cover] h1{font-size:clamp(2.4rem,10vw,6rem);letter-spacing:-.07em}
+.avatar-orb{width:min(64vw,19rem);aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:50%;padding:.55rem;background:conic-gradient(from 40deg,#43ecc8,#9483f3,#ffd07c,#43ecc8);box-shadow:0 0 3rem #4beada44;animation:float 4.5s ease-in-out infinite}
+.avatar-orb::after{content:"";position:absolute;inset:-.7rem;border:1px solid #79e6d66b;border-radius:50%;pointer-events:none}
+.avatar-orb img,.avatar-orb span{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#173b48;font-size:3rem;font-weight:800}
+.cover-tap{position:absolute;inset:0;border:0;background:none;border-radius:1rem}
+.cover-prompt{color:#d3f9f2;font-weight:750}
+@keyframes float{50%{transform:translateY(-.52rem)}}@media(prefers-reduced-motion:reduce){.avatar-orb{animation:none}}
+.award-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.65rem}
+.award{background:#0c131c8c;border:1px solid var(--line);border-radius:.7rem;padding:.65rem .8rem}
+.award b{display:block;color:var(--story-accent);font-size:1.25rem;line-height:1.15}
+.award small{color:var(--muted)}
+.scenario{margin-top:.7rem;line-height:1.45}
+
+.story{isolation:isolate;align-content:start;min-height:0;gap:1.15rem;border-color:color-mix(in srgb,var(--story-accent) 45%,#243340);background:radial-gradient(ellipse at 96% 0%,var(--glow),transparent 54%),linear-gradient(145deg,#171d31,#0e1620 74%)}
+.story:not([data-cover])::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;pointer-events:none;background:repeating-radial-gradient(ellipse at 98% -20%,transparent 0 23px,var(--story-accent) 24px 25px,transparent 26px 39px);opacity:.085;mask-image:linear-gradient(#000,transparent 63%)}
+.story[data-cover]{align-content:center;background:radial-gradient(ellipse at 50% 46%,#1e756a 0%,#292058 37%,transparent 72%)}
+.story[data-cover] h1{color:#ecfff8;text-shadow:.065em .065em #6b45c8,.12em .11em #184b50}
+.story h2{letter-spacing:-.045em;text-wrap:balance}
+.story .hero-number{letter-spacing:-.045em;line-height:1;font-size:clamp(2.75rem,11vw,7.4rem);overflow-wrap:normal}
+.record-separator{display:inline-block;font-size:.54em;vertical-align:.23em;margin-inline:.22em}
+.compare-track{height:.75rem}.compare-row.current i{background:linear-gradient(90deg,color-mix(in srgb,var(--story-accent),#8b42fa 40%),var(--story-accent));box-shadow:0 0 .65rem var(--story-accent)}
+.shift,.ticket{padding:clamp(.8rem,3vw,1.3rem);border:1px solid color-mix(in srgb,var(--story-accent,#61e6d0) 44%,#354a58);border-radius:1.15rem;background:linear-gradient(145deg,#0b1420,var(--glow))}
+.shift h3,.ticket h3{font-size:.9rem;letter-spacing:.09em;text-transform:uppercase}
+.shift-route,.ticket-seasons{display:grid;align-items:center;gap:.5rem;margin-block:.65rem}
+.shift-route{grid-template-columns:1fr auto 1fr}.shift-route>div,.ticket-seasons>div{display:grid;gap:.1rem}
+.shift-route b,.ticket-seasons b{font-size:clamp(1.25rem,5.4vw,2.35rem);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.shift-route>span,.shift-route>div:last-child,.ticket-seasons .selected{color:var(--story-accent)}
+.shift-delta{display:inline-block;border-radius:.65rem;padding:.28rem .6rem;background:var(--story-accent);color:#151322;font-size:.82rem;font-weight:800}
+.ticket p,.shift small{color:var(--muted);font-size:.84rem}
+.ticket-seasons{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:0}
+.ticket-seasons>div{background:#151c2a;border-radius:.72rem;padding:.55rem;text-align:center;font-size:.78rem}
+.ticket-seasons .selected{outline:1px solid currentColor}
+.rank-cell,.rank-list .rank-cell{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.68rem .8rem;background:#131f2e;border-radius:.65rem;margin-top:.35rem;border:0}
+.rank-list .rank-cell>div{display:block;padding:0;border:0}
+.rank-value,.rank-move small{display:block;font-size:.78rem;color:var(--muted)}
+.rank-move{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank-move.gain{color:#8bf7ad}.rank-move.loss{color:#ffa4ac}
+.rank-move strong,.rank-move small,.rank-list .rank-move strong{color:inherit}
+@media(max-width:370px){.rank-cell,.rank-list .rank-cell{grid-template-columns:1fr}.rank-move{text-align:left}.compare-row{font-size:.9rem}}
+
+.gain{--outcome:#8bf7ad;color:var(--outcome)}.loss{--outcome:#ffa4ac;color:var(--outcome)}
+.award:is(.gain,.loss) b,.shift:is(.gain,.loss) .shift-route>div:last-child{color:var(--outcome)}
+.shift:is(.gain,.loss) .shift-delta{background:var(--outcome)}
+.rank-list .featured{padding:1rem;gap:.55rem;border-left:.3rem solid var(--outcome);background:linear-gradient(120deg,color-mix(in srgb,var(--outcome) 10%,#141c2a),#141c2a);color:var(--ink)}
+.featured .rank-move strong{font-size:clamp(1.1rem,4.4vw,1.65rem)}
+.featured .rank-value{margin-top:.24rem}
+.story .all-ranks{margin:0;min-width:0}
+.recap-banner{background:linear-gradient(110deg,#b9ffe7,#9b94ff);border-radius:1rem;padding:1rem;color:#11162a;font-size:clamp(3rem,13vw,7rem);font-weight:900;line-height:1}
+.recap-banner span{display:block;font-size:.9rem;letter-spacing:.02em;margin-top:.35rem}
+
+.trend-arrow{display:inline-grid;place-items:center;color:inherit;font-weight:900}
+.shift-route>.trend-arrow{color:var(--outcome,var(--muted));width:2rem;height:2rem;border-radius:50%;background:color-mix(in srgb,currentColor 16%,transparent)}
+button.rank-cell{width:100%;text-align:left;cursor:pointer}
+button.rank-cell:hover{outline:1px solid var(--teal)}
+.leaderboard{width:min(92vw,36rem);max-height:85dvh;padding:1.2rem;border:1px solid #476071;border-radius:1.2rem;background:#111d2a;color:var(--ink);overflow:hidden}
+.leaderboard::backdrop{background:#050910cb}
+.leaderboard .label{color:var(--teal)}
+.leaderboard form{float:right;margin-left:.5rem}
+.leaderboard form > button{border-radius:50%;width:2.25rem;height:2.25rem;border:1px solid var(--line);background:#233344;font-size:1.3rem}
+.leaderboard h3{font-size:clamp(1.35rem,5vw,2rem);line-height:1.1;margin-top:.35rem}
+.leaderboard ol{padding:0;margin:1rem 0 0;list-style:none;display:grid;gap:.45rem;max-height:63dvh;overflow:auto}
+.leaderboard li{display:grid;grid-template-columns:2.3rem 1fr;align-items:center;gap:.45rem;padding:.6rem .75rem;border-radius:.68rem;background:#142332;border:1px solid color-mix(in srgb,var(--row-color),transparent 65%)}
+.leaderboard li>span{color:var(--row-color);font-weight:850}
+.leaderboard li small{display:block;color:var(--muted)}
+.leaderboard li.is-active{background:#1b343c;border-color:var(--teal)}
+
+.leaderboard li{background:linear-gradient(110deg,color-mix(in srgb,var(--row-color) 13%,#111b29),#111b29)}
+.leaderboard li.is-active{border-color:var(--row-color)}
+.rival-list{display:grid;gap:.45rem}
+.rival-card{background:#152133;border:1px solid var(--line);border-radius:.7rem;padding:.7rem .85rem}
+.rival-card summary{display:flex;align-items:baseline;gap:.55rem;cursor:pointer;list-style:none}
+.rival-card summary::before{content:"▸";color:var(--story-accent)}
+.rival-card[open] summary::before{content:"▾"}
+.rival-card summary>span{margin-left:auto;white-space:nowrap;font-weight:bold}
+.rival-card small{font-weight:normal;color:var(--muted)}
+.rival-years{display:grid;grid-template-columns:repeat(auto-fit,minmax(4rem,1fr));gap:.35rem;margin-block:.65rem}
+
+.rival-meter{position:relative;height:.65rem;margin-top:.8rem;border-radius:1rem;background:#273848}
+.rival-meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6d59cf,var(--story-accent))}
+.rival-meter b{position:absolute;top:-.16rem;bottom:-.16rem;width:2px;background:white}
+
+html,body{height:100%;overflow:hidden}
+main,body:has(.story[data-cover]) main{position:fixed;inset:0;max-width:none;margin:0;padding:0;overflow:hidden}
+.progress,body:has(.story[data-cover]) .progress{position:absolute;z-index:3;top:env(safe-area-inset-top,0px);left:clamp(1rem,5vw,4rem);right:clamp(1rem,5vw,4rem);margin:0}
+.story,.story[data-cover]{height:100%;min-height:0;padding:0;border:0;border-radius:0;display:grid;place-items:center;align-content:center;touch-action:none}
+.story-content{width:min(100%,59rem);padding:clamp(2.65rem,7vh,4.5rem) clamp(1.15rem,7vw,4rem) 1.35rem;display:grid;gap:clamp(.5rem,1.5vh,1rem);transform:scale(var(--fit,1));transform-origin:center}
+.story[data-cover] .story-content{justify-items:center;text-align:center}
+.story h2{font-size:clamp(2rem,min(7vw,6vh),4.2rem)}
+.story .hero-number{font-size:clamp(2.75rem,min(12vw,10vh),6.5rem)}
+.story h3{font-size:1rem}
+.story .comparison{margin:0;gap:.38rem}
+.shift,.ticket{padding:clamp(.65rem,1.6vh,1rem)}
+.shift-route,.ticket-seasons{margin-block:.35rem}
+.story .rank-list .featured{padding:.65rem .85rem}
+.standings-rank{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;text-align:left;padding:.7rem 1rem;background:#141e2d;border:1px solid var(--line);border-radius:.8rem}
+.standings-rank span{min-width:0}.standings-rank b,.standings-rank small{display:block}.standings-rank b{font-size:clamp(1.1rem,4vw,1.55rem)}.standings-rank small{color:var(--muted)}
+.story .all-ranks{padding:.65rem .85rem;text-align:left;color:var(--ink);font-weight:750}
+#dialog-content{max-height:min(63dvh,calc(85dvh - 8rem));overflow:auto;margin-top:.75rem;scrollbar-gutter:stable}
+#dialog-content ol{overflow:visible;max-height:none;margin:0}
+.rival-card{border-color:color-mix(in srgb,var(--rival-color) 55%,#243344);background:linear-gradient(105deg,color-mix(in srgb,var(--rival-color) 17%,#111a27),#111a27)}
+.rival-card strong,.rival-preview b{color:var(--rival-color)}
+.rival-preview{display:flex;justify-content:space-between;gap:.5rem}
+.rival-card+.rival-card{margin-top:.3rem}
+
+.desktop-nav,.tap-hints{display:none}
+@media (hover:hover) and (pointer:fine){
+ .desktop-nav{position:absolute;z-index:3;inset:auto clamp(1rem,5vw,4rem) max(1rem,env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}
+ .desktop-nav button{pointer-events:auto;padding:.55rem 1rem;border:1px solid var(--line);border-radius:.75rem;background:#162630}
+ .desktop-nav button:last-child{background:var(--teal);color:#082422;font-weight:750}
+ .story-content{padding-bottom:4.75rem}
+ .story[data-cover] .story-content{padding-bottom:1.35rem}
+}
+@media (hover:none), (pointer:coarse){
+ .tap-hints.is-visible{display:flex;position:absolute;z-index:4;inset:0;justify-content:space-between;align-items:stretch;pointer-events:none;background:linear-gradient(90deg,#a81538e8 0%,#a8153870 35%,#57673932 50%,#05784e70 65%,#05784ee8 100%);animation:tap-glow 2.6s both}
+ .tap-hints span{display:grid;place-items:center;width:50%;color:#fff;font-size:clamp(1.25rem,5vw,2.5rem);font-weight:800;text-shadow:0 1px 5px #081917}
+ @keyframes tap-glow{0%,100%{opacity:0}15%,80%{opacity:1}}
+}
+@media (prefers-reduced-motion:reduce){.tap-hints.is-visible{animation:none}}
+
+.twin-banner{padding:clamp(.8rem,3vw,1.4rem);border:1px solid var(--twin-color);border-radius:1rem;background:linear-gradient(110deg,color-mix(in srgb,var(--twin-color) 25%,#121c2c),#121c2c)}
+.twin-banner small{display:block;color:var(--muted);font-weight:750}
+.twin-banner strong{display:block;color:var(--twin-color);font-size:clamp(1.75rem,6.5vw,3.35rem);line-height:1.15}
+.twin-table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.twin-table th,.twin-table td{padding:.6rem .4rem;border-bottom:1px solid var(--line)}
+.twin-table thead th{color:var(--muted);font-size:.8rem}
+.twin-table td{font-weight:800;white-space:nowrap}
+.rank-hint{display:block;color:var(--muted);font-size:.85rem;margin-top:.2rem}
+
+.twin-banner{display:flex;align-items:center;gap:clamp(.65rem,3vw,1.25rem)}
+.story-portrait{flex:none;width:clamp(3rem,14vw,5.5rem);aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid var(--twin-color);display:grid;place-items:center}
+.rival-games{display:grid;gap:.35rem;margin-top:.45rem}
+.rival-games>div{display:grid;grid-template-columns:1fr auto;gap:.15rem .4rem;padding:.35rem .5rem;background:#101927;border-radius:.45rem;font-size:.8rem}
+.rival-games b{grid-column:1/-1}
+
+.finale-banner{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.5rem 1rem;background:linear-gradient(110deg,#b3ffda,#8cccf7 50%,#bc9bff);font-size:clamp(2.4rem,8vw,4.7rem)}
+.finale-banner .story-portrait{border-color:#152952}
+.finale-banner span{margin-top:.15rem}
+.finale-banner small{grid-column:1/-1;font-size:clamp(.72rem,2.6vw,.95rem);font-weight:750;line-height:1.35}
+.finale-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.4rem,1.6vw,.75rem)}
+.finale-card{display:grid;align-content:start;gap:.16rem;padding:clamp(.52rem,2.1vw,.95rem);border:1px solid color-mix(in srgb,var(--card-color) 42%,#192638);border-top:3px solid var(--card-color);border-radius:.78rem;background:linear-gradient(135deg,color-mix(in srgb,var(--card-color) 14%,#141d2b),#111a27 84%)}
+.finale-card small{font-size:.7rem;line-height:1.2;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--card-color)}
+.finale-card strong{font-size:clamp(.96rem,3.8vw,1.52rem);line-height:1.12}
+.finale-card span{font-size:clamp(.71rem,2.5vw,.9rem);line-height:1.25;color:var(--muted)}
+
+.rival-list .rival-card,#dialog-content .rival-card{padding:0;width:100%}
+.rival-card summary{padding:.7rem .85rem;min-height:3rem;align-items:center}
+.rival-card summary>strong{min-width:0}
+.rival-card[open]>:not(summary){margin-inline:.85rem}
+.rival-card[open]{padding-bottom:.65rem!important}
+.rival-score{display:flex;align-items:center;gap:.32rem;font-variant-numeric:tabular-nums}
+.rival-score b{color:var(--rival-color)}
+.rival-score .rival-delta{border-radius:.45rem;background:color-mix(in srgb,var(--rival-color) 16%,#121c2b);padding:.12rem .28rem;font-size:.72rem;color:var(--rival-color)}
+.record-context{border-left:.24rem solid var(--story-accent);background:linear-gradient(95deg,#362631,#171e2b);padding:.65rem .85rem;border-radius:.55rem}
+.record-context small{display:block;color:var(--story-accent);text-transform:uppercase;font-weight:800;letter-spacing:.08em}
+.record-context p{margin-top:.24rem}
+.rank-heading{display:flex;justify-content:space-between;align-items:baseline;gap:.4rem;flex-wrap:wrap}
+.draft-grid{display:grid;gap:.6rem}
+
+.story-enter{animation:story-arrive 360ms cubic-bezier(.19,.8,.26,1) both}
+.story-enter.forward{--entry-offset:2rem}.story-enter.backward{--entry-offset:-2rem}
+.story-wash{position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--story-accent) 20%,transparent),transparent 75%);animation:story-sweep 440ms ease-out both}
+.story-wash.forward{--wash-start:65%;--wash-end:-65%}
+.story-wash.backward{--wash-start:-65%;--wash-end:65%}
+@keyframes story-arrive{from{opacity:.15;translate:var(--entry-offset) 0}to{opacity:1;translate:0 0}}
+@keyframes story-sweep{0%{opacity:0;translate:var(--wash-start) 0}25%{opacity:1}100%{opacity:0;translate:var(--wash-end) 0}}
+@media(prefers-reduced-motion:reduce){.story-enter{animation:none}.story-wash{display:none}}
+
+.ticket-seasons>div:is(.gain,.loss){color:var(--outcome);background:color-mix(in srgb,var(--outcome) 14%,#151c2a)}
+.rival-score .prior-rival-score{color:#9ba7b5;text-decoration:line-through}
+
+.story[data-cover] .story-content{width:min(100%,51rem);padding:3.1rem 1.2rem 1rem;gap:clamp(.55rem,2vh,1.25rem)}
+.story[data-cover] h1{font-size:clamp(2.2rem,min(12vw,9vh),5.7rem)}
+.manager-bubbles{width:min(100%,38rem);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.6rem,2.5vw,1.4rem) clamp(.28rem,2vw,1rem)}
+.manager-bubble{display:grid;justify-items:center;gap:.35rem;color:#f2f7fb;text-decoration:none;min-width:0;padding:.2rem;border-radius:.65rem;font-size:clamp(.75rem,3vw,1rem)}
+.manager-bubble .avatar-orb{width:min(100%,5.4rem);padding:.18rem;background:color-mix(in srgb,var(--bubble-color),#b8ffef 16%);box-shadow:0 0 1rem color-mix(in srgb,var(--bubble-color),transparent 64%);animation-delay:var(--bubble-delay)}
+.manager-bubble .avatar-orb::after{inset:-.2rem;border-color:color-mix(in srgb,var(--bubble-color),transparent 50%)}
+.manager-bubble .story-portrait{width:100%;height:100%;border:0;font-size:1.15rem}
+.manager-bubble:hover strong,.manager-bubble:focus-visible strong{color:var(--bubble-color)}
+
+.cover-back{position:absolute;z-index:4;top:calc(env(safe-area-inset-top,0px) + 2.8rem);left:clamp(1rem,5vw,4rem);border:1px solid var(--line);border-radius:.65rem;background:#162630;padding:.4rem .7rem;font-size:.85rem}
+.personal-orb .story-portrait{width:100%;height:100%;border:0}
+
+.draft-rank-grid button{display:grid;gap:.2rem;align-content:start;text-align:left}
+.draft-rank-grid button:hover{border-color:var(--story-accent)}
+.draft-rank-grid button span{font-size:.82rem;font-weight:750}
+
+/* A portrait story stage and contrasting color fields for the season panels. */
+body { background:#0d101a }
+main, body:has(.story[data-cover]) main {
+  width:min(100%,37rem);
+  margin-inline:auto;
+  background:#172245;
+}
+.story, .story[data-cover] {
+  --ink:#fff4df;
+  --muted:#f4e8db;
+  --story-accent:#76ffdc;
+  --stage:#173f55;
+  background:var(--stage);
+  color:var(--ink);
+}
+.story[data-tone=lilac] { --stage:#3e277a; --story-accent:#e0caff }
+.story[data-tone=gold] { --stage:#742e31; --story-accent:#ffd081 }
+.story[data-records] { --stage:#58304f; --story-accent:#ffc6ef }
+.story[data-cover] { --stage:#232953; --story-accent:#76ffdc }
+.story:not([data-cover])::before {
+  background:linear-gradient(150deg,#ffffff10,transparent 45%);
+}
+.story[data-cover] h1 { color:#fff4df; text-shadow:.055em .055em #644bba }
+.story .label { color:var(--story-accent); letter-spacing:.13em }
+.story h2 { font-size:clamp(1.8rem,6vw,3.2rem); line-height:1.04 }
+.story .hero-number { font-size:clamp(3rem,min(16vw,12vh),7rem); color:var(--ink); letter-spacing:-.065em }
+.story-content { padding-inline:clamp(1.15rem,5vw,2.5rem) }
+/* Keep the full button hit area and draw a single indicator per panel. */
+.progress button { justify-content:center; background:transparent }
+.progress button::before { width:.44rem; height:.44rem; background:#ffffff59; border-radius:999px }
+.progress button.done::before { background:#ffffffad }
+.progress button[aria-current=step]::before { width:min(100%,1.55rem); background:#fff4df }
+.progress button:focus-visible { outline:2px solid #fff4df; outline-offset:-5px; border-radius:.6rem }
+.rival-jump { margin:0; padding:.65rem .85rem; background:#151f32; border-left:3px solid var(--story-accent); border-radius:.65rem }
+.rival-jump strong { color:var(--story-accent) }
+.desktop-nav button:last-child { background:#fff4df; color:#201932 }
+@media(min-width:40rem) and (min-height:35rem) {
+  main, body:has(.story[data-cover]) main {
+    inset-block:1rem;
+    border-radius:1.35rem;
+    box-shadow:0 1rem 4rem #0005;
+  }
+  .progress, body:has(.story[data-cover]) .progress { left:1.25rem; right:1.25rem }
+}
+.recap-share { justify-self:start; padding:.6rem 1rem; min-height:44px; border:0; border-radius:.75rem; background:#fff4df; color:#201932; font-weight:800; cursor:pointer }
+.recap-share:focus-visible { outline:2px solid var(--story-accent); outline-offset:3px }
+.finale-card .recap-outcome.gain { color:#97f6a5 }
+.finale-card .recap-outcome.loss { color:#ffabb7 }
+</style>
+</head>
+<body><main>
+<nav class="progress" id="progress" aria-label="Story panels"></nav>
+<section class="story" id="story" aria-labelledby="story-title"></section>
+<button type="button" id="cover-back" class="cover-back" hidden>← Go back</button>
+<nav class="desktop-nav" id="desktop-nav" aria-label="Story navigation" hidden>
+ <button id="story-prev" type="button">← Previous</button>
+ <button id="story-next" type="button">Next →</button>
+</nav>
+<div class="tap-hints" id="tap-hints" aria-hidden="true"><span>‹ Previous</span><span>Next ›</span></div>
+<p class="sr-only" id="announcement" aria-live="polite"></p>
+
+</main>
+<dialog class="leaderboard" id="leaderboard" aria-labelledby="leaderboard-title">
+ <form method="dialog"><button aria-label="Close leaderboard" autofocus>×</button></form>
+ <p class="label" id="dialog-label"></p>
+ <h3 id="leaderboard-title"></h3>
+ <small class="rank-hint" id="leaderboard-hint" hidden>Click to see full ranking</small>
+ <div id="dialog-content"></div>
+</dialog>
+<script id="snapshot" type="application/json">{"draft":{"week":14,"best":{"roster":4,"pick":150,"round":13,"name":"Denzel Boston","position":"WR","points":111.4,"startsPoints":47.3,"missed":1,"retained":true,"injury":"","draftRank":61,"scoringRank":40,"gain":21},"bestTraded":{"week":10,"type":"trade","name":"Dak Prescott","cents":6926},"unlucky":{"roster":4,"pick":6,"round":1,"name":"Puka Nacua","position":"WR","points":173.6,"startsPoints":173.6,"missed":6,"retained":true,"injury":"IR","draftRank":2,"scoringRank":16,"gain":-14},"top":{"roster":4,"pick":19,"round":2,"name":"Derrick Henry","position":"RB","points":198.58,"startsPoints":198.58,"missed":0,"retained":true,"injury":"","draftRank":12,"scoringRank":12,"gain":0},"topScorer":{"roster":4,"pick":19,"round":2,"name":"Derrick Henry","position":"RB","points":198.58,"startsPoints":198.58,"missed":0,"retained":true,"injury":"","draftRank":12,"scoringRank":12,"gain":0},"picks":[{"roster":4,"pick":6,"round":1,"name":"Puka Nacua","position":"WR","points":173.6,"startsPoints":173.6,"missed":6,"retained":true,"injury":"IR","draftRank":2,"scoringRank":16,"gain":-14},{"roster":4,"pick":19,"round":2,"name":"Derrick Henry","position":"RB","points":198.58,"startsPoints":198.58,"missed":0,"retained":true,"injury":"","draftRank":12,"scoringRank":12,"gain":0},{"roster":4,"pick":30,"round":3,"name":"Kyren Williams","position":"RB","points":186.8,"startsPoints":159.1,"missed":0,"retained":false,"injury":"","draftRank":15,"scoringRank":14,"gain":1},{"roster":4,"pick":43,"round":4,"name":"Lamar Jackson","position":"QB","points":79.08,"startsPoints":79.08,"missed":8,"retained":true,"injury":"IR","draftRank":2,"scoringRank":20,"gain":-18},{"roster":4,"pick":54,"round":5,"name":"Jadarian Price","position":"RB","points":47.3,"startsPoints":14,"missed":6,"retained":false,"injury":"IR","draftRank":24,"scoringRank":52,"gain":-28},{"roster":4,"pick":67,"round":6,"name":"Mike Evans","position":"WR","points":130,"startsPoints":130,"missed":3,"retained":true,"injury":"","draftRank":30,"scoringRank":32,"gain":-2},{"roster":4,"pick":78,"round":7,"name":"Makai Lemon","position":"WR","points":104.9,"startsPoints":0,"missed":0,"retained":false,"droppedWeek":6,"injury":"","draftRank":37,"scoringRank":43,"gain":-6},{"roster":4,"pick":91,"round":8,"name":"Travis Kelce","position":"TE","points":170.2,"startsPoints":170.2,"missed":0,"retained":true,"injury":"","draftRank":11,"scoringRank":4,"gain":7},{"roster":4,"pick":102,"round":9,"name":"Josh Jacobs","position":"RB","points":72.6,"startsPoints":72.6,"missed":8,"retained":true,"injury":"","draftRank":39,"scoringRank":43,"gain":-4},{"roster":4,"pick":115,"round":10,"name":"Kyle Monangai","position":"RB","points":101,"startsPoints":0,"missed":5,"retained":false,"injury":"","draftRank":42,"scoringRank":32,"gain":10},{"roster":4,"pick":126,"round":11,"name":"Bo Nix","position":"QB","points":183.34,"startsPoints":71.42,"missed":0,"retained":true,"injury":"","draftRank":14,"scoringRank":10,"gain":4},{"roster":4,"pick":139,"round":12,"name":"Brenton Strange","position":"TE","points":95.9,"startsPoints":13.8,"missed":1,"retained":true,"injury":"","draftRank":15,"scoringRank":15,"gain":0},{"roster":4,"pick":150,"round":13,"name":"Denzel Boston","position":"WR","points":111.4,"startsPoints":47.3,"missed":1,"retained":true,"injury":"","draftRank":61,"scoringRank":40,"gain":21},{"roster":4,"pick":163,"round":14,"name":"Harrison Butker","position":"K","points":78,"startsPoints":34,"missed":2,"retained":false,"droppedWeek":8,"injury":"Out","draftRank":7,"scoringRank":11,"gain":-4},{"roster":4,"pick":174,"round":15,"name":"Detroit Lions","position":"DEF","points":77,"startsPoints":17,"missed":0,"retained":false,"droppedWeek":5,"injury":"","draftRank":10,"scoringRank":8,"gain":2},{"roster":4,"pick":187,"round":16,"name":"Kenyon Sadiq","position":"TE","points":69.4,"startsPoints":0,"missed":0,"retained":false,"droppedWeek":6,"injury":"","draftRank":22,"scoringRank":21,"gain":1}],"league":{"rank":8,"size":12,"total":1180.68,"average":1223.8999999999999,"pointsRanking":[{"name":"Miles Elliot","roster":1,"points":1414.08,"retained":5,"picks":16,"rank":1},{"name":"Miles Blue","roster":5,"points":1372.18,"retained":9,"picks":16,"rank":2},{"name":"Christian Engelhardt","roster":8,"points":1366.74,"retained":10,"picks":16,"rank":3},{"name":"Jakob Cooper","roster":3,"points":1332.24,"retained":8,"picks":16,"rank":4},{"name":"Paul Legallet","roster":12,"points":1328.82,"retained":8,"picks":16,"rank":5},{"name":"Jacob Moskovitz","roster":9,"points":1311.1,"retained":11,"picks":16,"rank":6},{"name":"Erik Ohno Dagoberg","roster":6,"points":1254.52,"retained":6,"picks":16,"rank":7},{"name":"Milo Manheim","roster":4,"points":1180.68,"retained":9,"picks":16,"rank":8},{"name":"Sam Labovitz","roster":10,"points":1131.22,"retained":6,"picks":16,"rank":9},{"name":"Travis Roy Rogers","roster":7,"points":1124.46,"retained":6,"picks":16,"rank":10},{"name":"Nic Hamilton","roster":2,"points":986.52,"retained":8,"picks":16,"rank":11},{"name":"Will Price","roster":11,"points":884.24,"retained":5,"picks":16,"rank":12}],"retainedRanking":[{"name":"Jacob Moskovitz","roster":9,"points":1311.1,"retained":11,"picks":16,"rank":1},{"name":"Christian Engelhardt","roster":8,"points":1366.74,"retained":10,"picks":16,"rank":2},{"name":"Miles Blue","roster":5,"points":1372.18,"retained":9,"picks":16,"rank":3},{"name":"Milo Manheim","roster":4,"points":1180.68,"retained":9,"picks":16,"rank":3},{"name":"Jakob Cooper","roster":3,"points":1332.24,"retained":8,"picks":16,"rank":5},{"name":"Nic Hamilton","roster":2,"points":986.52,"retained":8,"picks":16,"rank":5},{"name":"Paul Legallet","roster":12,"points":1328.82,"retained":8,"picks":16,"rank":5},{"name":"Erik Ohno Dagoberg","roster":6,"points":1254.52,"retained":6,"picks":16,"rank":8},{"name":"Sam Labovitz","roster":10,"points":1131.22,"retained":6,"picks":16,"rank":8},{"name":"Travis Roy Rogers","roster":7,"points":1124.46,"retained":6,"picks":16,"rank":8},{"name":"Miles Elliot","roster":1,"points":1414.08,"retained":5,"picks":16,"rank":11},{"name":"Will Price","roster":11,"points":884.24,"retained":5,"picks":16,"rank":11}]}},"rivalAvatar":"https://sleepercdn.com/avatars/0e80ea6494571184ea2bace60b12913b","seasonTwin":{"name":"Jacob Moskovitz","year":2024,"place":9,"field":10,"winRate":0.35714285714285715,"record":"5–9","ppg":120.42428571428572,"color":"34, 197, 94","avatar":"","finalFinish":"💩 King"},"rivalries":{"before":[{"name":"Miles Blue","score":75,"changes":[]},{"name":"Paul Legallet","score":74,"changes":[]},{"name":"Nic Hamilton","score":71,"changes":[]},{"name":"Christian Engelhardt","score":42,"changes":[]},{"name":"Jacob Moskovitz","score":38,"changes":[]},{"name":"Jakob Cooper","score":30,"changes":[]},{"name":"Travis Roy Rogers","score":24,"changes":[]},{"name":"Miles Elliot","score":24,"changes":[]},{"name":"Erik Ohno Dagoberg","score":23,"changes":[]},{"name":"Will Price","score":23,"changes":[]},{"name":"Sam Labovitz","score":20,"changes":[]}],"after":[{"name":"Miles Blue","score":100,"changes":[{"year":2026,"week":2,"delta":18},{"year":2026,"week":13,"delta":7}]},{"name":"Paul Legallet","score":75,"changes":[{"year":2026,"week":3,"delta":-1},{"year":2026,"week":14,"delta":2}]},{"name":"Nic Hamilton","score":70,"changes":[{"year":2026,"week":11,"delta":-1}]},{"name":"Jacob Moskovitz","score":59,"changes":[{"year":2026,"week":1,"delta":5},{"year":2026,"week":12,"delta":16}]},{"name":"Christian Engelhardt","score":57,"changes":[{"year":2026,"week":6,"delta":15}]},{"name":"Jakob Cooper","score":57,"changes":[{"year":2026,"week":9,"delta":27}]},{"name":"Miles Elliot","score":52,"changes":[{"year":2026,"week":4,"delta":28}]},{"name":"Will Price","score":50,"changes":[{"year":2026,"week":10,"delta":27}]},{"name":"Sam Labovitz","score":47,"changes":[{"year":2026,"week":5,"delta":27}]},{"name":"Erik Ohno Dagoberg","score":43,"changes":[{"year":2026,"week":7,"delta":20}]},{"name":"Travis Roy Rogers","score":32,"changes":[{"year":2026,"week":8,"delta":8}]}]},"rivalColors":{"Miles Blue":"86, 185, 255","Paul Legallet":"250, 204, 21","Nic Hamilton":"0, 206, 184","Jacob Moskovitz":"34, 197, 94","Christian Engelhardt":"255, 20, 147","Jakob Cooper":"142, 161, 255","Miles Elliot":"255, 184, 77","Will Price":"245, 248, 251","Sam Labovitz":"255, 138, 31","Erik Ohno Dagoberg":"176, 32, 64","Travis Roy Rogers":"168, 85, 247"},"manager":"Milo Manheim","managers":[{"name":"Christian Engelhardt","avatar":"https://sleepercdn.com/avatars/51385ba57cd089261f6de9ce483b8716","color":"255, 20, 147"},{"name":"Erik Ohno Dagoberg","avatar":"https://sleepercdn.com/uploads/43a5a9f45d318e09a8249e784ef8a76b.jpg","color":"176, 32, 64"},{"name":"Jacob Moskovitz","avatar":"https://sleepercdn.com/avatars/578c6b253dd7b4bab45382e1af102204","color":"34, 197, 94"},{"name":"Jakob Cooper","avatar":"https://sleepercdn.com/uploads/29493702a860e5a680771ccb5137801c.jpg","color":"142, 161, 255"},{"name":"Miles Blue","avatar":"https://sleepercdn.com/avatars/0e80ea6494571184ea2bace60b12913b","color":"86, 185, 255"},{"name":"Miles Elliot","avatar":"https://sleepercdn.com/uploads/4d14d0acde21311b3fe19cdf26b41a4b.jpg","color":"255, 184, 77"},{"name":"Milo Manheim","avatar":"https://sleepercdn.com/uploads/051e76a1d599ddc3bc2cc6236e1e2c22.jpg","color":"255, 93, 120"},{"name":"Nic Hamilton","avatar":"https://sleepercdn.com/uploads/50247c564165a4494fedbf3b439d0884.jpg","color":"0, 206, 184"},{"name":"Paul Legallet","avatar":"https://sleepercdn.com/avatars/bdc677ff630d47c7175a1ef183e60ee0","color":"250, 204, 21"},{"name":"Sam Labovitz","avatar":"https://sleepercdn.com/uploads/963b65f69cff620ed54635b84d33c5c4.jpg","color":"255, 138, 31"},{"name":"Travis Roy Rogers","avatar":"https://sleepercdn.com/avatars/36a6e6f787a4a7571b18868377ed1255","color":"168, 85, 247"},{"name":"Will Price","avatar":"https://sleepercdn.com/uploads/900672fde92cf736a6566ddbb0cca367.jpg","color":"245, 248, 251"}],"cutoff":14,"avatar":"https://sleepercdn.com/uploads/051e76a1d599ddc3bc2cc6236e1e2c22.jpg","color":"255, 93, 120","career":[{"year":2025,"week":1,"stage":"Regular season","points":118.48,"against":91.12,"opponent":"Jacob Moskovitz","result":"W"},{"year":2025,"week":2,"stage":"Regular season","points":100.1,"against":88.38,"opponent":"Christian Engelhardt","result":"W"},{"year":2025,"week":3,"stage":"Regular season","points":87.22,"against":127.32,"opponent":"Erik Ohno Dagoberg","result":"L"},{"year":2025,"week":4,"stage":"Regular season","points":128.46,"against":171.58,"opponent":"Paul Legallet","result":"L"},{"year":2025,"week":5,"stage":"Regular season","points":115.86,"against":83.82,"opponent":"Travis Roy Rogers","result":"W"},{"year":2025,"week":6,"stage":"Regular season","points":127.64,"against":70.3,"opponent":"Will Price","result":"W"},{"year":2025,"week":7,"stage":"Regular season","points":100.72,"against":127.52,"opponent":"Sam Labovitz","result":"L"},{"year":2025,"week":8,"stage":"Regular season","points":84.98,"against":112.96,"opponent":"Nic Hamilton","result":"L"},{"year":2025,"week":9,"stage":"Regular season","points":146.2,"against":109.62,"opponent":"Jakob Cooper","result":"W"},{"year":2025,"week":10,"stage":"Regular season","points":155.42,"against":112.52,"opponent":"Miles Blue","result":"W"},{"year":2025,"week":11,"stage":"Regular season","points":129.42,"against":79.34,"opponent":"Miles Elliot","result":"W"},{"year":2025,"week":12,"stage":"Regular season","points":134.84,"against":112.56,"opponent":"Jacob Moskovitz","result":"W"},{"year":2025,"week":13,"stage":"Regular season","points":108.52,"against":105.24,"opponent":"Christian Engelhardt","result":"W"},{"year":2025,"week":14,"stage":"Regular season","points":77.18,"against":112.58,"opponent":"Erik Ohno Dagoberg","result":"L"},{"year":2025,"week":15,"stage":"Playoffs","points":161.38,"against":98.64,"opponent":"Nic Hamilton","result":"W"},{"year":2025,"week":16,"stage":"Playoffs","points":138.8,"against":119.06,"opponent":"Paul Legallet","result":"W"},{"year":2025,"week":17,"stage":"Championship","points":139.92,"against":139.12,"opponent":"Miles Blue","result":"W"},{"year":2026,"week":1,"stage":"Regular season","points":139.96,"against":94.04,"opponent":"Jacob Moskovitz","result":"W"},{"year":2026,"week":2,"stage":"Regular season","points":100.7,"against":145.36,"opponent":"Miles Blue","result":"L"},{"year":2026,"week":3,"stage":"Regular season","points":111.74,"against":118.88,"opponent":"Paul Legallet","result":"L"},{"year":2026,"week":4,"stage":"Regular season","points":123.28,"against":133.34,"opponent":"Miles Elliot","result":"L"},{"year":2026,"week":5,"stage":"Regular season","points":144.32,"against":133.48,"opponent":"Sam Labovitz","result":"W"},{"year":2026,"week":6,"stage":"Regular season","points":75.38,"against":112.5,"opponent":"Christian Engelhardt","result":"L"},{"year":2026,"week":7,"stage":"Regular season","points":141.18,"against":121.28,"opponent":"Erik Ohno Dagoberg","result":"W"},{"year":2026,"week":8,"stage":"Regular season","points":130.5,"against":118,"opponent":"Travis Roy Rogers","result":"W"},{"year":2026,"week":9,"stage":"Regular season","points":126.96,"against":131.56,"opponent":"Jakob Cooper","result":"L"},{"year":2026,"week":10,"stage":"Regular season","points":103.02,"against":129.08,"opponent":"Will Price","result":"L"},{"year":2026,"week":11,"stage":"Regular season","points":166.6,"against":102.66,"opponent":"Nic Hamilton","result":"W"},{"year":2026,"week":12,"stage":"Regular season","points":101.84,"against":125.22,"opponent":"Jacob Moskovitz","result":"L"},{"year":2026,"week":13,"stage":"Regular season","points":68.32,"against":95.12,"opponent":"Miles Blue","result":"L"},{"year":2026,"week":14,"stage":"Regular season","points":124.56,"against":137.56,"opponent":"Paul Legallet","result":"L"}],"boards":[{"title":"Highest one-week score","before":[{"rank":16,"label":"Milo Manheim","detail":"161.38 pts • 2025 Week 15 • Playoffs","lost":false},{"rank":26,"label":"Milo Manheim","detail":"155.42 pts • 2025 Week 10","lost":false},{"rank":42,"label":"Milo Manheim","detail":"146.20 pts • 2025 Week 9","lost":false},{"rank":62,"label":"Milo Manheim","detail":"139.92 pts • 2025 Week 17 • Championship","lost":false}],"after":[{"rank":17,"label":"Milo Manheim","detail":"166.60 pts • 2026 Week 11","lost":false},{"rank":22,"label":"Milo Manheim","detail":"161.38 pts • 2025 Week 15 • Playoffs","lost":false},{"rank":35,"label":"Milo Manheim","detail":"155.42 pts • 2025 Week 10","lost":false},{"rank":60,"label":"Milo Manheim","detail":"146.20 pts • 2025 Week 9","lost":false}],"leaders":[{"rank":1,"label":"Erik Ohno Dagoberg","detail":"190.58 pts • 2024 Week 14","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":2,"label":"Will Price","detail":"190.54 pts • 2026 Week 12","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":3,"label":"Nic Hamilton","detail":"181.44 pts • 2024 Week 16 • Toilet Bowl","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":4,"label":"Erik Ohno Dagoberg","detail":"180.28 pts • 2024 Week 11","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":5,"label":"Paul Legallet","detail":"179.94 pts • 2025 Week 6","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":6,"label":"Jakob Cooper","detail":"177.08 pts • 2024 Week 16 • Toilet Bowl final","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":7,"label":"Erik Ohno Dagoberg","detail":"174.28 pts • 2025 Week 10","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":8,"label":"Christian Engelhardt","detail":"173.94 pts • 2026 Week 10","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":9,"label":"Travis Roy Rogers","detail":"172.90 pts • 2024 Week 9","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":10,"label":"Paul Legallet","detail":"171.58 pts • 2025 Week 4","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":11,"label":"Travis Roy Rogers","detail":"170.62 pts • 2025 Week 13","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":12,"label":"Jacob Moskovitz","detail":"170.40 pts • 2025 Week 2","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":13,"label":"Miles Elliot","detail":"169.18 pts • 2026 Week 3","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":14,"label":"Miles Blue","detail":"167.76 pts • 2024 Week 8","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":14,"label":"Miles Elliot","detail":"167.76 pts • 2026 Week 10","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":16,"label":"Erik Ohno Dagoberg","detail":"166.88 pts • 2024 Week 15 • Playoffs","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":17,"label":"Milo Manheim","detail":"166.60 pts • 2026 Week 11","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":18,"label":"Sam Labovitz","detail":"166.12 pts • 2025 Week 15 • Toilet Bowl","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":19,"label":"Erik Ohno Dagoberg","detail":"164.96 pts • 2025 Week 7","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":20,"label":"Miles Elliot","detail":"163.62 pts • 2026 Week 13","active":false,"colors":{"Miles Elliot":"255, 184, 77"}}],"fieldBefore":356,"fieldAfter":524},{"title":"Lowest one-week score","before":[{"rank":11,"label":"Milo Manheim","detail":"77.18 pts • 2025 Week 14","lost":false},{"rank":29,"label":"Milo Manheim","detail":"84.98 pts • 2025 Week 8","lost":false},{"rank":32,"label":"Milo Manheim","detail":"87.22 pts • 2025 Week 3","lost":false},{"rank":80,"label":"Milo Manheim","detail":"100.10 pts • 2025 Week 2","lost":false}],"after":[{"rank":8,"label":"Milo Manheim","detail":"68.32 pts • 2026 Week 13","lost":false},{"rank":15,"label":"Milo Manheim","detail":"75.38 pts • 2026 Week 6","lost":false},{"rank":17,"label":"Milo Manheim","detail":"77.18 pts • 2025 Week 14","lost":false},{"rank":39,"label":"Milo Manheim","detail":"84.98 pts • 2025 Week 8","lost":false}],"leaders":[{"rank":1,"label":"Travis Roy Rogers","detail":"50.90 pts • 2026 Week 7","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":2,"label":"Will Price","detail":"61.12 pts • 2024 Week 3","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":3,"label":"Jacob Moskovitz","detail":"61.14 pts • 2025 Week 11","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":4,"label":"Jacob Moskovitz","detail":"63.14 pts • 2026 Week 8","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":5,"label":"Will Price","detail":"63.72 pts • 2025 Week 11","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":6,"label":"Jacob Moskovitz","detail":"66.50 pts • 2026 Week 9","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":7,"label":"Sam Labovitz","detail":"66.68 pts • 2024 Week 12","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":8,"label":"Milo Manheim","detail":"68.32 pts • 2026 Week 13","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":9,"label":"Christian Engelhardt","detail":"69.70 pts • 2025 Week 14","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":10,"label":"Will Price","detail":"70.30 pts • 2025 Week 6","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":11,"label":"Jakob Cooper","detail":"71.56 pts • 2025 Week 12","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":12,"label":"Nic Hamilton","detail":"74.44 pts • 2024 Week 11","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":13,"label":"Miles Blue","detail":"75.14 pts • 2025 Week 7","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":14,"label":"Miles Blue","detail":"75.36 pts • 2026 Week 9","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":15,"label":"Milo Manheim","detail":"75.38 pts • 2026 Week 6","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":16,"label":"Will Price","detail":"76.44 pts • 2025 Week 13","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":17,"label":"Milo Manheim","detail":"77.18 pts • 2025 Week 14","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":18,"label":"Nic Hamilton","detail":"78.30 pts • 2024 Week 4","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":19,"label":"Miles Elliot","detail":"78.38 pts • 2024 Week 4","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":20,"label":"Jakob Cooper","detail":"78.50 pts • 2025 Week 11","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}}],"fieldBefore":356,"fieldAfter":524},{"title":"Lowest score in win","before":[{"rank":7,"label":"Milo Manheim","detail":"100.10 pts • 2025 Week 2","lost":false}],"after":[{"rank":8,"label":"Milo Manheim","detail":"100.10 pts • 2025 Week 2","lost":false}],"leaders":[{"rank":1,"label":"Jakob Cooper","detail":"78.50 pts • 2025 Week 11","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":2,"label":"Will Price","detail":"90.42 pts • 2025 Week 12","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":3,"label":"Sam Labovitz","detail":"91.94 pts • 2025 Week 10","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":4,"label":"Miles Elliot","detail":"92.56 pts • 2025 Week 6","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":5,"label":"Jacob Moskovitz","detail":"92.94 pts • 2025 Week 6","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":6,"label":"Miles Blue","detail":"95.12 pts • 2026 Week 13","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":7,"label":"Nic Hamilton","detail":"98.42 pts • 2025 Week 16 • 5th-place game","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":8,"label":"Milo Manheim","detail":"100.10 pts • 2025 Week 2","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":9,"label":"Erik Ohno Dagoberg","detail":"100.22 pts • 2024 Week 8","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":10,"label":"Travis Roy Rogers","detail":"101.88 pts • 2025 Week 3","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":11,"label":"Christian Engelhardt","detail":"112.50 pts • 2026 Week 6","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":12,"label":"Paul Legallet","detail":"117.12 pts • 2025 Week 10","active":false,"colors":{"Paul Legallet":"250, 204, 21"}}],"fieldBefore":12,"fieldAfter":12},{"title":"Highest score in loss","before":[{"rank":10,"label":"Milo Manheim","detail":"128.46 pts • 2025 Week 4","lost":false}],"after":[{"rank":11,"label":"Milo Manheim","detail":"128.46 pts • 2025 Week 4","lost":false}],"leaders":[{"rank":1,"label":"Miles Blue","detail":"152.54 pts • 2024 Week 16 • Toilet Bowl","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":2,"label":"Travis Roy Rogers","detail":"147.82 pts • 2025 Week 15 • Toilet Bowl","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":3,"label":"Christian Engelhardt","detail":"146.12 pts • 2024 Week 5","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":4,"label":"Paul Legallet","detail":"144.16 pts • 2025 Week 12","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":5,"label":"Miles Elliot","detail":"142.06 pts • 2024 Week 14","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":6,"label":"Erik Ohno Dagoberg","detail":"140.00 pts • 2024 Week 10","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":7,"label":"Nic Hamilton","detail":"138.90 pts • 2025 Week 4","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":8,"label":"Jakob Cooper","detail":"135.16 pts • 2024 Week 3","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":9,"label":"Jacob Moskovitz","detail":"134.74 pts • 2025 Week 5","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":10,"label":"Sam Labovitz","detail":"133.48 pts • 2026 Week 5","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":11,"label":"Milo Manheim","detail":"128.46 pts • 2025 Week 4","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":12,"label":"Will Price","detail":"127.60 pts • 2024 Week 14","active":false,"colors":{"Will Price":"245, 248, 251"}}],"fieldBefore":12,"fieldAfter":12},{"title":"Highest rostered-player PPR week","before":[{"rank":11,"label":"De'Von Achane","detail":"40.50 pts • Milo Manheim • 2025 Week 10","lost":false},{"rank":23,"label":"Trey McBride","detail":"37.40 pts • Milo Manheim • 2025 Week 15","lost":false},{"rank":28,"label":"Brock Purdy","detail":"36.92 pts • Milo Manheim • 2025 Week 17","lost":false},{"rank":44,"label":"Ashton Jeanty","detail":"33.50 pts • Milo Manheim • 2025 Week 4","lost":false}],"after":[{"rank":25,"label":"De'Von Achane","detail":"40.50 pts • Milo Manheim • 2025 Week 10","lost":false},{"rank":40,"label":"Puka Nacua","detail":"37.70 pts • Milo Manheim • 2026 Week 5","lost":false},{"rank":44,"label":"Trey McBride","detail":"37.40 pts • Milo Manheim • 2025 Week 15","lost":false},{"rank":50,"label":"Brock Purdy","detail":"36.92 pts • Milo Manheim • 2025 Week 17","lost":false}],"leaders":[{"rank":1,"label":"Ja'Marr Chase","detail":"55.40 pts • Sam Labovitz • 2024 Week 10","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":1,"label":"Jahmyr Gibbs","detail":"55.40 pts • Erik Ohno Dagoberg • 2025 Week 12","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":3,"label":"Jonathan Taylor","detail":"49.60 pts • Will Price • 2025 Week 10","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":4,"label":"Jahmyr Gibbs","detail":"48.20 pts • Miles Elliot • 2026 Week 12","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":5,"label":"Puka Nacua","detail":"46.50 pts • Miles Blue • 2025 Week 16","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":6,"label":"Christian McCaffrey","detail":"46.30 pts • Christian Engelhardt • 2026 Week 10","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":7,"label":"Derrick Henry","detail":"45.60 pts • Miles Blue • 2025 Week 17","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":7,"label":"Kyle Pitts Sr.","detail":"45.60 pts • Sam Labovitz • 2025 Week 15","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":9,"label":"Tetairoa McMillan","detail":"45.20 pts • Jacob Moskovitz • 2026 Week 4","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":10,"label":"Trevor Lawrence","detail":"44.30 pts • Miles Blue • 2025 Week 15","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":11,"label":"Jahmyr Gibbs","detail":"44.20 pts • Miles Elliot • 2026 Week 10","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":12,"label":"Chuba Hubbard","detail":"44.00 pts • Will Price • 2026 Week 12","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":13,"label":"George Pickens","detail":"43.50 pts • Christian Engelhardt • 2026 Week 10","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":14,"label":"Brock Bowers","detail":"43.30 pts • Christian Engelhardt • 2025 Week 9","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":15,"label":"DeVonta Smith","detail":"43.00 pts • Will Price • 2026 Week 12","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":16,"label":"Josh Allen","detail":"42.68 pts • Sam Labovitz • 2025 Week 11","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":17,"label":"Jaxon Smith-Njigba","detail":"42.50 pts • Miles Blue • 2026 Week 2","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":18,"label":"Jaxon Smith-Njigba","detail":"42.10 pts • Miles Blue • 2026 Week 14","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":19,"label":"Rhamondre Stevenson","detail":"42.00 pts • Will Price • 2026 Week 12","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":20,"label":"Amon-Ra St. Brown","detail":"41.40 pts • Jacob Moskovitz • 2025 Week 15","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":25,"label":"De'Von Achane","detail":"40.50 pts • Milo Manheim • 2025 Week 10","active":true,"colors":{"Milo Manheim":"255, 93, 120"}}],"fieldBefore":3337,"fieldAfter":5985},{"title":"Longest win streak","before":[{"rank":2,"label":"Milo Manheim","detail":"5 wins • 2025 Week 9 to 2025 Week 13","lost":false}],"after":[{"rank":3,"label":"Milo Manheim","detail":"5 wins • 2025 Week 9 to 2025 Week 13","lost":false}],"leaders":[{"rank":1,"label":"Miles Elliot","detail":"12 wins • 2026 Week 2 to 2026 Week 13","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":2,"label":"Erik Ohno Dagoberg","detail":"6 wins • 2024 Week 3 to 2024 Week 8","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":3,"label":"Jakob Cooper","detail":"5 wins • 2026 Week 7 to 2026 Week 11","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":3,"label":"Miles Blue","detail":"5 wins • 2025 Week 11 to 2025 Week 16 • Playoffs","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":3,"label":"Milo Manheim","detail":"5 wins • 2025 Week 9 to 2025 Week 13","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":3,"label":"Sam Labovitz","detail":"5 wins • 2024 Week 4 to 2024 Week 8","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":7,"label":"Christian Engelhardt","detail":"4 wins • 2025 Week 16 • Toilet Bowl to 2026 Week 2","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":7,"label":"Nic Hamilton","detail":"4 wins • 2024 Week 14 to 2025 Week 1","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":7,"label":"Paul Legallet","detail":"4 wins • 2025 Week 4 to 2025 Week 7","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":7,"label":"Will Price","detail":"4 wins • 2025 Week 2 to 2025 Week 5","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":11,"label":"Jacob Moskovitz","detail":"3 wins • 2024 Week 9 to 2024 Week 11","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":11,"label":"Travis Roy Rogers","detail":"3 wins • 2024 Week 5 to 2024 Week 7","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}}],"fieldBefore":12,"fieldAfter":12},{"title":"Longest losing streak","before":[{"rank":10,"label":"Milo Manheim","detail":"2 losses • 2025 Week 3 to 2025 Week 4","lost":false}],"after":[{"rank":10,"label":"Milo Manheim","detail":"3 losses • 2026 Week 2 to 2026 Week 4","lost":false}],"leaders":[{"rank":1,"label":"Will Price","detail":"8 losses • 2024 Week 1 to 2024 Week 8","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":2,"label":"Miles Elliot","detail":"7 losses • 2024 Week 13 to 2025 Week 3","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":3,"label":"Jacob Moskovitz","detail":"6 losses • 2024 Week 12 to 2025 Week 1","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":4,"label":"Jakob Cooper","detail":"5 losses • 2025 Week 12 to 2025 Week 17 • Toilet Bowl final","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":4,"label":"Nic Hamilton","detail":"5 losses • 2024 Week 4 to 2024 Week 8","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":4,"label":"Paul Legallet","detail":"5 losses • 2026 Week 9 to 2026 Week 13","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":4,"label":"Sam Labovitz","detail":"5 losses • 2026 Week 10 to 2026 Week 14","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":8,"label":"Christian Engelhardt","detail":"4 losses • 2025 Week 12 to 2025 Week 15 • Toilet Bowl","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":8,"label":"Miles Blue","detail":"4 losses • 2024 Week 9 to 2024 Week 12","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":10,"label":"Erik Ohno Dagoberg","detail":"3 losses • 2024 Week 16 • Championship to 2025 Week 2","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":10,"label":"Milo Manheim","detail":"3 losses • 2026 Week 2 to 2026 Week 4","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":10,"label":"Travis Roy Rogers","detail":"3 losses • 2025 Week 4 to 2025 Week 6","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}}],"fieldBefore":12,"fieldAfter":12},{"title":"Biggest blowout","before":[{"rank":11,"label":"Milo Manheim vs Nic Hamilton","detail":"62.74 pts • 2025 Week 15 • Playoffs","lost":false},{"rank":13,"label":"Milo Manheim vs Will Price","detail":"57.34 pts • 2025 Week 6","lost":false},{"rank":21,"label":"Miles Elliot vs Milo Manheim","detail":"50.08 pts • 2025 Week 11","lost":false},{"rank":34,"label":"Milo Manheim vs Paul Legallet","detail":"43.12 pts • 2025 Week 4","lost":true}],"after":[{"rank":12,"label":"Nic Hamilton vs Milo Manheim","detail":"63.94 pts • 2026 Week 11","lost":false},{"rank":15,"label":"Milo Manheim vs Nic Hamilton","detail":"62.74 pts • 2025 Week 15 • Playoffs","lost":false},{"rank":18,"label":"Milo Manheim vs Will Price","detail":"57.34 pts • 2025 Week 6","lost":false},{"rank":32,"label":"Miles Elliot vs Milo Manheim","detail":"50.08 pts • 2025 Week 11","lost":false}],"leaders":[{"rank":1,"label":"Erik Ohno Dagoberg vs Travis Roy Rogers","detail":"85.18 pts • 2025 Week 10","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64","Travis Roy Rogers":"168, 85, 247"}},{"rank":2,"label":"Christian Engelhardt vs Sam Labovitz","detail":"84.82 pts • 2026 Week 10","active":false,"colors":{"Christian Engelhardt":"255, 20, 147","Sam Labovitz":"255, 138, 31"}},{"rank":3,"label":"Miles Blue vs Jacob Moskovitz","detail":"77.36 pts • 2025 Week 11","active":false,"colors":{"Miles Blue":"86, 185, 255","Jacob Moskovitz":"34, 197, 94"}},{"rank":4,"label":"Erik Ohno Dagoberg vs Jacob Moskovitz","detail":"71.96 pts • 2025 Week 2","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64","Jacob Moskovitz":"34, 197, 94"}},{"rank":5,"label":"Miles Blue vs Paul Legallet","detail":"70.30 pts • 2025 Week 6","active":false,"colors":{"Miles Blue":"86, 185, 255","Paul Legallet":"250, 204, 21"}},{"rank":6,"label":"Will Price vs Christian Engelhardt","detail":"70.24 pts • 2024 Week 3","active":false,"colors":{"Will Price":"245, 248, 251","Christian Engelhardt":"255, 20, 147"}},{"rank":7,"label":"Travis Roy Rogers vs Jacob Moskovitz","detail":"69.50 pts • 2026 Week 4","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247","Jacob Moskovitz":"34, 197, 94"}},{"rank":8,"label":"Miles Elliot vs Christian Engelhardt","detail":"68.98 pts • 2025 Week 9","active":false,"colors":{"Miles Elliot":"255, 184, 77","Christian Engelhardt":"255, 20, 147"}},{"rank":9,"label":"Jacob Moskovitz vs Jakob Cooper","detail":"68.00 pts • 2024 Week 16 • Toilet Bowl final","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94","Jakob Cooper":"142, 161, 255"}},{"rank":10,"label":"Miles Elliot vs Nic Hamilton","detail":"66.94 pts • 2026 Week 3","active":false,"colors":{"Miles Elliot":"255, 184, 77","Nic Hamilton":"0, 206, 184"}},{"rank":11,"label":"Erik Ohno Dagoberg vs Nic Hamilton","detail":"64.02 pts • 2024 Week 4","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64","Nic Hamilton":"0, 206, 184"}},{"rank":12,"label":"Nic Hamilton vs Milo Manheim","detail":"63.94 pts • 2026 Week 11","active":true,"colors":{"Nic Hamilton":"0, 206, 184","Milo Manheim":"255, 93, 120"}},{"rank":13,"label":"Miles Elliot vs Travis Roy Rogers","detail":"63.58 pts • 2025 Week 16 • Toilet Bowl","active":false,"colors":{"Miles Elliot":"255, 184, 77","Travis Roy Rogers":"168, 85, 247"}},{"rank":14,"label":"Travis Roy Rogers vs Sam Labovitz","detail":"63.12 pts • 2024 Week 9","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247","Sam Labovitz":"255, 138, 31"}},{"rank":15,"label":"Milo Manheim vs Nic Hamilton","detail":"62.74 pts • 2025 Week 15 • Playoffs","active":true,"colors":{"Milo Manheim":"255, 93, 120","Nic Hamilton":"0, 206, 184"}},{"rank":16,"label":"Nic Hamilton vs Travis Roy Rogers","detail":"61.66 pts • 2026 Week 7","active":false,"colors":{"Nic Hamilton":"0, 206, 184","Travis Roy Rogers":"168, 85, 247"}},{"rank":17,"label":"Nic Hamilton vs Erik Ohno Dagoberg","detail":"58.52 pts • 2025 Week 7","active":false,"colors":{"Nic Hamilton":"0, 206, 184","Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":18,"label":"Milo Manheim vs Will Price","detail":"57.34 pts • 2025 Week 6","active":true,"colors":{"Milo Manheim":"255, 93, 120","Will Price":"245, 248, 251"}},{"rank":19,"label":"Christian Engelhardt vs Sam Labovitz","detail":"56.30 pts • 2025 Week 5","active":false,"colors":{"Christian Engelhardt":"255, 20, 147","Sam Labovitz":"255, 138, 31"}},{"rank":20,"label":"Will Price vs Paul Legallet","detail":"54.50 pts • 2026 Week 12","active":false,"colors":{"Will Price":"245, 248, 251","Paul Legallet":"250, 204, 21"}}],"fieldBefore":178,"fieldAfter":262},{"title":"Tightest game","before":[{"rank":3,"label":"Milo Manheim vs Miles Blue","detail":"0.80 pts • 2025 Week 17 • Championship","lost":false},{"rank":11,"label":"Milo Manheim vs Christian Engelhardt","detail":"3.28 pts • 2025 Week 13","lost":false},{"rank":47,"label":"Milo Manheim vs Christian Engelhardt","detail":"11.72 pts • 2025 Week 2","lost":false},{"rank":75,"label":"Paul Legallet vs Milo Manheim","detail":"19.74 pts • 2025 Week 16 • Playoffs","lost":false}],"after":[{"rank":4,"label":"Milo Manheim vs Miles Blue","detail":"0.80 pts • 2025 Week 17 • Championship","lost":false},{"rank":12,"label":"Milo Manheim vs Christian Engelhardt","detail":"3.28 pts • 2025 Week 13","lost":false},{"rank":23,"label":"Jakob Cooper vs Milo Manheim","detail":"4.60 pts • 2026 Week 9","lost":false},{"rank":41,"label":"Milo Manheim vs Paul Legallet","detail":"7.14 pts • 2026 Week 3","lost":false}],"leaders":[{"rank":1,"label":"Nic Hamilton vs Travis Roy Rogers","detail":"0.02 pts • 2025 Week 3","active":false,"colors":{"Nic Hamilton":"0, 206, 184","Travis Roy Rogers":"168, 85, 247"}},{"rank":2,"label":"Miles Elliot vs Sam Labovitz","detail":"0.08 pts • 2025 Week 2","active":false,"colors":{"Miles Elliot":"255, 184, 77","Sam Labovitz":"255, 138, 31"}},{"rank":3,"label":"Jakob Cooper vs Paul Legallet","detail":"0.10 pts • 2026 Week 11","active":false,"colors":{"Jakob Cooper":"142, 161, 255","Paul Legallet":"250, 204, 21"}},{"rank":4,"label":"Jakob Cooper vs Nic Hamilton","detail":"0.80 pts • 2024 Week 15 • Toilet Bowl","active":false,"colors":{"Jakob Cooper":"142, 161, 255","Nic Hamilton":"0, 206, 184"}},{"rank":4,"label":"Milo Manheim vs Miles Blue","detail":"0.80 pts • 2025 Week 17 • Championship","active":true,"colors":{"Milo Manheim":"255, 93, 120","Miles Blue":"86, 185, 255"}},{"rank":6,"label":"Will Price vs Erik Ohno Dagoberg","detail":"1.16 pts • 2024 Week 8","active":false,"colors":{"Will Price":"245, 248, 251","Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":7,"label":"Nic Hamilton vs Miles Blue","detail":"1.40 pts • 2025 Week 4","active":false,"colors":{"Nic Hamilton":"0, 206, 184","Miles Blue":"86, 185, 255"}},{"rank":8,"label":"Miles Blue vs Christian Engelhardt","detail":"2.66 pts • 2024 Week 11","active":false,"colors":{"Miles Blue":"86, 185, 255","Christian Engelhardt":"255, 20, 147"}},{"rank":9,"label":"Miles Blue vs Will Price","detail":"2.76 pts • 2025 Week 2","active":false,"colors":{"Miles Blue":"86, 185, 255","Will Price":"245, 248, 251"}},{"rank":10,"label":"Christian Engelhardt vs Jakob Cooper","detail":"2.80 pts • 2024 Week 7","active":false,"colors":{"Christian Engelhardt":"255, 20, 147","Jakob Cooper":"142, 161, 255"}},{"rank":11,"label":"Sam Labovitz vs Will Price","detail":"3.14 pts • 2025 Week 16 • Toilet Bowl placement","active":false,"colors":{"Sam Labovitz":"255, 138, 31","Will Price":"245, 248, 251"}},{"rank":12,"label":"Milo Manheim vs Christian Engelhardt","detail":"3.28 pts • 2025 Week 13","active":true,"colors":{"Milo Manheim":"255, 93, 120","Christian Engelhardt":"255, 20, 147"}},{"rank":13,"label":"Jacob Moskovitz vs Paul Legallet","detail":"3.34 pts • 2025 Week 5","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94","Paul Legallet":"250, 204, 21"}},{"rank":14,"label":"Jakob Cooper vs Jacob Moskovitz","detail":"3.38 pts • 2026 Week 6","active":false,"colors":{"Jakob Cooper":"142, 161, 255","Jacob Moskovitz":"34, 197, 94"}},{"rank":15,"label":"Miles Elliot vs Jacob Moskovitz","detail":"3.40 pts • 2026 Week 7","active":false,"colors":{"Miles Elliot":"255, 184, 77","Jacob Moskovitz":"34, 197, 94"}},{"rank":16,"label":"Jacob Moskovitz vs Sam Labovitz","detail":"3.74 pts • 2025 Week 6","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94","Sam Labovitz":"255, 138, 31"}},{"rank":17,"label":"Jakob Cooper vs Jacob Moskovitz","detail":"3.84 pts • 2024 Week 1","active":false,"colors":{"Jakob Cooper":"142, 161, 255","Jacob Moskovitz":"34, 197, 94"}},{"rank":18,"label":"Nic Hamilton vs Sam Labovitz","detail":"3.98 pts • 2026 Week 4","active":false,"colors":{"Nic Hamilton":"0, 206, 184","Sam Labovitz":"255, 138, 31"}},{"rank":19,"label":"Travis Roy Rogers vs Sam Labovitz","detail":"4.00 pts • 2024 Week 16 • 3rd-place game","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247","Sam Labovitz":"255, 138, 31"}},{"rank":20,"label":"Miles Blue vs Nic Hamilton","detail":"4.08 pts • 2024 Week 9","active":false,"colors":{"Miles Blue":"86, 185, 255","Nic Hamilton":"0, 206, 184"}}],"fieldBefore":178,"fieldAfter":262},{"title":"Highest combined score","before":[{"rank":6,"label":"Milo Manheim vs Paul Legallet","detail":"300.04 pts • 2025 Week 4","lost":false},{"rank":23,"label":"Milo Manheim vs Miles Blue","detail":"279.04 pts • 2025 Week 17 • Championship","lost":false},{"rank":36,"label":"Milo Manheim vs Miles Blue","detail":"267.94 pts • 2025 Week 10","lost":false},{"rank":46,"label":"Milo Manheim vs Nic Hamilton","detail":"260.02 pts • 2025 Week 15 • Playoffs","lost":false}],"after":[{"rank":7,"label":"Milo Manheim vs Paul Legallet","detail":"300.04 pts • 2025 Week 4","lost":false},{"rank":28,"label":"Milo Manheim vs Miles Blue","detail":"279.04 pts • 2025 Week 17 • Championship","lost":false},{"rank":31,"label":"Milo Manheim vs Sam Labovitz","detail":"277.80 pts • 2026 Week 5","lost":false},{"rank":43,"label":"Nic Hamilton vs Milo Manheim","detail":"269.26 pts • 2026 Week 11","lost":false}],"leaders":[{"rank":1,"label":"Nic Hamilton vs Miles Blue","detail":"333.98 pts • 2024 Week 16 • Toilet Bowl","active":false,"colors":{"Nic Hamilton":"0, 206, 184","Miles Blue":"86, 185, 255"}},{"rank":2,"label":"Erik Ohno Dagoberg vs Miles Elliot","detail":"332.64 pts • 2024 Week 14","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64","Miles Elliot":"255, 184, 77"}},{"rank":3,"label":"Will Price vs Paul Legallet","detail":"326.58 pts • 2026 Week 12","active":false,"colors":{"Will Price":"245, 248, 251","Paul Legallet":"250, 204, 21"}},{"rank":4,"label":"Travis Roy Rogers vs Sam Labovitz","detail":"313.94 pts • 2025 Week 15 • Toilet Bowl","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247","Sam Labovitz":"255, 138, 31"}},{"rank":5,"label":"Travis Roy Rogers vs Erik Ohno Dagoberg","detail":"307.92 pts • 2024 Week 11","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247","Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":6,"label":"Travis Roy Rogers vs Erik Ohno Dagoberg","detail":"304.18 pts • 2024 Week 15 • Playoffs","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247","Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":7,"label":"Milo Manheim vs Paul Legallet","detail":"300.04 pts • 2025 Week 4","active":true,"colors":{"Milo Manheim":"255, 93, 120","Paul Legallet":"250, 204, 21"}},{"rank":8,"label":"Sam Labovitz vs Erik Ohno Dagoberg","detail":"299.92 pts • 2024 Week 10","active":false,"colors":{"Sam Labovitz":"255, 138, 31","Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":9,"label":"Jakob Cooper vs Travis Roy Rogers","detail":"297.86 pts • 2025 Week 13","active":false,"colors":{"Jakob Cooper":"142, 161, 255","Travis Roy Rogers":"168, 85, 247"}},{"rank":10,"label":"Sam Labovitz vs Christian Engelhardt","detail":"296.38 pts • 2024 Week 5","active":false,"colors":{"Sam Labovitz":"255, 138, 31","Christian Engelhardt":"255, 20, 147"}},{"rank":11,"label":"Travis Roy Rogers vs Paul Legallet","detail":"294.38 pts • 2025 Week 12","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247","Paul Legallet":"250, 204, 21"}},{"rank":12,"label":"Jakob Cooper vs Miles Blue","detail":"293.32 pts • 2024 Week 8","active":false,"colors":{"Jakob Cooper":"142, 161, 255","Miles Blue":"86, 185, 255"}},{"rank":13,"label":"Miles Elliot vs Erik Ohno Dagoberg","detail":"293.00 pts • 2026 Week 10","active":false,"colors":{"Miles Elliot":"255, 184, 77","Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":14,"label":"Miles Elliot vs Will Price","detail":"290.20 pts • 2026 Week 13","active":false,"colors":{"Miles Elliot":"255, 184, 77","Will Price":"245, 248, 251"}},{"rank":15,"label":"Miles Blue vs Paul Legallet","detail":"289.58 pts • 2025 Week 6","active":false,"colors":{"Miles Blue":"86, 185, 255","Paul Legallet":"250, 204, 21"}},{"rank":16,"label":"Jakob Cooper vs Nic Hamilton","detail":"289.04 pts • 2024 Week 14","active":false,"colors":{"Jakob Cooper":"142, 161, 255","Nic Hamilton":"0, 206, 184"}},{"rank":17,"label":"Jacob Moskovitz vs Jakob Cooper","detail":"286.16 pts • 2024 Week 16 • Toilet Bowl final","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94","Jakob Cooper":"142, 161, 255"}},{"rank":18,"label":"Christian Engelhardt vs Erik Ohno Dagoberg","detail":"285.68 pts • 2024 Week 16 • Championship","active":false,"colors":{"Christian Engelhardt":"255, 20, 147","Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":19,"label":"Erik Ohno Dagoberg vs Jacob Moskovitz","detail":"284.60 pts • 2024 Week 9","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64","Jacob Moskovitz":"34, 197, 94"}},{"rank":20,"label":"Miles Blue vs Erik Ohno Dagoberg","detail":"284.16 pts • 2026 Week 8","active":false,"colors":{"Miles Blue":"86, 185, 255","Erik Ohno Dagoberg":"176, 32, 64"}}],"fieldBefore":178,"fieldAfter":262},{"title":"Lowest combined score","before":[{"rank":12,"label":"Milo Manheim vs Christian Engelhardt","detail":"188.48 pts • 2025 Week 2","lost":false},{"rank":14,"label":"Milo Manheim vs Erik Ohno Dagoberg","detail":"189.76 pts • 2025 Week 14","lost":false},{"rank":21,"label":"Milo Manheim vs Will Price","detail":"197.94 pts • 2025 Week 6","lost":false},{"rank":21,"label":"Nic Hamilton vs Milo Manheim","detail":"197.94 pts • 2025 Week 8","lost":false}],"after":[{"rank":2,"label":"Milo Manheim vs Miles Blue","detail":"163.44 pts • 2026 Week 13","lost":false},{"rank":18,"label":"Milo Manheim vs Christian Engelhardt","detail":"187.88 pts • 2026 Week 6","lost":false},{"rank":19,"label":"Milo Manheim vs Christian Engelhardt","detail":"188.48 pts • 2025 Week 2","lost":false},{"rank":21,"label":"Milo Manheim vs Erik Ohno Dagoberg","detail":"189.76 pts • 2025 Week 14","lost":false}],"leaders":[{"rank":1,"label":"Jakob Cooper vs Will Price","detail":"142.22 pts • 2025 Week 11","active":false,"colors":{"Jakob Cooper":"142, 161, 255","Will Price":"245, 248, 251"}},{"rank":2,"label":"Milo Manheim vs Miles Blue","detail":"163.44 pts • 2026 Week 13","active":true,"colors":{"Milo Manheim":"255, 93, 120","Miles Blue":"86, 185, 255"}},{"rank":3,"label":"Nic Hamilton vs Travis Roy Rogers","detail":"163.46 pts • 2026 Week 7","active":false,"colors":{"Nic Hamilton":"0, 206, 184","Travis Roy Rogers":"168, 85, 247"}},{"rank":4,"label":"Christian Engelhardt vs Jacob Moskovitz","detail":"167.52 pts • 2025 Week 14","active":false,"colors":{"Christian Engelhardt":"255, 20, 147","Jacob Moskovitz":"34, 197, 94"}},{"rank":5,"label":"Sam Labovitz vs Will Price","detail":"171.44 pts • 2025 Week 12","active":false,"colors":{"Sam Labovitz":"255, 138, 31","Will Price":"245, 248, 251"}},{"rank":6,"label":"Miles Elliot vs Travis Roy Rogers","detail":"172.08 pts • 2025 Week 6","active":false,"colors":{"Miles Elliot":"255, 184, 77","Travis Roy Rogers":"168, 85, 247"}},{"rank":7,"label":"Jakob Cooper vs Sam Labovitz","detail":"172.16 pts • 2026 Week 13","active":false,"colors":{"Jakob Cooper":"142, 161, 255","Sam Labovitz":"255, 138, 31"}},{"rank":8,"label":"Nic Hamilton vs Jakob Cooper","detail":"172.74 pts • 2025 Week 12","active":false,"colors":{"Nic Hamilton":"0, 206, 184","Jakob Cooper":"142, 161, 255"}},{"rank":9,"label":"Jacob Moskovitz vs Sam Labovitz","detail":"174.46 pts • 2026 Week 9","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94","Sam Labovitz":"255, 138, 31"}},{"rank":10,"label":"Jacob Moskovitz vs Will Price","detail":"175.54 pts • 2026 Week 8","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94","Will Price":"245, 248, 251"}},{"rank":11,"label":"Nic Hamilton vs Jacob Moskovitz","detail":"179.52 pts • 2024 Week 11","active":false,"colors":{"Nic Hamilton":"0, 206, 184","Jacob Moskovitz":"34, 197, 94"}},{"rank":12,"label":"Jakob Cooper vs Sam Labovitz","detail":"179.58 pts • 2025 Week 10","active":false,"colors":{"Jakob Cooper":"142, 161, 255","Sam Labovitz":"255, 138, 31"}},{"rank":13,"label":"Nic Hamilton vs Erik Ohno Dagoberg","detail":"181.50 pts • 2025 Week 16 • 5th-place game","active":false,"colors":{"Nic Hamilton":"0, 206, 184","Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":14,"label":"Christian Engelhardt vs Jacob Moskovitz","detail":"181.72 pts • 2026 Week 11","active":false,"colors":{"Christian Engelhardt":"255, 20, 147","Jacob Moskovitz":"34, 197, 94"}},{"rank":15,"label":"Jacob Moskovitz vs Sam Labovitz","detail":"182.14 pts • 2025 Week 6","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94","Sam Labovitz":"255, 138, 31"}},{"rank":16,"label":"Sam Labovitz vs Nic Hamilton","detail":"182.64 pts • 2024 Week 12","active":false,"colors":{"Sam Labovitz":"255, 138, 31","Nic Hamilton":"0, 206, 184"}},{"rank":17,"label":"Miles Blue vs Will Price","detail":"185.04 pts • 2025 Week 13","active":false,"colors":{"Miles Blue":"86, 185, 255","Will Price":"245, 248, 251"}},{"rank":18,"label":"Milo Manheim vs Christian Engelhardt","detail":"187.88 pts • 2026 Week 6","active":true,"colors":{"Milo Manheim":"255, 93, 120","Christian Engelhardt":"255, 20, 147"}},{"rank":19,"label":"Milo Manheim vs Christian Engelhardt","detail":"188.48 pts • 2025 Week 2","active":true,"colors":{"Milo Manheim":"255, 93, 120","Christian Engelhardt":"255, 20, 147"}},{"rank":20,"label":"Nic Hamilton vs Jakob Cooper","detail":"189.34 pts • 2025 Week 1","active":false,"colors":{"Nic Hamilton":"0, 206, 184","Jakob Cooper":"142, 161, 255"}}],"fieldBefore":178,"fieldAfter":262},{"title":"Most weekly high scores","before":[{"rank":10,"label":"Milo Manheim","detail":"1 weekly high score","lost":false}],"after":[{"rank":10,"label":"Milo Manheim","detail":"2 weekly high scores","lost":false}],"leaders":[{"rank":1,"label":"Erik Ohno Dagoberg","detail":"9 weekly high scores","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":2,"label":"Christian Engelhardt","detail":"6 weekly high scores","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":3,"label":"Miles Blue","detail":"5 weekly high scores","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":3,"label":"Nic Hamilton","detail":"5 weekly high scores","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":3,"label":"Travis Roy Rogers","detail":"5 weekly high scores","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":6,"label":"Sam Labovitz","detail":"4 weekly high scores","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":7,"label":"Jacob Moskovitz","detail":"3 weekly high scores","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":7,"label":"Miles Elliot","detail":"3 weekly high scores","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":7,"label":"Will Price","detail":"3 weekly high scores","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":10,"label":"Milo Manheim","detail":"2 weekly high scores","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":10,"label":"Paul Legallet","detail":"2 weekly high scores","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":12,"label":"Jakob Cooper","detail":"0 weekly high scores","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}}],"fieldBefore":12,"fieldAfter":12},{"title":"Most weekly low scores","before":[{"rank":9,"label":"Milo Manheim","detail":"1 weekly low score","lost":false}],"after":[{"rank":8,"label":"Milo Manheim","detail":"3 weekly low scores","lost":false}],"leaders":[{"rank":1,"label":"Christian Engelhardt","detail":"7 weekly low scores","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":2,"label":"Jacob Moskovitz","detail":"6 weekly low scores","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":2,"label":"Sam Labovitz","detail":"6 weekly low scores","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":2,"label":"Will Price","detail":"6 weekly low scores","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":5,"label":"Jakob Cooper","detail":"4 weekly low scores","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":5,"label":"Miles Blue","detail":"4 weekly low scores","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":5,"label":"Nic Hamilton","detail":"4 weekly low scores","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":8,"label":"Milo Manheim","detail":"3 weekly low scores","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":8,"label":"Travis Roy Rogers","detail":"3 weekly low scores","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":10,"label":"Paul Legallet","detail":"2 weekly low scores","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":11,"label":"Erik Ohno Dagoberg","detail":"1 weekly low score","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":11,"label":"Miles Elliot","detail":"1 weekly low score","active":false,"colors":{"Miles Elliot":"255, 184, 77"}}],"fieldBefore":12,"fieldAfter":12},{"title":"Best average score","before":[{"rank":5,"label":"Milo Manheim","detail":"120.89 pts • 17 games","lost":false}],"after":[{"rank":6,"label":"Milo Manheim","detail":"119.79 pts • 31 games","lost":false}],"leaders":[{"rank":1,"label":"Erik Ohno Dagoberg","detail":"125.74 pts • 46 games","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":2,"label":"Miles Blue","detail":"124.01 pts • 46 games","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":3,"label":"Miles Elliot","detail":"121.36 pts • 46 games","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":4,"label":"Christian Engelhardt","detail":"120.50 pts • 47 games","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":5,"label":"Paul Legallet","detail":"119.91 pts • 30 games","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":6,"label":"Milo Manheim","detail":"119.79 pts • 31 games","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":7,"label":"Nic Hamilton","detail":"117.84 pts • 46 games","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":8,"label":"Travis Roy Rogers","detail":"117.40 pts • 47 games","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":9,"label":"Jakob Cooper","detail":"116.00 pts • 46 games","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":10,"label":"Will Price","detail":"113.61 pts • 46 games","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":11,"label":"Sam Labovitz","detail":"113.41 pts • 46 games","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":12,"label":"Jacob Moskovitz","detail":"113.09 pts • 47 games","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}}],"fieldBefore":12,"fieldAfter":12},{"title":"Worst average score","before":[{"rank":8,"label":"Milo Manheim","detail":"120.89 pts • 17 games","lost":false}],"after":[{"rank":7,"label":"Milo Manheim","detail":"119.79 pts • 31 games","lost":false}],"leaders":[{"rank":1,"label":"Jacob Moskovitz","detail":"113.09 pts • 47 games","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":2,"label":"Sam Labovitz","detail":"113.41 pts • 46 games","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":3,"label":"Will Price","detail":"113.61 pts • 46 games","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":4,"label":"Jakob Cooper","detail":"116.00 pts • 46 games","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":5,"label":"Travis Roy Rogers","detail":"117.40 pts • 47 games","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":6,"label":"Nic Hamilton","detail":"117.84 pts • 46 games","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":7,"label":"Milo Manheim","detail":"119.79 pts • 31 games","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":8,"label":"Paul Legallet","detail":"119.91 pts • 30 games","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":9,"label":"Christian Engelhardt","detail":"120.50 pts • 47 games","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":10,"label":"Miles Elliot","detail":"121.36 pts • 46 games","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":11,"label":"Miles Blue","detail":"124.01 pts • 46 games","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":12,"label":"Erik Ohno Dagoberg","detail":"125.74 pts • 46 games","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}}],"fieldBefore":12,"fieldAfter":12},{"title":"Most PF in a regular season","before":[{"rank":13,"label":"Milo Manheim • 2025","detail":"1615.04 PF • 14 games","lost":false}],"after":[{"rank":17,"label":"Milo Manheim • 2026","detail":"1658.36 PF • 14 games","lost":false},{"rank":21,"label":"Milo Manheim • 2025","detail":"1615.04 PF • 14 games","lost":false}],"leaders":[{"rank":1,"label":"Miles Elliot • 2026","detail":"1916.24 PF • 14 games","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":2,"label":"Erik Ohno Dagoberg • 2024","detail":"1890.76 PF • 14 games","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":3,"label":"Christian Engelhardt • 2024","detail":"1812.14 PF • 14 games","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":4,"label":"Paul Legallet • 2025","detail":"1766.62 PF • 14 games","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":5,"label":"Travis Roy Rogers • 2024","detail":"1765.32 PF • 14 games","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":6,"label":"Miles Blue • 2024","detail":"1715.36 PF • 14 games","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":7,"label":"Jakob Cooper • 2024","detail":"1714.96 PF • 14 games","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":8,"label":"Erik Ohno Dagoberg • 2026","detail":"1707.52 PF • 14 games","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":9,"label":"Miles Elliot • 2024","detail":"1704.84 PF • 14 games","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":10,"label":"Miles Blue • 2026","detail":"1703.52 PF • 14 games","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":11,"label":"Sam Labovitz • 2024","detail":"1700.38 PF • 14 games","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":12,"label":"Nic Hamilton • 2026","detail":"1688.34 PF • 14 games","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":13,"label":"Jacob Moskovitz • 2024","detail":"1685.94 PF • 14 games","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":14,"label":"Miles Blue • 2025","detail":"1682.94 PF • 14 games","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":15,"label":"Erik Ohno Dagoberg • 2025","detail":"1682.20 PF • 14 games","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":16,"label":"Will Price • 2026","detail":"1658.58 PF • 14 games","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":17,"label":"Milo Manheim • 2026","detail":"1658.36 PF • 14 games","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":18,"label":"Nic Hamilton • 2025","detail":"1639.22 PF • 14 games","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":19,"label":"Jakob Cooper • 2026","detail":"1637.28 PF • 14 games","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":20,"label":"Paul Legallet • 2026","detail":"1621.02 PF • 14 games","active":false,"colors":{"Paul Legallet":"250, 204, 21"}}],"fieldBefore":22,"fieldAfter":34},{"title":"Least PF in a regular season","before":[{"rank":10,"label":"Milo Manheim • 2025","detail":"1615.04 PF • 14 games","lost":false}],"after":[{"rank":14,"label":"Milo Manheim • 2025","detail":"1615.04 PF • 14 games","lost":false},{"rank":18,"label":"Milo Manheim • 2026","detail":"1658.36 PF • 14 games","lost":false}],"leaders":[{"rank":1,"label":"Jacob Moskovitz • 2026","detail":"1465.20 PF • 14 games","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":2,"label":"Sam Labovitz • 2026","detail":"1474.32 PF • 14 games","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":3,"label":"Miles Elliot • 2025","detail":"1474.92 PF • 14 games","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":4,"label":"Will Price • 2024","detail":"1480.14 PF • 14 games","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":5,"label":"Jakob Cooper • 2025","detail":"1485.64 PF • 14 games","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":6,"label":"Sam Labovitz • 2025","detail":"1545.44 PF • 14 games","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":7,"label":"Will Price • 2025","detail":"1554.10 PF • 14 games","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":8,"label":"Travis Roy Rogers • 2025","detail":"1569.46 PF • 14 games","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":9,"label":"Travis Roy Rogers • 2026","detail":"1574.66 PF • 14 games","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":10,"label":"Jacob Moskovitz • 2025","detail":"1585.04 PF • 14 games","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":11,"label":"Nic Hamilton • 2024","detail":"1587.44 PF • 14 games","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":12,"label":"Christian Engelhardt • 2025","detail":"1596.18 PF • 14 games","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":13,"label":"Christian Engelhardt • 2026","detail":"1604.06 PF • 14 games","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":14,"label":"Milo Manheim • 2025","detail":"1615.04 PF • 14 games","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":15,"label":"Paul Legallet • 2026","detail":"1621.02 PF • 14 games","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":16,"label":"Jakob Cooper • 2026","detail":"1637.28 PF • 14 games","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":17,"label":"Nic Hamilton • 2025","detail":"1639.22 PF • 14 games","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":18,"label":"Milo Manheim • 2026","detail":"1658.36 PF • 14 games","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":19,"label":"Will Price • 2026","detail":"1658.58 PF • 14 games","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":20,"label":"Erik Ohno Dagoberg • 2025","detail":"1682.20 PF • 14 games","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}}],"fieldBefore":22,"fieldAfter":34},{"title":"Best all-play record","before":[{"rank":14,"label":"Milo Manheim • 2025","detail":"73-81 • 47.40%","lost":false}],"after":[{"rank":15,"label":"Milo Manheim • 2026","detail":"77-77 • 50.00%","lost":false},{"rank":22,"label":"Milo Manheim • 2025","detail":"73-81 • 47.40%","lost":false}],"leaders":[{"rank":1,"label":"Miles Elliot • 2026","detail":"117-37 • 75.97%","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":2,"label":"Erik Ohno Dagoberg • 2024","detail":"89-37 • 70.63%","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":3,"label":"Miles Blue • 2025","detail":"102-52 • 66.23%","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":4,"label":"Paul Legallet • 2025","detail":"97-57 • 62.99%","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":5,"label":"Miles Blue • 2026","detail":"93-61 • 60.39%","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":6,"label":"Christian Engelhardt • 2024","detail":"76-50 • 60.32%","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":7,"label":"Travis Roy Rogers • 2024","detail":"72-54 • 57.14%","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":8,"label":"Erik Ohno Dagoberg • 2026","detail":"87-67 • 56.49%","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":9,"label":"Nic Hamilton • 2025","detail":"86-68 • 55.84%","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":10,"label":"Erik Ohno Dagoberg • 2025","detail":"84-70 • 54.55%","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":11,"label":"Nic Hamilton • 2026","detail":"83-71 • 53.90%","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":12,"label":"Jakob Cooper • 2024","detail":"66-60 • 52.38%","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":13,"label":"Sam Labovitz • 2024","detail":"65-61 • 51.59%","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":14,"label":"Will Price • 2025","detail":"78-76 • 50.65%","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":15,"label":"Jakob Cooper • 2026","detail":"77-77 • 50.00%","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":15,"label":"Miles Blue • 2024","detail":"63-63 • 50.00%","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":15,"label":"Miles Elliot • 2024","detail":"63-63 • 50.00%","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":15,"label":"Milo Manheim • 2026","detail":"77-77 • 50.00%","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":19,"label":"Jacob Moskovitz • 2025","detail":"76-78 • 49.35%","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":19,"label":"Paul Legallet • 2026","detail":"76-78 • 49.35%","active":false,"colors":{"Paul Legallet":"250, 204, 21"}}],"fieldBefore":22,"fieldAfter":34},{"title":"Most brutal schedule","before":[{"rank":22,"label":"Milo Manheim • 2025","detail":"1504.86 PA • regular season 4th","lost":false}],"after":[{"rank":7,"label":"Milo Manheim • 2026","detail":"1698.08 PA • regular season 10th","lost":false},{"rank":34,"label":"Milo Manheim • 2025","detail":"1504.86 PA • regular season 4th","lost":false}],"leaders":[{"rank":1,"label":"Will Price • 2024","detail":"1895.20 PA • regular season 10th","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":2,"label":"Jakob Cooper • 2024","detail":"1757.18 PA • regular season 8th","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":3,"label":"Travis Roy Rogers • 2024","detail":"1755.60 PA • regular season 3rd","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":4,"label":"Miles Elliot • 2025","detail":"1745.04 PA • regular season 12th","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":5,"label":"Paul Legallet • 2026","detail":"1728.14 PA • regular season 12th","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":6,"label":"Erik Ohno Dagoberg • 2024","detail":"1709.54 PA • regular season 2nd","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":7,"label":"Jacob Moskovitz • 2024","detail":"1698.08 PA • regular season 9th","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":7,"label":"Milo Manheim • 2026","detail":"1698.08 PA • regular season 10th","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":9,"label":"Will Price • 2026","detail":"1697.46 PA • regular season 8th","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":10,"label":"Sam Labovitz • 2024","detail":"1686.36 PA • regular season 1st","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":11,"label":"Erik Ohno Dagoberg • 2026","detail":"1681.00 PA • regular season 7th","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":12,"label":"Travis Roy Rogers • 2025","detail":"1673.38 PA • regular season 9th","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":13,"label":"Christian Engelhardt • 2024","detail":"1661.40 PA • regular season 4th","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":14,"label":"Miles Elliot • 2024","detail":"1653.56 PA • regular season 5th","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":15,"label":"Travis Roy Rogers • 2026","detail":"1649.84 PA • regular season 6th","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":16,"label":"Paul Legallet • 2025","detail":"1647.34 PA • regular season 1st","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":17,"label":"Miles Blue • 2026","detail":"1646.80 PA • regular season 3rd","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":18,"label":"Miles Elliot • 2026","detail":"1643.76 PA • regular season 1st","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":19,"label":"Miles Blue • 2024","detail":"1638.10 PA • regular season 6th","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":20,"label":"Nic Hamilton • 2026","detail":"1629.40 PA • regular season 4th","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}}],"fieldBefore":22,"fieldAfter":34},{"title":"Easiest schedule","before":[{"rank":1,"label":"Milo Manheim • 2025","detail":"1504.86 PA • regular season 4th","lost":false}],"after":[{"rank":1,"label":"Milo Manheim • 2025","detail":"1504.86 PA • regular season 4th","lost":false},{"rank":27,"label":"Milo Manheim • 2026","detail":"1698.08 PA • regular season 10th","lost":false}],"leaders":[{"rank":1,"label":"Milo Manheim • 2025","detail":"1504.86 PA • regular season 4th","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":2,"label":"Nic Hamilton • 2025","detail":"1525.54 PA • regular season 5th","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":3,"label":"Will Price • 2025","detail":"1533.12 PA • regular season 7th","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":4,"label":"Jacob Moskovitz • 2026","detail":"1568.34 PA • regular season 9th","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":5,"label":"Sam Labovitz • 2025","detail":"1568.72 PA • regular season 8th","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":6,"label":"Christian Engelhardt • 2026","detail":"1569.94 PA • regular season 5th","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":7,"label":"Erik Ohno Dagoberg • 2025","detail":"1577.64 PA • regular season 3rd","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":8,"label":"Christian Engelhardt • 2025","detail":"1579.16 PA • regular season 10th","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":9,"label":"Jakob Cooper • 2026","detail":"1582.78 PA • regular season 2nd","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":10,"label":"Jacob Moskovitz • 2025","detail":"1587.62 PA • regular season 6th","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":11,"label":"Nic Hamilton • 2024","detail":"1602.26 PA • regular season 7th","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":12,"label":"Sam Labovitz • 2026","detail":"1613.56 PA • regular season 11th","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":13,"label":"Jakob Cooper • 2025","detail":"1627.06 PA • regular season 11th","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":14,"label":"Miles Blue • 2025","detail":"1627.32 PA • regular season 2nd","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":15,"label":"Nic Hamilton • 2026","detail":"1629.40 PA • regular season 4th","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":16,"label":"Miles Blue • 2024","detail":"1638.10 PA • regular season 6th","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":17,"label":"Miles Elliot • 2026","detail":"1643.76 PA • regular season 1st","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":18,"label":"Miles Blue • 2026","detail":"1646.80 PA • regular season 3rd","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":19,"label":"Paul Legallet • 2025","detail":"1647.34 PA • regular season 1st","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":20,"label":"Travis Roy Rogers • 2026","detail":"1649.84 PA • regular season 6th","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}}],"fieldBefore":22,"fieldAfter":34},{"title":"Best playoff performer","before":[{"rank":2,"label":"Milo Manheim","detail":"146.70 pts avg. • 3 games","lost":false}],"after":[{"rank":2,"label":"Milo Manheim","detail":"146.70 pts avg. • 3 games","lost":false}],"leaders":[{"rank":1,"label":"Miles Blue","detail":"150.64 pts avg. • 4 games","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":2,"label":"Milo Manheim","detail":"146.70 pts avg. • 3 games","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":3,"label":"Will Price","detail":"133.32 pts avg. • 4 games","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":4,"label":"Christian Engelhardt","detail":"130.21 pts avg. • 5 games","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":5,"label":"Nic Hamilton","detail":"126.36 pts avg. • 4 games","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":6,"label":"Erik Ohno Dagoberg","detail":"125.94 pts avg. • 4 games","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":7,"label":"Jakob Cooper","detail":"124.52 pts avg. • 4 games","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":8,"label":"Sam Labovitz","detail":"124.14 pts avg. • 4 games","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":9,"label":"Travis Roy Rogers","detail":"121.67 pts avg. • 5 games","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":10,"label":"Miles Elliot","detail":"121.61 pts avg. • 4 games","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":11,"label":"Jacob Moskovitz","detail":"115.78 pts avg. • 5 games","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":12,"label":"Paul Legallet","detail":"104.77 pts avg. • 2 games","active":false,"colors":{"Paul Legallet":"250, 204, 21"}}],"fieldBefore":12,"fieldAfter":12},{"title":"Most loyal manager","before":[{"rank":1,"label":"Milo Manheim • 2025","detail":"12 of 16 draft picks kept","lost":false}],"after":[{"rank":1,"label":"Milo Manheim • 2025","detail":"12 of 16 draft picks kept","lost":false}],"leaders":[{"rank":1,"label":"Milo Manheim • 2025","detail":"12 of 16 draft picks kept","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":2,"label":"Will Price • 2025","detail":"11 of 16 draft picks kept","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":3,"label":"Jacob Moskovitz • 2024","detail":"9 of 16 draft picks kept","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":3,"label":"Jakob Cooper • 2024","detail":"9 of 16 draft picks kept","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":3,"label":"Miles Blue • 2025","detail":"9 of 16 draft picks kept","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":3,"label":"Paul Legallet • 2025","detail":"9 of 16 draft picks kept","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":3,"label":"Sam Labovitz • 2024","detail":"9 of 16 draft picks kept","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":3,"label":"Sam Labovitz • 2025","detail":"9 of 16 draft picks kept","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":9,"label":"Christian Engelhardt • 2025","detail":"8 of 16 draft picks kept","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":9,"label":"Jakob Cooper • 2025","detail":"8 of 16 draft picks kept","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":9,"label":"Travis Roy Rogers • 2024","detail":"8 of 16 draft picks kept","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":12,"label":"Jacob Moskovitz • 2025","detail":"7 of 16 draft picks kept","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":12,"label":"Miles Blue • 2024","detail":"7 of 16 draft picks kept","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":12,"label":"Nic Hamilton • 2025","detail":"7 of 16 draft picks kept","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":15,"label":"Christian Engelhardt • 2024","detail":"6 of 16 draft picks kept","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":15,"label":"Erik Ohno Dagoberg • 2024","detail":"6 of 16 draft picks kept","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":15,"label":"Miles Elliot • 2024","detail":"6 of 16 draft picks kept","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":18,"label":"Erik Ohno Dagoberg • 2025","detail":"5 of 16 draft picks kept","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":18,"label":"Travis Roy Rogers • 2025","detail":"5 of 16 draft picks kept","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":20,"label":"Miles Elliot • 2025","detail":"4 of 16 draft picks kept","active":false,"colors":{"Miles Elliot":"255, 184, 77"}}],"fieldBefore":22,"fieldAfter":22},{"title":"Least loyal manager","before":[{"rank":22,"label":"Milo Manheim • 2025","detail":"12 of 16 draft picks kept","lost":false}],"after":[{"rank":22,"label":"Milo Manheim • 2025","detail":"12 of 16 draft picks kept","lost":false}],"leaders":[{"rank":1,"label":"Nic Hamilton • 2024","detail":"2 of 16 draft picks kept","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":2,"label":"Will Price • 2024","detail":"3 of 16 draft picks kept","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":3,"label":"Miles Elliot • 2025","detail":"4 of 16 draft picks kept","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":4,"label":"Erik Ohno Dagoberg • 2025","detail":"5 of 16 draft picks kept","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":4,"label":"Travis Roy Rogers • 2025","detail":"5 of 16 draft picks kept","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":6,"label":"Christian Engelhardt • 2024","detail":"6 of 16 draft picks kept","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":6,"label":"Erik Ohno Dagoberg • 2024","detail":"6 of 16 draft picks kept","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":6,"label":"Miles Elliot • 2024","detail":"6 of 16 draft picks kept","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":9,"label":"Jacob Moskovitz • 2025","detail":"7 of 16 draft picks kept","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":9,"label":"Miles Blue • 2024","detail":"7 of 16 draft picks kept","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":9,"label":"Nic Hamilton • 2025","detail":"7 of 16 draft picks kept","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":12,"label":"Christian Engelhardt • 2025","detail":"8 of 16 draft picks kept","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":12,"label":"Jakob Cooper • 2025","detail":"8 of 16 draft picks kept","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":12,"label":"Travis Roy Rogers • 2024","detail":"8 of 16 draft picks kept","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":15,"label":"Jacob Moskovitz • 2024","detail":"9 of 16 draft picks kept","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":15,"label":"Jakob Cooper • 2024","detail":"9 of 16 draft picks kept","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":15,"label":"Miles Blue • 2025","detail":"9 of 16 draft picks kept","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":15,"label":"Paul Legallet • 2025","detail":"9 of 16 draft picks kept","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":15,"label":"Sam Labovitz • 2024","detail":"9 of 16 draft picks kept","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":15,"label":"Sam Labovitz • 2025","detail":"9 of 16 draft picks kept","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":22,"label":"Milo Manheim • 2025","detail":"12 of 16 draft picks kept","active":true,"colors":{"Milo Manheim":"255, 93, 120"}}],"fieldBefore":22,"fieldAfter":22},{"title":"Most weekly top-three finishes","before":[{"rank":9,"label":"Milo Manheim","detail":"6 top-three finishes","lost":false}],"after":[{"rank":6,"label":"Milo Manheim","detail":"10 top-three finishes","lost":false}],"leaders":[{"rank":1,"label":"Miles Blue","detail":"19 top-three finishes","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":2,"label":"Erik Ohno Dagoberg","detail":"17 top-three finishes","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":2,"label":"Miles Elliot","detail":"17 top-three finishes","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":4,"label":"Christian Engelhardt","detail":"15 top-three finishes","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":5,"label":"Nic Hamilton","detail":"11 top-three finishes","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":6,"label":"Milo Manheim","detail":"10 top-three finishes","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":6,"label":"Travis Roy Rogers","detail":"10 top-three finishes","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":8,"label":"Jacob Moskovitz","detail":"9 top-three finishes","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":8,"label":"Jakob Cooper","detail":"9 top-three finishes","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":8,"label":"Will Price","detail":"9 top-three finishes","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":11,"label":"Sam Labovitz","detail":"8 top-three finishes","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":12,"label":"Paul Legallet","detail":"7 top-three finishes","active":false,"colors":{"Paul Legallet":"250, 204, 21"}}],"fieldBefore":12,"fieldAfter":12},{"title":"Most weekly bottom-three finishes","before":[{"rank":11,"label":"Milo Manheim","detail":"5 bottom-three finishes","lost":false}],"after":[{"rank":9,"label":"Milo Manheim","detail":"9 bottom-three finishes","lost":false}],"leaders":[{"rank":1,"label":"Sam Labovitz","detail":"18 bottom-three finishes","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":2,"label":"Jacob Moskovitz","detail":"17 bottom-three finishes","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":3,"label":"Will Price","detail":"16 bottom-three finishes","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":4,"label":"Christian Engelhardt","detail":"14 bottom-three finishes","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":4,"label":"Jakob Cooper","detail":"14 bottom-three finishes","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":6,"label":"Miles Elliot","detail":"11 bottom-three finishes","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":7,"label":"Erik Ohno Dagoberg","detail":"10 bottom-three finishes","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":7,"label":"Travis Roy Rogers","detail":"10 bottom-three finishes","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":9,"label":"Milo Manheim","detail":"9 bottom-three finishes","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":10,"label":"Miles Blue","detail":"8 bottom-three finishes","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":10,"label":"Nic Hamilton","detail":"8 bottom-three finishes","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":12,"label":"Paul Legallet","detail":"6 bottom-three finishes","active":false,"colors":{"Paul Legallet":"250, 204, 21"}}],"fieldBefore":12,"fieldAfter":12},{"title":"Best average standings position","before":[{"rank":4,"label":"Milo Manheim","detail":"4.86 average position • 14 completed weeks","lost":false}],"after":[{"rank":8,"label":"Milo Manheim","detail":"6.21 average position • 28 completed weeks","lost":false}],"leaders":[{"rank":1,"label":"Miles Blue","detail":"4.05 average position • 42 completed weeks","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":2,"label":"Erik Ohno Dagoberg","detail":"5.36 average position • 42 completed weeks","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":3,"label":"Jakob Cooper","detail":"5.43 average position • 42 completed weeks","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":4,"label":"Sam Labovitz","detail":"5.62 average position • 42 completed weeks","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":5,"label":"Nic Hamilton","detail":"5.74 average position • 42 completed weeks","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":6,"label":"Miles Elliot","detail":"5.98 average position • 42 completed weeks","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":7,"label":"Christian Engelhardt","detail":"6.17 average position • 42 completed weeks","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":8,"label":"Milo Manheim","detail":"6.21 average position • 28 completed weeks","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":9,"label":"Paul Legallet","detail":"6.43 average position • 28 completed weeks","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":10,"label":"Jacob Moskovitz","detail":"7.48 average position • 42 completed weeks","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":11,"label":"Will Price","detail":"8.00 average position • 42 completed weeks","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":12,"label":"Travis Roy Rogers","detail":"8.10 average position • 42 completed weeks","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}}],"fieldBefore":12,"fieldAfter":12},{"title":"Weeks top of table","before":[{"rank":10,"label":"Milo Manheim","detail":"0 weeks in 1st","lost":false}],"after":[{"rank":10,"label":"Milo Manheim","detail":"0 weeks in 1st","lost":false}],"leaders":[{"rank":1,"label":"Miles Elliot","detail":"13 weeks in 1st","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":2,"label":"Paul Legallet","detail":"9 weeks in 1st","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":3,"label":"Sam Labovitz","detail":"6 weeks in 1st","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}},{"rank":4,"label":"Erik Ohno Dagoberg","detail":"4 weeks in 1st","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":5,"label":"Jakob Cooper","detail":"3 weeks in 1st","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":5,"label":"Nic Hamilton","detail":"3 weeks in 1st","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":7,"label":"Jacob Moskovitz","detail":"2 weeks in 1st","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":8,"label":"Christian Engelhardt","detail":"1 week in 1st","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":8,"label":"Miles Blue","detail":"1 week in 1st","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":10,"label":"Milo Manheim","detail":"0 weeks in 1st","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":10,"label":"Travis Roy Rogers","detail":"0 weeks in 1st","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":10,"label":"Will Price","detail":"0 weeks in 1st","active":false,"colors":{"Will Price":"245, 248, 251"}}],"fieldBefore":12,"fieldAfter":12},{"title":"Weeks bottom of table","before":[{"rank":7,"label":"Milo Manheim","detail":"0 weeks in last","lost":false}],"after":[{"rank":9,"label":"Milo Manheim","detail":"0 weeks in last","lost":false}],"leaders":[{"rank":1,"label":"Will Price","detail":"14 weeks in last","active":false,"colors":{"Will Price":"245, 248, 251"}},{"rank":2,"label":"Miles Elliot","detail":"8 weeks in last","active":false,"colors":{"Miles Elliot":"255, 184, 77"}},{"rank":3,"label":"Paul Legallet","detail":"7 weeks in last","active":false,"colors":{"Paul Legallet":"250, 204, 21"}},{"rank":4,"label":"Jacob Moskovitz","detail":"5 weeks in last","active":false,"colors":{"Jacob Moskovitz":"34, 197, 94"}},{"rank":4,"label":"Travis Roy Rogers","detail":"5 weeks in last","active":false,"colors":{"Travis Roy Rogers":"168, 85, 247"}},{"rank":6,"label":"Erik Ohno Dagoberg","detail":"1 week in last","active":false,"colors":{"Erik Ohno Dagoberg":"176, 32, 64"}},{"rank":6,"label":"Jakob Cooper","detail":"1 week in last","active":false,"colors":{"Jakob Cooper":"142, 161, 255"}},{"rank":6,"label":"Miles Blue","detail":"1 week in last","active":false,"colors":{"Miles Blue":"86, 185, 255"}},{"rank":9,"label":"Christian Engelhardt","detail":"0 weeks in last","active":false,"colors":{"Christian Engelhardt":"255, 20, 147"}},{"rank":9,"label":"Milo Manheim","detail":"0 weeks in last","active":true,"colors":{"Milo Manheim":"255, 93, 120"}},{"rank":9,"label":"Nic Hamilton","detail":"0 weeks in last","active":false,"colors":{"Nic Hamilton":"0, 206, 184"}},{"rank":9,"label":"Sam Labovitz","detail":"0 weeks in last","active":false,"colors":{"Sam Labovitz":"255, 138, 31"}}],"fieldBefore":12,"fieldAfter":12}],"yearStats":[{"year":2024,"positions":[],"games":140,"total":17057.28,"playoffSpots":4,"complete":true},{"year":2025,"positions":[5,3,7,6,6,5,6,8,7,5,2,2,2,4],"games":168,"total":19196.8,"playoffSpots":6,"complete":true},{"year":2026,"positions":[4,6,8,9,7,10,8,4,7,9,5,9,10,10],"games":168,"total":19709.1,"playoffSpots":6,"complete":true}],"scenario":""}</script>
+<script>
+const data=JSON.parse(document.getElementById("snapshot").textContent);
+const pickerNames={
+ "Christian Engelhardt":"Christian","Erik Ohno Dagoberg":"Erik","Jacob Moskovitz":"Mosko",
+ "Jakob Cooper":"Havi","Miles Blue":"Blue","Miles Elliot":"Miles E","Milo Manheim":"Milo",
+ "Nic Hamilton":"Nic","Paul Legallet":"Paul","Sam Labovitz":"Sam","Travis Roy Rogers":"Trav","Will Price":"Will",
+};
+const $=id=>document.getElementById(id);
+const text=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const num=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const signed=n=>`${n>=0?"+":"−"}${num(Math.abs(n))}`;
+const regular=data.career.filter(row=>row.stage==="Regular season"&&row.week<=data.cutoff);
+const historical=regular.filter(row=>row.year<2026);
+const mean=(values)=>values.reduce((sum,value)=>sum+value,0)/values.length;
+function summarize(rows){
+ const wins=rows.filter(row=>row.result==="W").length;
+ const losses=rows.filter(row=>row.result==="L").length;
+ const ties=rows.length-wins-losses;
+ return {wins,record:[wins,losses,...(ties?[ties]:[])].join("–"),winPct:(wins+ties/2)/rows.length*100,
+   average:mean(rows.map(row=>row.points)),against:mean(rows.map(row=>row.against)),
+   high:Math.max(...rows.map(row=>row.points)),low:Math.min(...rows.map(row=>row.points))};
+}
+const records=data.yearStats.filter(year=>year.positions.length).map(year=>({
+ ...year,...summarize(regular.filter(row=>row.year===year.year)),
+ standing:mean(year.positions),finish:year.positions.at(-1),
+ qualified:year.complete && year.positions.at(-1)<=year.playoffSpots
+}));
+const latest=records.at(-1);
+const prior=records.at(-2);
+const priorCareer=summarize(historical);
+const career=summarize(regular);
+const title=(label,heading)=>`<p class="label">${label}</p><h2 id="story-title">${heading.replace(/[.!]+$/, "")}</h2>`;
+const hero=(value,unit)=>`<div><p class="hero-number">${value}</p><div class="hero-unit">${unit}</div></div>`;
+const toneFor=delta=>Math.abs(delta)<0.005?"even":delta>0?"gain":"loss";
+const award=(value,label,tone="")=>`<div class="award ${tone}"><b>${value}</b><small>${label}</small></div>`;
+const awards=(...items)=>`<div class="award-grid">${items.join("")}</div>`;
+const ordinal=n=>`${n}${n%100>=11&&n%100<=13?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th")}`;
+function bars(metric,format,label,maximum=Math.max(1,...records.map(metric))){
+ return `<div class="comparison" aria-label="${label}">${records.map(row=>`<div class="compare-row ${row.year===latest.year?"current":""}"><span>${row.year}</span><span class="compare-track" aria-hidden="true"><i style="--fill:${Math.max(0,100*metric(row)/maximum)}%"></i></span><span>${format(row)}</span></div>`).join("")}</div>`;
+}
+const rank=entry=>entry ? `#${entry.rank}` : "—";
+const placeBoard=data.boards.find(board=>board.title==="Best average standings position");
+const previousStanding=mean(records.slice(0,-1).flatMap(row=>row.positions));
+const careerStanding=mean(records.flatMap(row=>row.positions));
+const previousBerths=records.slice(0,-1).filter(row=>row.qualified).length;
+const berthNumber=["first","second","third"][previousBerths]||ordinal(previousBerths+1);
+const playoffCheckIn=latest.complete
+ ?latest.qualified?`It’s your ${berthNumber} time making the playoffs.`:"You missed the playoffs this year."
+ :"Your playoff spot is still up for grabs.";
+const rankDistance=board=>board.before[0]&&board.after[0]
+ ?Math.abs(board.after[0].rank-board.before[0].rank):0;
+const highlighted=data.boards.filter(board=>board.title!=="Highest rostered-player PPR week" && rankDistance(board)>0)
+ .sort((a,b)=>rankDistance(b)-rankDistance(a)).slice(0,3);
+const olderCareer=summarize(data.career.filter(row=>row.year<2026));
+const newHigh=latest.high>olderCareer.high;
+const newLow=latest.low<olderCareer.low;
+const currentLowGame=regular.find(game=>game.year===latest.year&&game.points===latest.low);
+const recordNote=newHigh&&newLow?`Your career high rose from <strong>${num(olderCareer.high)}</strong> to <strong>${num(latest.high)}</strong>. Your career low fell from <strong>${num(olderCareer.low)}</strong> to <strong>${num(latest.low)}</strong>.`:newHigh?`Your career high rose from <strong>${num(olderCareer.high)}</strong> to <strong>${num(latest.high)}</strong>.`:newLow?`Week ${currentLowGame.week} against ${storyName(currentLowGame.opponent)} set your new career low. Your <strong>${num(latest.low)}</strong> was <strong>${num(olderCareer.low-latest.low)} points</strong> below your old mark of ${num(olderCareer.low)}, and you lost by ${num(currentLowGame.against-currentLowGame.points)}.`:`Your all-time extremes are still intact. This year’s best came within <strong>${num(olderCareer.high-latest.high)} points</strong> of your career high, and even your roughest week was <strong>${num(latest.low-olderCareer.low)} points</strong> above your career low.`;
+const rankTone=board=>{
+ const before=board.before[0]?.rank??Infinity;
+ const after=board.after[0]?.rank??Infinity;
+ return after<before?"gain":after>before?"loss":"even";
+};
+const trendArrow=tone=>({gain:"↑",loss:"↓",even:"—",neutral:"—"}[tone]);
+function compare(before,after,tone){
+ return `${before} <span class="trend-arrow" aria-hidden="true">${trendArrow(tone)}</span><span class="sr-only">to </span> ${after}`;
+}
+const unfavorableBoards=new Set([
+ "Lowest one-week score","Longest losing streak","Most weekly low scores","Worst average score",
+ "Least PF in a regular season","Most brutal schedule","Most weekly bottom-three finishes","Weeks bottom of table",
+]);
+function rankCell(board,featured=false){
+ const before=board.before[0],after=board.after[0];
+ const direction=rankTone(board);
+ const adverse=unfavorableBoards.has(board.title)||(board.title==="Biggest blowout"&&after?.lost);
+ const neutral=["Tightest game","Highest combined score","Lowest combined score","Most loyal manager","Least loyal manager"].includes(board.title);
+ const tone=direction==="even"||neutral?"even":adverse?(direction==="gain"?"loss":"gain"):direction;
+ const movement={gain:"▲ Up",loss:"▼ Down",even:"— Held"}[direction];
+ const entry=item=>item?text(item.detail.split(" • ")[0]||item.label):"Unranked";
+ const same=entry(before)===entry(after);
+ return `<button type="button" data-board="${data.boards.indexOf(board)}" class="rank-cell ${featured?"featured "+tone:""}" aria-haspopup="dialog"><span><b>${text(board.title)}</b><span class="rank-value">${entry(before)}${same?" · unchanged":` → ${entry(after)}`}</span></span><span class="rank-move ${tone}"><small>${movement}${featured?` ${rankDistance(board)} spots`:""}</small><strong>${compare(rank(before),rank(after),direction)}</strong></span></button>`;
+}
+function shift(label,before,after,delta,tone,beforeLabel=`Entering ${latest.year}`,afterLabel=`After ${latest.year}`,direction=tone){
+ return `<div class="shift ${tone}"><h3>${label}</h3><div class="shift-route"><div><small>${beforeLabel}</small><b>${before}</b></div><span class="trend-arrow" aria-hidden="true">${trendArrow(direction)}</span><div><small>${afterLabel}</small><b>${after}</b></div></div><div class="shift-delta">${delta}</div></div>`;
+}
+function finishCards(){
+ return `<div class="ticket"><h3>Playoff check-in</h3><p>${playoffCheckIn}</p><div class="ticket-seasons">${records.map(row=>`<div class="${row===latest?"selected ":""}${row.complete?(row.qualified?"gain":"loss"):"even"}"><small>${row.year}</small><b>${ordinal(row.finish)}</b><span>${row.qualified?"✓ In":row.complete?"— Out":"Pending"}</span></div>`).join("")}</div></div>`;
+}
+const leagueDelta=latest.total-prior.total;
+const leaguePerTeam=latest.total/latest.games;
+const lastLeaguePerTeam=prior.total/prior.games;
+const pastAverages=records.slice(0,-1).map(row=>row.average);
+const scoringHeadline=latest.average>Math.max(...pastAverages)
+ ?`You set a new scoring high at ${num(latest.average)} a game.`
+ :latest.average<Math.min(...pastAverages)
+ ?`${num(latest.average)} a game was your new scoring low.`
+ :`You scored ${num(latest.average)} a game, ${num(Math.abs(latest.average-prior.average))} ${latest.average>=prior.average?"more":"less"} than last year.`;
+const winHeadline=latest.record===prior.record
+ ?`You ran it back at ${latest.record}.`
+ :latest.winPct===50
+ ?`You split the season at ${latest.record}.`
+ :latest.wins>prior.wins
+ ?`You turned ${prior.wins} wins into ${latest.wins}.`
+ :`From ${prior.record} to ${latest.record}, you gave back ${prior.wins-latest.wins===1?"a win":(prior.wins-latest.wins)+" wins"}.`;
+const leagueTone=toneFor(leaguePerTeam-lastLeaguePerTeam);
+function rivalryRecord(games){
+ return games.length?summarize(games).record:"—";
+}
+const priorRival=data.rivalries.before[0];
+const fiercest=data.rivalries.after[0];
+const rivalChanges=data.rivalries.after.map((rival,index)=>{
+ const previous=data.rivalries.before.find(row=>row.name===rival.name);
+ const games=data.career.filter(game=>game.opponent===rival.name);
+ return {...rival,rank:index+1,before:previous?.score??0,games,
+   seasonGames:games.filter(game=>game.year===latest.year)};
+});
+const fiercestGames=rivalChanges[0].games;
+const rivalryMargins=fiercestGames.map(game=>Math.abs(game.points-game.against));
+
+const rivalryStakes=["Championship","Toilet Bowl final","Playoffs","Toilet Bowl","3rd-place game"];
+const biggestRivalryGame=rivalryStakes
+ .map(stage=>fiercestGames.find(game=>game.stage===stage&&game.result!=="T"))
+ .find(Boolean);
+function rivalryPostseasonNote(game){
+ if(!game)return "";
+ const rival=storyName(fiercest.name);
+ const won=game.result==="W";
+ switch(game.stage){
+  case "Championship":
+   return won?`You beat ${rival} for the ${game.year} championship.`:`${rival} beat you for the ${game.year} championship.`;
+  case "Toilet Bowl final":
+   return won?`You beat ${rival} in the ${game.year} Toilet Bowl final and avoided the punishment.`:`${rival} beat you in the ${game.year} Toilet Bowl final, leaving you with the punishment.`;
+  case "Toilet Bowl":
+   return won?`You kept ${rival} in the ${game.year} Toilet Bowl when you beat him.`:`${rival} kept you in the ${game.year} Toilet Bowl by beating you.`;
+  case "Playoffs":
+   return won?`You knocked ${rival} out of the ${game.year} playoffs.`:`${rival} knocked you out of the ${game.year} playoffs.`;
+  default:
+   return won?`You beat ${rival} for third place in ${game.year}.`:`${rival} beat you for third place in ${game.year}.`;
+ }
+}
+const postseasonRivalryNote=rivalryPostseasonNote(biggestRivalryGame);
+
+const fiercestReason=!fiercestGames.length ? "" : fiercestGames.length>1
+ ? `You’re ${rivalryRecord(fiercestGames)} head-to-head across ${fiercestGames.length} meetings, with the closest decided by ${num(Math.min(...rivalryMargins))} points.`
+ : `Your first meeting was decided by ${num(rivalryMargins[0])} points.`;
+const largestRivalryGain=Math.max(0,...rivalChanges.map(({score,before})=>score-before));
+const biggestRivalryJumps=rivalChanges.filter(({rank,score,before})=>
+ rank!==1 && largestRivalryGain>0 && score-before===largestRivalryGain);
+const rivalryJumpNote=biggestRivalryJumps.length
+ ? `<p class="rival-jump"><strong>Biggest rivalry jump</strong><br>${biggestRivalryJumps.map(({name,before,score})=>
+   `${storyName(name)} +${largestRivalryGain} points (${before} → ${score})`).join(" · ")}</p>`
+ : "";
+function rivalryCards(rivals=rivalChanges){
+ return rivals.map(({name,rank,before,score,games,seasonGames,changes})=>{
+  const delta=score-before;
+  const color=managerColor(data.rivalColors[name]);
+  return `<details name="rival-details" class="rival-card" style="--rival-color:${color}">
+   <summary><strong>${rank}. ${storyName(name)}</strong><span class="rival-score"><small class="prior-rival-score" title="Previous score" aria-label="Previous score ${before}">${before}</small><b>${score}<small>/100</small></b><span class="rival-delta">${delta>0?"+":delta===0?"—":""}${delta||""}</span></span></summary>
+   <div class="rival-meter" aria-hidden="true"><i style="width:${score}%"></i><b style="left:${before}%"></b></div>
+   <div class="rival-years">${award(rivalryRecord(seasonGames),latest.year)}${award(rivalryRecord(games),"Career head-to-head")}</div>
+   <div class="rival-games">${seasonGames.map(game=>{
+     const change=changes.find(row=>row.week===game.week)?.delta??0;
+     const result={W:"Won",L:"Lost",T:"Tied"}[game.result];
+     return `<div><b>Week ${game.week} · ${result}</b><span>${num(game.points)}–${num(game.against)} · ${num(Math.abs(game.points-game.against))}-point margin</span><span>${change>0?"+":""}${change} rivalry points</span></div>`;
+   }).join("")}</div>
+  </details>`;
+ }).join("");
+}
+function managerColor(value){
+ return /^(?:\d{1,3}, \d{1,3}, \d{1,3})$/.test(value??"")?`rgb(${value})`:"#61e6d0";
+}
+function leaderboardName(row){
+ const names=Object.entries(row.colors);
+ const escapedNames=names.map(([name])=>text(name));
+ const chunks=text(row.label).split(new RegExp(`(${escapedNames.map(name=>name.replace(/[^\p{L}\p{N} &;# ]/gu,char=>"\\"+char)).join("|")})`,"u"));
+ return chunks.map(chunk=>{
+  const index=escapedNames.indexOf(chunk);
+  return index<0?chunk:`<span style="color:${managerColor(names[index][1])}">${nickname(names[index][0])}</span>`;
+ }).join("");
+}
+function portrait(name,url){
+ const image=/^(?:https:\/\/sleepercdn\.com\/|data:image\/(?:webp|png|jpeg);base64,[a-z0-9+/]+=*$)/i.test(url||"")?text(url):"";
+ return image?`<img class="story-portrait" src="${image}" alt="">`:`<span class="story-portrait">${text(name.split(" ").map(part=>part[0]).slice(0,2).join(""))}</span>`;
+}
+const twin=data.seasonTwin;
+function nickname(name){
+ return text(pickerNames[name]||name);
+}
+function storyName(name){
+ return name===data.manager?"You":nickname(name);
+}
+function twinStory(){
+ const comparisons=[
+  ["Record",latest.record,twin.record],
+  ["Points per game",num(latest.average),num(twin.ppg)],
+  ["Standings",ordinal(latest.finish),twin.year===2025?ordinal(twin.place):`${ordinal(twin.place)} of ${twin.field}`],
+  ["Postseason finish","--",twin.finalFinish?.includes("💩")?"Toilet Bowl loser":text(twin.finalFinish||"—")],
+ ];
+ return title("Season Twin",`Your season echoed ${storyName(twin.name)}’s ${twin.year}.`)+
+  `<div class="twin-banner" style="--twin-color:${managerColor(twin.color)}">
+   ${portrait(twin.name,twin.avatar)}<div><small>Closest past season · ${twin.year}</small><strong>${storyName(twin.name)}</strong></div></div>
+  <table class="twin-table"><thead><tr><th scope="col">Through Week ${data.cutoff}</th><th scope="col">You</th><th scope="col">Twin</th></tr></thead>
+  <tbody>${comparisons.map(([label,you,them])=>`<tr><th scope="row">${label}</th><td>${you}</td><td>${them}</td></tr>`).join("")}</tbody></table>`;
+}
+function recapOutcome(label,delta){
+ return `<span class="recap-outcome ${toneFor(delta)}">${label}</span>`;
+}
+function recapStory(){
+ const winChange=career.winPct-priorCareer.winPct;
+ const paceChange=latest.average-prior.average;
+ const careerPaceChange=career.average-priorCareer.average;
+ const cards=[
+  ["Record",latest.record,recapOutcome(`Career win rate ${num(career.winPct)}% (${signed(winChange)} pp)`,winChange),"#ffd36f"],
+  ["Scoring pace",`${num(latest.average)} PPG`,`${recapOutcome(`${signed(paceChange)} vs. ${prior.year}`,paceChange)} · ${recapOutcome(`Career ${num(career.average)} (${signed(careerPaceChange)})`,careerPaceChange)}`,"#84f7df"],
+  ...(twin?[["Season twin",storyName(twin.name),`${twin.year} · ${twin.record} · ${num(twin.ppg)} PPG`,"#97f6a5"]]:[]),
+  ["Fiercest rival",storyName(fiercest.name),`${fiercest.score}/100${priorRival?.name===fiercest.name?" · Held No. 1":""}`,"#c8b6ff"],
+  ["Schedule",`${num(latest.against)} PA per game`,recapOutcome(`${signed(latest.against-priorCareer.against)} vs. career average entering ${latest.year} (${num(priorCareer.against)})`,priorCareer.against-latest.against),"#85d4ff"],
+  ["Season extremes",`${num(latest.high)} / ${num(latest.low)}`,newHigh&&newLow?`${recapOutcome(`New career high by ${num(latest.high-olderCareer.high)} pts`,1)} and ${recapOutcome(`new career low by ${num(olderCareer.low-latest.low)} pts`,-1)}`:newHigh?`High / low · ${recapOutcome(`New career high by ${num(latest.high-olderCareer.high)} pts`,1)}`:newLow?`High / low · ${recapOutcome(`New career low by ${num(olderCareer.low-latest.low)} pts`,-1)}`:"Season high / low","#ffabb7"],
+ ];
+ const standingRank=placeBoard?` · ${rank(placeBoard.before[0])} to ${rank(placeBoard.after[0])}`:"";
+ const berth=latest.qualified?`Playoffs · ${ordinal(records.filter(row=>row.qualified).length)} career berth`:latest.complete?"Missed playoffs":"Playoff field pending";
+ return title("Season recap",`Your ${latest.year} season at a glance`)+
+  `<div class="recap-banner finale-banner">${portrait(data.manager,data.avatar)}<div><b>${ordinal(latest.finish)}</b><span>${berth}</span></div>
+  <small>Career average place ${num(previousStanding)} to ${num(careerStanding)}${standingRank}</small></div>
+  <div class="finale-grid">${cards.map(([label,value,note,color])=>`<div class="finale-card" style="--card-color:${color}"><small>${label}</small><strong>${value}</strong><span>${note}</span></div>`).join("")}</div>
+  <button type="button" class="recap-share" data-share-recap>Share recap</button>`;
+}
+function draftStory(){
+ const {best,bestTraded,bestWaivered,unlucky,top,topScorer,picks,league}=data.draft;
+ const dropNote=best.droppedWeek!==undefined
+  ? `. But... you dropped him in Week ${best.droppedWeek}`
+  : !best.retained ? ". Off your roster now." : "";
+ const cards=[
+  ["Best draft value",best,`${best.position}${best.draftRank} off the board · ${best.position}${best.scoringRank} in scoring among drafted players${dropNote}`,"#84f7df"],
+  ["Best TRADED FOR Player",bestTraded,bestTraded?`Week ${bestTraded.week} · ${num(bestTraded.cents/100)} starter points after the trade`:"","#97f6a5"],
+  ["Best Waivered Player",bestWaivered,bestWaivered?`Week ${bestWaivered.week} · ${num(bestWaivered.cents/100)} starter points after claiming`:"","#b6a4ff"],
+  ["Toughest injury break",unlucky,unlucky?`Round ${unlucky.round} · ${unlucky.missed} non-bye games missed · Listed ${text(unlucky.injury)} this season`:"","#ffabb7"],
+  ["Highest-scoring draft pick",topScorer,`${num(topScorer.points)} total points`,"#ffd36f"],
+  ...(top.pick!==topScorer.pick?[["Most points in your starting lineup",top,`${num(top.startsPoints)} points from starts`,"#85d4ff"]]:[]),
+ ];
+ return title("Draft Recap",best.gain>0?`${text(best.name)} made Round ${best.round} count.`:"The picks that shaped your season.")+
+  `<div class="draft-grid">${cards.filter(([,pick])=>pick).map(([label,pick,detail,color])=>`<div class="finale-card" style="--card-color:${color}"><small>${label}${pick.pick?` · Pick ${pick.pick}`:""}</small><strong>${text(pick.name)}</strong><span>${detail}</span></div>`).join("")}</div>
+  <div class="award-grid draft-rank-grid">
+   <button type="button" class="award" data-view="draft-retained" aria-haspopup="dialog"><small>Picks still rostered</small><b>${picks.filter(pick=>pick.retained).length}/${picks.length}</b><span>View league ranking</span></button>
+   <button type="button" class="award" data-view="draft-points" aria-haspopup="dialog"><small>Draft-pick starter points</small><b>${num(league.total)}</b><span>${ordinal(league.rank)} of ${league.size}</span><small>League average ${num(league.average)}</small></button>
+  </div>`;
+}
+const recordHeadline=newHigh&&newLow?"You rewrote both ends of the record book.":newLow?`${num(latest.low)} against ${storyName(currentLowGame.opponent)}. A new career low.`:newHigh?"You raised your scoring ceiling.":highlighted.length?"The rankings moved around you.":"Your career marks held.";
+function managerPicker(){
+ return `<h1 id="story-title">WAXBALL<br>WRAPPED</h1>
+ <p class="cover-prompt">Pick a manager</p>
+ <div class="manager-bubbles">${data.managers.map(({name,avatar,color},index)=>{
+  const slug=name.split(" ")[0].toLowerCase()+(name.startsWith("Miles ")?`-${name.split(" ").at(-1).toLowerCase()}`:"");
+  return `<a href="waxball-wrapped-${slug}.html?story=1" class="manager-bubble" aria-label="${text(pickerNames[name]||name)}’s Wrapped" style="--bubble-color:${managerColor(color)};--bubble-delay:${-index*.39}s">
+  <span class="avatar-orb">${portrait(name,avatar)}</span><strong>${text(pickerNames[name]||name)}</strong></a>`;
+ }).join("")}</div>`;
+}
+const stories=[
+ {name:"Manager picker",tone:"teal",body:managerPicker()},
+ {name:"Personal cover",tone:"teal",body:`<h1 id="story-title">WAXBALL<br>WRAPPED</h1>
+  <div class="avatar-orb personal-orb">${portrait(data.manager,data.avatar)}</div>
+  <p class="cover-prompt">Tap anywhere to continue</p>
+  <button type="button" class="cover-tap" data-cover-next aria-label="Continue to your standings"></button>`},
+ {name:"Standings position",tone:"lilac",body:title("Standings position",latest.qualified?`You grabbed the ${ordinal(latest.finish)} playoff seed.`:`You finished ${ordinal(latest.finish)}${latest.complete?", outside the playoff field":""}.`)+hero(ordinal(latest.finish),"2026 regular-season finish")+`<button type="button" class="standings-rank" data-board="${data.boards.indexOf(placeBoard)}" aria-haspopup="dialog">
+    <span class="${toneFor(previousStanding-careerStanding)}"><b>${compare(num(previousStanding),num(careerStanding),toneFor(previousStanding-careerStanding))}</b><small>Career average standings position</small></span>
+    <span class="${placeBoard?rankTone(placeBoard):"even"}"><b>${compare(rank(placeBoard?.before[0]),rank(placeBoard?.after[0]),rankTone(placeBoard))}</b><small>Wax Stats rank · View leaderboard</small></span>
+   </button>`+finishCards()},
+ {name:"Win–loss record",tone:"gold",body:title("Win–loss record",winHeadline)+hero(latest.record.split("–").join('<span class="record-separator">–</span>'),"2026 regular-season record")+bars(row=>row.winPct,row=>row.record,"Win percentage by season",100)+shift("Career win rate",num(priorCareer.winPct)+"%",num(career.winPct)+"%",signed(career.winPct-priorCareer.winPct)+" percentage points",toneFor(career.winPct-priorCareer.winPct))},
+ {name:"Scoring pace",tone:"teal",body:title("Scoring pace",scoringHeadline)+hero(num(latest.average),"2026 points per game")+bars(row=>row.average,row=>num(row.average),"Points per game by season")+shift("Career scoring average",num(priorCareer.average),num(career.average),signed(career.average-priorCareer.average)+" career PPG · "+signed(latest.average-prior.average)+" vs. "+prior.year,toneFor(career.average-priorCareer.average))},
+ ...(twin?[{name:"Season Twin",tone:"lilac",body:twinStory()}]:[]),
+ {name:"Rivalry Check",tone:"lilac",body:title("Rivalry Check",priorRival?.name===fiercest.name?`${storyName(fiercest.name)} is Still Your Fiercest Rival!`:"A new fiercest rival.")+
+   `<div class="twin-banner" style="--twin-color:${managerColor(data.rivalColors[fiercest.name])}">${portrait(fiercest.name,data.rivalAvatar)}<div><strong>${storyName(fiercest.name)}</strong>
+   <p>${priorRival?.name===fiercest.name?`Still No. 1, with a rivalry score of ${fiercest.score}/100.`:`Takes the top spot from ${storyName(priorRival?.name??"the previous field")} at ${fiercest.score}/100.`} ${fiercestReason} ${postseasonRivalryNote}</p></div></div>
+   ${rivalryJumpNote}
+   <div class="rival-list">${rivalryCards(rivalChanges.slice(0,3))}</div>
+   <button type="button" class="all-ranks" data-view="rivals" aria-haspopup="dialog">See all rivalry scores</button>`},
+
+ {name:"Records broken",tone:"gold",body:title("Records broken",recordHeadline)+
+   awards(award(num(latest.high),`${latest.year} high`,"gain"),award(num(latest.low),`${latest.year} low`,"loss"))+
+   `<div class="record-context"><small>Season extremes</small><p>${recordNote}</p></div><div class="rank-heading"><h3>Biggest rank swings</h3><small class="rank-hint">Click to show full rankings</small></div>
+   <div class="rank-list">${highlighted.map(board=>rankCell(board,true)).join("")}</div>
+   <button type="button" class="all-ranks" data-view="boards" aria-haspopup="dialog">Explore all ${data.boards.length} Wax Stat leaderboards</button>`},
+ ...(data.draft?[{name:"Draft Recap",tone:"gold",body:draftStory()}]:[]),
+ {name:"Waxball wide",tone:"lilac",body:title("Waxball wide",leagueDelta>0?`Waxball scored more. You faced ${num(latest.against)} a week.`:`Waxball scored less. You faced ${num(latest.against)} a week.`)+hero(num(latest.total),"League-wide regular-season points")+bars(row=>row.total,row=>num(row.total),"League points by season")+shift("League points per team per week",num(lastLeaguePerTeam),num(leaguePerTeam),signed(leagueDelta)+" total league points vs. "+prior.year,leagueTone,prior.year,latest.year)+`<h3>Points against per game by season</h3>`+bars(row=>row.against,row=>num(row.against),"Points against per game by season")+shift("Career points against per game",num(priorCareer.against),num(career.against),signed(career.against-priorCareer.against)+" allowed per game",toneFor(priorCareer.against-career.against),undefined,undefined,toneFor(career.against-priorCareer.against))},
+ {name:"Season recap",tone:"teal",body:recapStory()},
+
+];
+document.title=`${text(pickerNames[data.manager]||data.manager)} · Waxball Wrapped`;
+const steps=stories.map((panel,index)=>{
+  const button=document.createElement("button");
+  button.type="button";
+  button.setAttribute("aria-label",`Panel ${index+1}: ${panel.name}`);
+  button.addEventListener("click",()=>show(index));
+  return button;
+});
+$("progress").replaceChildren(...steps);
+let current=0;
+let mobileHintShown=false;
+let hintTimeout;
+const touchNavigation=window.matchMedia("(hover:none), (pointer:coarse)");
+function updateNavigation(){
+ $("desktop-nav").hidden=current<2;
+ $("cover-back").hidden=current!==1;
+ $("story-prev").disabled=current===0;
+ $("story-next").disabled=current===stories.length-1;
+ const hints=$("tap-hints");
+ clearTimeout(hintTimeout);
+ hints.classList.remove("is-visible");
+ if(current===2&&!mobileHintShown&&touchNavigation.matches){
+  mobileHintShown=true;
+  hints.classList.add("is-visible");
+  hintTimeout=setTimeout(()=>hints.classList.remove("is-visible"),2600);
+ }
+}
+$("cover-back").addEventListener("click",()=>show(0));
+$("story-prev").addEventListener("click",()=>show(current-1));
+$("story-next").addEventListener("click",()=>show(current+1));
+function show(index,announce=true){
+ if(index<0||index>=stories.length||index===current&&announce)return;
+ const direction=index>current?"forward":index<current?"backward":"";
+ current=index;
+ updateNavigation();
+ const panel=stories[index];
+ $("story").dataset.tone=panel.tone;
+ $("story").toggleAttribute("data-records",panel.name==="Records broken");
+ $("story").innerHTML=`<div class="story-content${direction?" story-enter "+direction:""}">${panel.body}</div>${direction?`<div class="story-wash ${direction}" aria-hidden="true"></div>`:""}`;
+ observer.disconnect();
+ const content=$("story").firstElementChild;
+ observer.observe(content);
+ fitPanel();
+ $("story").toggleAttribute("data-cover",current<2);
+ steps.forEach((step,i)=>{
+   step.classList.toggle("done",i<current);
+   if(i===current)step.setAttribute("aria-current","step");else step.removeAttribute("aria-current");
+ });
+ if(announce)$("announcement").textContent=`Panel ${current+1} of ${stories.length}. ${panel.name}.`;
+}
+const leaderboard=$("leaderboard");
+function openPopup(label,title,body,trigger){
+ $("dialog-label").textContent=label;
+ $("leaderboard-title").textContent=title;
+ $("leaderboard-hint").hidden=title!=="All leaderboards";
+ $("dialog-content").innerHTML=body;
+ if(!leaderboard.open){
+  leaderboard.showModal();
+  leaderboard.addEventListener("close",()=>trigger.focus(),{once:true});
+ }
+ $("dialog-content").scrollTop=0;
+}
+// Inline the rendered styles so the recap can be rasterized without page CSS.
+function cloneRecapStyles(source, clone){
+ const styles=getComputedStyle(source);
+ for(const property of styles) clone.style.setProperty(property,styles.getPropertyValue(property));
+ clone.style.animation="none";
+ [...source.children].forEach((child,index)=>cloneRecapStyles(child,clone.children[index]));
+}
+async function shareRecap(trigger){
+ trigger.disabled=true;
+ trigger.textContent="Creating PNG…";
+ try{
+  const source=trigger.parentElement;
+  const width=source.clientWidth;
+  const clone=source.cloneNode(true);
+  cloneRecapStyles(source,clone);
+  clone.querySelector("[data-share-recap]").remove();
+  Object.assign(clone.style,{
+   width:`${width}px`, height:"auto", gridTemplateRows:"none", transform:"none",
+   paddingBlock:"24px", backgroundColor:getComputedStyle($("story")).backgroundColor,
+  });
+  const avatarSlot=clone.querySelector(".finale-banner img");
+  let avatar;
+  if(avatarSlot){
+   const original=source.querySelector(".finale-banner img");
+   const response=await fetch(original.currentSrc||original.src);
+   if(!response.ok)throw new Error("Avatar unavailable");
+   avatar=await createImageBitmap(await response.blob());
+   avatarSlot.removeAttribute("src");
+   avatarSlot.style.visibility="hidden";
+  }
+  const host=document.createElement("div");
+  host.setAttribute("xmlns","http://www.w3.org/1999/xhtml");
+  host.style.cssText="position:fixed;left:-10000px;top:0;pointer-events:none";
+  host.appendChild(clone);
+  document.body.appendChild(host);
+  const height=clone.offsetHeight;
+  const recapBounds=clone.getBoundingClientRect();
+  const avatarBounds=avatarSlot?.getBoundingClientRect();
+  host.remove();
+  host.removeAttribute("style");
+
+  const markup=new XMLSerializer().serializeToString(host);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%">${markup}</foreignObject></svg>`;
+  const image=new Image();
+  image.src=`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  await image.decode();
+  const canvas=document.createElement("canvas");
+  canvas.width=width*3;
+  canvas.height=height*3;
+  const context=canvas.getContext("2d");
+  context.scale(3,3);
+  context.drawImage(image,0,0,width,height);
+  // Draw the avatar directly because SVG snapshots can omit nested images.
+  if(avatar){
+   const x=avatarBounds.left-recapBounds.left;
+   const y=avatarBounds.top-recapBounds.top;
+   const size=avatarBounds.width;
+   const crop=Math.min(avatar.width,avatar.height);
+   context.save();
+   context.beginPath();
+   context.arc(x+size/2,y+size/2,size/2,0,2*Math.PI);
+   context.clip();
+   context.drawImage(avatar,(avatar.width-crop)/2,(avatar.height-crop)/2,crop,crop,x,y,size,size);
+   context.restore();
+   avatar.close();
+  }
+  const png=await new Promise((resolve,reject)=>canvas.toBlob(
+   blob=>blob?resolve(blob):reject(new Error("PNG export failed")),"image/png"));
+  const url=URL.createObjectURL(png);
+  const download=document.createElement("a");
+  download.href=url;
+  download.download=`waxball-wrapped-${data.manager.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-${latest.year}.png`;
+  document.body.appendChild(download);
+  download.click();
+  download.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  $("announcement").textContent="Season recap PNG downloaded.";
+ }catch{
+  $("announcement").textContent="Could not export the recap image.";
+  trigger.textContent="Retry PNG export";
+ }finally{
+  trigger.disabled=false;
+  if(trigger.textContent==="Creating PNG…")trigger.textContent="Share recap";
+ }
+}
+function activatePopup(event){
+ const trigger=event.target.closest("[data-board],[data-view]");
+ if(!trigger)return;
+ if(trigger.dataset.view==="boards"){
+  openPopup("Wax Stats","All leaderboards",data.boards.map(board=>rankCell(board)).join(""),trigger);
+  return;
+ }
+ if(["draft-points","draft-retained"].includes(trigger.dataset.view)){
+  const points=trigger.dataset.view==="draft-points";
+  const {week,league}=data.draft;
+  const ranking=points?league.pointsRanking:league.retainedRanking;
+  const rows=ranking.map(row=>`<li class="${row.name===data.manager?"is-active":""}" style="--row-color:${managerColor(data.rivalColors[row.name]??data.color)}"><span>${row.rank}</span><div><strong style="color:var(--row-color)">${nickname(row.name)}</strong><small>${points?`${num(row.points)} starter points`:`${row.retained} of ${row.picks} picks still rostered`}</small></div></li>`).join("");
+  openPopup(`Draft Recap · Week ${week}`,points?"Starter points from draft picks":"Draft picks still rostered",`<ol>${rows}</ol>`,trigger);
+  return;
+ }
+ if(trigger.dataset.view==="rivals"){
+  openPopup("Rivalries","Rivalry scores",rivalryCards(),trigger);
+  return;
+ }
+ const board=data.boards[Number(trigger.dataset.board)];
+ const rows=board.leaders.map(row=>`<li class="${row.active?"is-active":""}" value="${row.rank}" style="--row-color:${managerColor(Object.values(row.colors)[0])}"><span aria-hidden="true">${row.rank}</span><div><strong>${leaderboardName(row)}</strong><small>${text(row.detail.replace(/regular season (\d+(?:st|nd|rd|th))/gi,"Finished $1 in the regular season"))}</small></div></li>`).join("");
+ openPopup("Wax Stats leaderboard",board.title,`<ol>${rows}</ol>`,trigger);
+ leaderboard.querySelector("button").focus();
+}
+leaderboard.addEventListener("click",activatePopup);
+document.querySelector("main").addEventListener("click",event=>{
+ const shareButton=event.target.closest("[data-share-recap]");
+ if(shareButton){
+  void shareRecap(shareButton);
+  return;
+ }
+ if(event.target.closest("[data-board],[data-view]")){
+  activatePopup(event);
+  return;
+ }
+ if(event.target.closest(".progress,.desktop-nav,#cover-back")||leaderboard.open)return;
+ if(current===0)return;
+ if(current===1){show(2);return;}
+ if(event.target.closest("button,a,summary"))return;
+ show(current+(event.clientX<window.innerWidth/2?-1:1));
+});
+function fitPanel(){
+ const story=$("story");
+ const content=story.firstElementChild;
+ if(content)content.style.setProperty("--fit",Math.min(1,story.clientHeight/Math.max(1,content.offsetHeight)));
+}
+const observer=new ResizeObserver(fitPanel);
+window.addEventListener("resize",fitPanel);
+leaderboard.addEventListener("click",event=>{
+ if(event.target===leaderboard)leaderboard.close();
+});
+document.addEventListener("keydown",event=>{
+ if(leaderboard.open||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target.closest?.("details")||current===0&&event.target.closest?.("a"))return;
+ if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
+   if(current===0)return;
+   event.preventDefault();show(current+(event.key==="ArrowLeft"?-1:1));
+ }
+});
+let start;
+$("story").addEventListener("touchstart",event=>{const point=event.changedTouches[0];start={x:point.clientX,y:point.clientY};},{passive:true});
+$("story").addEventListener("touchend",event=>{
+ if(!start||current===0){start=null;return;}
+ const point=event.changedTouches[0],dx=point.clientX-start.x,dy=point.clientY-start.y;
+ start=null;
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)show(current+(dx<0?1:-1));
+},{passive:true});
+$("story").addEventListener("touchcancel",()=>{start=null;},{passive:true});
+show(new URLSearchParams(window.location.search).get("story")==="1"?1:0,false);
+</script>
+</body>
+</html>
