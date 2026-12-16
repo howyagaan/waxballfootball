@@ -257,6 +257,8 @@ main, body:has(.story[data-cover]) main {
   padding:.65rem .75rem;
  }
 }
+.recap-share-preview { display:block; width:100%; max-height:48vh; object-fit:contain }
+.recap-share-save { display:inline-flex; align-items:center; margin-top:.75rem }
 </style>
 </head>
 <body><main>
@@ -614,6 +616,8 @@ function show(index,announce=true){
  observer.observe(content);
  fitPanel();
  $("story").toggleAttribute("data-cover",current<2);
+ const shareButton=content.querySelector("[data-share-recap]");
+ if(shareButton)void prepareRecapShare(shareButton);
  steps.forEach((step,i)=>{
    step.classList.toggle("done",i<current);
    if(i===current)step.setAttribute("aria-current","step");else step.removeAttribute("aria-current");
@@ -652,9 +656,7 @@ function paintRecapText(context, recap, bounds){
  }
 }
 
-async function shareRecap(trigger){
- trigger.disabled=true;
- trigger.textContent="Creating PNG…";
+async function renderRecapPng(){
  const preview=$("story").cloneNode(true);
  try{
   preview.removeAttribute("id");
@@ -709,26 +711,49 @@ async function shareRecap(trigger){
    context.restore();
   }
   paintRecapText(context,recap,bounds);
-  const png=await new Promise((resolve,reject)=>canvas.toBlob(
+  return await new Promise((resolve,reject)=>canvas.toBlob(
    blob=>blob?resolve(blob):reject(new Error("PNG export failed")),"image/png"));
-  const url=URL.createObjectURL(png);
-  const download=document.createElement("a");
-  download.href=url;
-  download.download=`waxball-wrapped-${data.manager.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-${latest.year}.png`;
-  document.body.appendChild(download);
-  download.click();
-  download.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),30000);
-  $("announcement").textContent="Season recap PNG downloaded.";
- }catch(error){
-  console.error("Recap PNG export failed",error);
-  $("announcement").textContent="Could not export the recap image.";
-  trigger.textContent="Retry PNG export";
  }finally{
   preview.remove();
-  trigger.disabled=false;
-  if(trigger.textContent==="Creating PNG…")trigger.textContent="Share recap";
  }
+}
+const recapFiles=new WeakMap();
+async function prepareRecapShare(trigger){
+ trigger.disabled=true;
+ trigger.textContent="Preparing image…";
+ try{
+  const png=await renderRecapPng();
+  const filename=`waxball-wrapped-${data.manager.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-${latest.year}.png`;
+  recapFiles.set(trigger,new File([png],filename,{type:"image/png"}));
+  trigger.textContent="Share recap";
+ }catch(error){
+  console.error("Recap PNG export failed",error);
+  $("announcement").textContent="Could not prepare the recap image.";
+  trigger.textContent="Retry image export";
+ }finally{
+  trigger.disabled=false;
+ }
+}
+async function shareRecap(trigger){
+ const file=recapFiles.get(trigger);
+ if(!file){
+  await prepareRecapShare(trigger);
+  return;
+ }
+ const payload={files:[file]};
+ if(typeof navigator.share==="function"&&navigator.canShare?.(payload)){
+  try{
+   await navigator.share(payload);
+   return;
+  }catch(error){
+   if(error.name==="AbortError")return;
+  }
+ }
+ const url=URL.createObjectURL(file);
+ openPopup("Season recap","Share your recap",
+  `<img class="recap-share-preview" alt="Your season recap" src="${url}">
+   <a class="recap-share recap-share-save" href="${url}" download="${file.name}">Save PNG</a>`,trigger);
+ leaderboard.addEventListener("close",()=>URL.revokeObjectURL(url),{once:true});
 }
 function activatePopup(event){
  const trigger=event.target.closest("[data-board],[data-view]");
@@ -765,7 +790,10 @@ document.querySelector("main").addEventListener("click",event=>{
   activatePopup(event);
   return;
  }
-
+ if(leaderboard.open||current===0||event.target.closest("button,a,summary"))return;
+ if(current===1){show(2);return;}
+ const bounds=$("story").getBoundingClientRect();
+ show(current+(event.clientX<bounds.left+bounds.width/2?-1:1));
 });
 function fitPanel(){
  const story=$("story");
