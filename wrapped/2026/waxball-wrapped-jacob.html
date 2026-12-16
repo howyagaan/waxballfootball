@@ -941,7 +941,7 @@ function managerPicker(){
  <p class="cover-prompt">Pick a manager</p>
  <div class="manager-bubbles">${data.managers.map(({name,avatar,color},index)=>{
   const slug=name.split(" ")[0].toLowerCase()+(name.startsWith("Miles ")?`-${name.split(" ").at(-1).toLowerCase()}`:"");
-  return `<a href="waxball-wrapped-${slug}.html?story=1" class="manager-bubble" aria-label="${text(pickerNames[name]||name)}’s Wrapped" style="--bubble-color:${managerColor(color)};--bubble-delay:${-index*.39}s">
+  return `<a href="waxball-wrapped-${slug}.html#personal" class="manager-bubble" aria-label="${text(pickerNames[name]||name)}’s Wrapped" style="--bubble-color:${managerColor(color)};--bubble-delay:${-index*.39}s">
   <span class="avatar-orb">${portrait(name,avatar)}</span><strong>${text(pickerNames[name]||name)}</strong></a>`;
  }).join("")}</div>`;
 }
@@ -1376,7 +1376,7 @@ $("story").addEventListener("touchend",event=>{
 },{passive:false});
 $("story").addEventListener("touchcancel",()=>{start=null;},{passive:true});
 const isRefresh=performance.getEntriesByType("navigation")[0]?.type==="reload";
-const opensPersonalCover=new URLSearchParams(window.location.search).get("story")==="1";
+const opensPersonalCover=window.location.hash==="#personal";
 show(!isRefresh&&opensPersonalCover?1:0,false);
 </script>
 </body>
