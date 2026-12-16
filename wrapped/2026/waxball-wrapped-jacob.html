@@ -118,7 +118,7 @@ main,body:has(.story[data-cover]) main{position:fixed;inset:0;max-width:none;mar
 .rival-preview{display:flex;justify-content:space-between;gap:.5rem}
 .rival-card+.rival-card{margin-top:.3rem}
 
-.desktop-nav,.tap-hints{display:none}
+.desktop-nav,.swipe-hint,.swipe-prompt{display:none}
 @media (hover:hover) and (pointer:fine){
  .desktop-nav{position:absolute;z-index:3;inset:auto clamp(1rem,5vw,4rem) max(1rem,env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}
  .desktop-nav button{pointer-events:auto;padding:.55rem 1rem;border:1px solid var(--line);border-radius:.75rem;background:#162630}
@@ -127,11 +127,12 @@ main,body:has(.story[data-cover]) main{position:fixed;inset:0;max-width:none;mar
  .story[data-cover] .story-content{padding-bottom:1.35rem}
 }
 @media (hover:none), (pointer:coarse){
- .tap-hints.is-visible{display:flex;position:absolute;z-index:4;inset:0;justify-content:space-between;align-items:stretch;pointer-events:none;background:linear-gradient(90deg,#a81538e8 0%,#a8153870 35%,#57673932 50%,#05784e70 65%,#05784ee8 100%);animation:tap-glow 2.6s both}
- .tap-hints span{display:grid;place-items:center;width:50%;color:#fff;font-size:clamp(1.25rem,5vw,2.5rem);font-weight:800;text-shadow:0 1px 5px #081917}
- @keyframes tap-glow{0%,100%{opacity:0}15%,80%{opacity:1}}
+ .swipe-prompt{display:block}
+ .swipe-hint.is-visible{display:grid;place-items:center;position:absolute;z-index:4;inset:0;pointer-events:none;background:radial-gradient(ellipse,#15142ee8 0%,#342765d9 45%,#7460cba6 100%);animation:swipe-glow 2.6s both}
+ .swipe-hint span{color:#fff;font-size:clamp(1.25rem,5vw,2.5rem);font-weight:800;text-shadow:0 1px 5px #081917}
+ @keyframes swipe-glow{0%,100%{opacity:0}15%,80%{opacity:1}}
 }
-@media (prefers-reduced-motion:reduce){.tap-hints.is-visible{animation:none}}
+@media (prefers-reduced-motion:reduce){.swipe-hint.is-visible{animation:none}}
 
 .twin-banner{padding:clamp(.8rem,3vw,1.4rem);border:1px solid var(--twin-color);border-radius:1rem;background:linear-gradient(110deg,color-mix(in srgb,var(--twin-color) 25%,#121c2c),#121c2c)}
 .twin-banner small{display:block;color:var(--muted);font-weight:750}
@@ -248,6 +249,14 @@ main, body:has(.story[data-cover]) main {
 .recap-share:focus-visible { outline:2px solid var(--story-accent); outline-offset:3px }
 .finale-card .recap-outcome.gain { color:#97f6a5 }
 .finale-card .recap-outcome.loss { color:#ffabb7 }
+@media (max-width: 600px) {
+ .story .standings-rank {
+  justify-self:start;
+  width:50%;
+  grid-template-columns:minmax(0,1fr);
+  padding:.65rem .75rem;
+ }
+}
 </style>
 </head>
 <body><main>
@@ -258,7 +267,7 @@ main, body:has(.story[data-cover]) main {
  <button id="story-prev" type="button">← Previous</button>
  <button id="story-next" type="button">Next →</button>
 </nav>
-<div class="tap-hints" id="tap-hints" aria-hidden="true"><span>‹ Previous</span><span>Next ›</span></div>
+<div class="swipe-hint" id="swipe-hint" aria-hidden="true"><span>SWIPE LEFT OR RIGHT</span></div>
 <p class="sr-only" id="announcement" aria-live="polite"></p>
 
 </main>
@@ -535,7 +544,7 @@ const stories=[
  {name:"Manager picker",tone:"teal",body:managerPicker()},
  {name:"Personal cover",tone:"teal",body:`<h1 id="story-title">WAXBALL<br>WRAPPED</h1>
   <div class="avatar-orb personal-orb">${portrait(data.manager,data.avatar)}</div>
-  <p class="cover-prompt">Tap anywhere to continue</p>
+  <p class="cover-prompt swipe-prompt">SWIPE TO CONTINUE</p>
   <button type="button" class="cover-tap" data-cover-next aria-label="Continue to your standings"></button>`},
  {name:"Standings position",tone:"lilac",body:title("Standings position",latest.qualified?`You grabbed the ${ordinal(latest.finish)} playoff seed.`:`You finished ${ordinal(latest.finish)}${latest.complete?", outside the playoff field":""}.`)+hero(ordinal(latest.finish),"2026 regular-season finish")+`<button type="button" class="standings-rank" data-board="${data.boards.indexOf(placeBoard)}" aria-haspopup="dialog">
     <span class="${toneFor(previousStanding-careerStanding)}"><b>${compare(num(previousStanding),num(careerStanding),toneFor(previousStanding-careerStanding))}</b><small>Career average standings position</small></span>
@@ -575,11 +584,11 @@ let mobileHintShown=false;
 let hintTimeout;
 const touchNavigation=window.matchMedia("(hover:none), (pointer:coarse)");
 function updateNavigation(){
- $("desktop-nav").hidden=current<2;
+ $("desktop-nav").hidden=current===0;
  $("cover-back").hidden=current!==1;
  $("story-prev").disabled=current===0;
  $("story-next").disabled=current===stories.length-1;
- const hints=$("tap-hints");
+ const hints=$("swipe-hint");
  clearTimeout(hintTimeout);
  hints.classList.remove("is-visible");
  if(current===2&&!mobileHintShown&&touchNavigation.matches){
@@ -743,11 +752,7 @@ document.querySelector("main").addEventListener("click",event=>{
   activatePopup(event);
   return;
  }
- if(event.target.closest(".progress,.desktop-nav,#cover-back")||leaderboard.open)return;
- if(current===0)return;
- if(current===1){show(2);return;}
- if(event.target.closest("button,a,summary"))return;
- show(current+(event.clientX<window.innerWidth/2?-1:1));
+
 });
 function fitPanel(){
  const story=$("story");
@@ -769,11 +774,14 @@ document.addEventListener("keydown",event=>{
 let start;
 $("story").addEventListener("touchstart",event=>{const point=event.changedTouches[0];start={x:point.clientX,y:point.clientY};},{passive:true});
 $("story").addEventListener("touchend",event=>{
- if(!start||current===0){start=null;return;}
+ if(!start||current===0||leaderboard.open){start=null;return;}
  const point=event.changedTouches[0],dx=point.clientX-start.x,dy=point.clientY-start.y;
  start=null;
- if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)show(current+(dx<0?1:-1));
-},{passive:true});
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){
+  if(event.cancelable)event.preventDefault();
+  show(current+(dx<0?1:-1));
+ }
+},{passive:false});
 $("story").addEventListener("touchcancel",()=>{start=null;},{passive:true});
 show(new URLSearchParams(window.location.search).get("story")==="1"?1:0,false);
 </script>
