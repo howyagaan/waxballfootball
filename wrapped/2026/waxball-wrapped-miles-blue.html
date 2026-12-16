@@ -502,8 +502,12 @@ function draftStory(){
  const dropNote=best.droppedWeek!==undefined
   ? `. But... you dropped him in Week ${best.droppedWeek}`
   : !best.retained ? ". Off your roster now." : "";
+ const bestKept=best.droppedWeek===undefined ? null : picks
+  .filter(pick=>pick.retained&&pick.pick!==best.pick&&["QB","RB","WR","TE"].includes(pick.position))
+  .sort((a,b)=>b.gain-a.gain||b.points-a.points)[0];
+ const keptNote=bestKept?`. Your best draft value that you kept was ${text(bestKept.name)}.`:"";
  const cards=[
-  ["Best draft value",best,`${best.position}${best.draftRank} off the board · ${best.position}${best.scoringRank} in scoring among drafted players${dropNote}`,"#84f7df"],
+  ["Best draft value",best,`${best.position}${best.draftRank} off the board · ${best.position}${best.scoringRank} in scoring among drafted players${dropNote}${keptNote}`,"#84f7df"],
   ["Best TRADED FOR Player",bestTraded,bestTraded?`Week ${bestTraded.week} · ${num(bestTraded.cents/100)} starter points after the trade`:"","#97f6a5"],
   ["Best Waivered Player",bestWaivered,bestWaivered?`Week ${bestWaivered.week} · ${num(bestWaivered.cents/100)} starter points after claiming`:"","#b6a4ff"],
   ["Toughest injury break",unlucky,unlucky?`Round ${unlucky.round} · ${unlucky.missed} non-bye games missed · Listed ${text(unlucky.injury)} this season`:"","#ffabb7"],
