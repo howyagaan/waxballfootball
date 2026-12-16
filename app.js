@@ -1786,9 +1786,26 @@ async function selectRosterFromShortcut(rosterId, options = {}) {
   }
 }
 
+function weeklySlatePairs(matchups, week, data) {
+  const playoffStart = Number(data?.league?.settings?.playoff_week_start);
+  if (playoffStart > 0 && week >= playoffStart) {
+    const round = week - playoffStart + 1;
+    const byRoster = new Map(matchups.map((row) => [Number(row.roster_id), row]));
+    // Sleeper's bracket identifies the opponents. Weekly rows supply their scores.
+    return [...(data.winnersBracket || []), ...(data.losersBracket || [])]
+      .filter(({ r, t1, t2 }) => Number(r) === round && Number(t1) > 0 && Number(t2) > 0 && Number(t1) !== Number(t2))
+      .map(({ t1, t2 }) => [t1, t2].map((id) => byRoster.get(Number(id)) || { roster_id: Number(id) }));
+  }
+
+  const scheduled = matchups.filter((row) => Number(row.matchup_id) > 0);
+  return [...groupBy(scheduled, (row) => Number(row.matchup_id)).values()]
+    .filter((pair) => pair.length === 2 && Number(pair[0].roster_id) !== Number(pair[1].roster_id));
+}
+
 function renderMatchups(matchups, rosters, users, week) {
   if (!els.matchups) return;
-  if (!matchups.length) {
+  const groups = weeklySlatePairs(matchups, week, currentData);
+  if (!groups.length) {
     els.matchups.innerHTML = `
       <p class="muted">
         ${currentData?.league.status === "pre_draft" ? "Matchups will unlock after the draft and schedule generation." : `No matchup data is available for week ${week} yet.`}
@@ -1797,14 +1814,11 @@ function renderMatchups(matchups, rosters, users, week) {
     return;
   }
 
-  const grouped = groupBy(matchups, (matchup) => matchup.matchup_id || matchup.roster_id);
-  const groups = Array.from(grouped.values());
   const heatedKeys = heatedRivalryKeys(groups, rosters, users);
   const recapWeek = tuesdayRecapWeek();
   if (isTuesdayMode() && recapWeek && !isTuesdayWeekPreviewActive()) {
     const recapMatchups = currentData.matchupsByWeek[recapWeek] || [];
-    const recapGrouped = groupBy(recapMatchups, (matchup) => matchup.matchup_id || matchup.roster_id);
-    const recapGroups = Array.from(recapGrouped.values());
+    const recapGroups = weeklySlatePairs(recapMatchups, recapWeek, currentData);
     const previousHeatedKeys = heatedRivalryKeys(recapGroups, rosters, users);
     const recapTags = matchupWeekExtremeTags(recapGroups);
     const nextWeek = recapWeek + 1;
@@ -4813,7 +4827,7 @@ function matchupWeekExtremeTags(groups) {
 function matchupTeam(matchup, rosters, users, leads, side = "", options = {}) {
   const roster = rosters.find((item) => item.roster_id === matchup.roster_id);
   const scoreLabel = options.forceScores || shouldShowMatchupScores()
-    ? scoreFor(matchup).toFixed(2)
+    ? matchup.points == null && matchup.custom_points == null ? "—" : scoreFor(matchup).toFixed(2)
     : currentMatchupStanding(roster, rosters);
   const isSelected = Number(selectedRosterId) === Number(matchup.roster_id);
   const resultState = options.finalScores ? options.tied ? "result-tie" : leads ? "result-win" : "result-loss" : "";
