@@ -135,6 +135,19 @@ body[data-theme="thanksgiving"] {
   background: radial-gradient(ellipse at 15% 0%, #542820, transparent 45rem), var(--bg);
 }
 
+body[data-theme="christmas"] {
+  --bg: #0b1916;
+  --panel: #12251f;
+  --panel-2: #192f27;
+  --panel-3: #244137;
+  --line: #466557;
+  --teal: #a6e7c4;
+  --teal-2: #459f77;
+  --blue: #ffadad;
+  --muted: #c6d4cc;
+  background: radial-gradient(ellipse at 15% 0%, #56302f, transparent 45rem), var(--bg);
+}
+
 .thanksgiving-leaves {
   position: fixed;
   inset: 0;
@@ -170,6 +183,9 @@ body[data-theme="thanksgiving"] {
 }
 body[data-theme="thanksgiving"] .holiday-feature {
   background: linear-gradient(145deg, #512a22, #28191e 68%);
+}
+body[data-theme="christmas"] .holiday-feature {
+  background: linear-gradient(145deg, #51292b, #142b23 72%);
 }
 .holiday-feature h2 { margin: .25rem 0; font-size: clamp(1.75rem, 6vw, 3.25rem); line-height: 1; }
 .holiday-feature p:last-child { margin: .55rem 0 0; color: var(--muted); }

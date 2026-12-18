@@ -290,10 +290,10 @@ const SLEEPER_MATCHDAY_SCHEDULE = {
     ["2026-w16-20261225-gb-chi", "2026-12-25T13:00:00-05:00", "GB", "CHI", "Netflix"],
     ["2026-w16-20261225-buf-den", "2026-12-25T16:30:00-05:00", "BUF", "DEN", "Netflix"],
     ["2026-w16-20261225-lar-sea", "2026-12-25T20:15:00-05:00", "LAR", "SEA", "FOX"],
-    ["2026-w16-20261227-tb-atl", "2026-12-27T13:00:00-05:00", "TB", "ATL", "TBD"],
-    ["2026-w16-20261227-was-min", "2026-12-27T13:00:00-05:00", "WAS", "MIN", "TBD"],
-    ["2026-w16-20261227-car-pit", "2026-12-27T13:00:00-05:00", "CAR", "PIT", "TBD"],
-    ["2026-w16-20261227-cin-ind", "2026-12-27T13:00:00-05:00", "CIN", "IND", "TBD"],
+    ["2026-w16-20261227-tb-atl", "2026-12-27T13:00:00-05:00", "TB", "ATL", "CBS"],
+    ["2026-w16-20261226-was-min", "2026-12-26T20:00:00-05:00", "WAS", "MIN", "NFL Network"],
+    ["2026-w16-20261227-car-pit", "2026-12-27T13:00:00-05:00", "CAR", "PIT", "FOX"],
+    ["2026-w16-20261226-cin-ind", "2026-12-26T16:30:00-05:00", "CIN", "IND", "NFL Network"],
     ["2026-w16-20261227-ne-nyj", "2026-12-27T13:00:00-05:00", "NE", "NYJ", "CBS"],
     ["2026-w16-20261227-cle-bal", "2026-12-27T13:00:00-05:00", "CLE", "BAL", "CBS"],
     ["2026-w16-20261227-lac-mia", "2026-12-27T13:00:00-05:00", "LAC", "MIA", "FOX"],
@@ -301,7 +301,7 @@ const SLEEPER_MATCHDAY_SCHEDULE = {
     ["2026-w16-20261227-ten-lv", "2026-12-27T16:05:00-05:00", "TEN", "LV", "FOX"],
     ["2026-w16-20261227-sf-kc", "2026-12-27T16:25:00-05:00", "SF", "KC", "CBS"],
     ["2026-w16-20261227-jax-dal", "2026-12-27T20:20:00-05:00", "JAX", "DAL", "NBC"],
-    ["2026-w16-20261228-nyg-det", "2026-12-28T20:15:00-05:00", "NYG", "DET", "ESPN"]
+    ["2026-w16-20261228-nyg-det", "2026-12-28T20:15:00-05:00", "NYG", "DET", "ESPN/ABC"]
   ],
   "2026-17": [
     ["2026-w17-20261231-bal-cin", "2026-12-31T20:15:00-05:00", "BAL", "CIN", "Prime Video"],
@@ -844,13 +844,14 @@ function init() {
     return;
   }
 
-  playThanksgivingLeaves();
-  if (thanksgivingWeekendDate()) {
-    const events = sleeperMatchdayEvents(2026, 12);
+  const featuredSchedule = featuredFootballSchedule();
+  playHolidayParticles(featuredSchedule);
+  if (featuredSchedule) {
+    const events = sleeperMatchdayEvents(2026, featuredSchedule.week);
     const mode = detectFootballMode(events);
     applyModeTheme(mode);
     renderHeroMode(mode);
-    renderThanksgivingWeekend(events);
+    renderFeaturedFootballSchedule(events);
   }
   loadAll();
   window.setInterval(loadAll, AUTO_REFRESH_MS);
@@ -915,7 +916,7 @@ async function loadSeason(leagueId, options = {}) {
     fetchOptionalJson(`/league/${leagueId}/losers_bracket`, []),
   ]);
 
-  const week = leagueId === CURRENT_LEAGUE_ID && thanksgivingWeekendDate() ? 12 : displayWeek(league, state);
+  const week = (leagueId === CURRENT_LEAGUE_ID && featuredFootballSchedule()?.week) || displayWeek(league, state);
   const transactions = options.includeTransactions ? await loadTransactions(leagueId) : [];
   const draftPicks = options.includeDraft ? await fetchOptionalJson(`/draft/${ARCHIVE_2025_DRAFT_ID}/picks`, []) : [];
   const matchupWeeks = options.matchupWeeks === "available"
@@ -1078,9 +1079,9 @@ async function loadNflContext() {
   }
 
   const state = await fetchJson("/state/nfl");
-  const holiday = thanksgivingWeekendDate();
+  const holiday = featuredFootballSchedule();
   const seasonYear = holiday ? 2026 : Number(state.season) || new Date().getFullYear();
-  const weekNumber = holiday ? 12 : clampWeek(state.display_week || state.week || 1);
+  const weekNumber = holiday ? holiday.week : clampWeek(state.display_week || state.week || 1);
   const events = sleeperMatchdayEvents(seasonYear, weekNumber);
   return {
     season: { year: seasonYear },
@@ -1166,7 +1167,7 @@ function renderCurrentPage() {
 
   applyModeTheme(nflData.mode);
   renderHeroMode(nflData.mode);
-  renderThanksgivingWeekend(nflData.events);
+  renderFeaturedFootballSchedule(nflData.events);
   renderLeagueAvatar(league);
   if (els.heroTitle) els.heroTitle.textContent = `Waxball ${league.season || "2026"}`;
   if (els.sleeperLink) {
@@ -2300,7 +2301,7 @@ function formatArticleDate(value) {
 }
 
 function heroLeagueCopy(league) {
-  if (thanksgivingWeekendDate()) return "";
+  if (featuredFootballSchedule()) return "";
   if (isDraftCompletePreview()) {
     return "Draft complete preview: the draft countdown is gone, standings are live, the team selector is back, and Week 1 matchups are ready for Sleeper data.";
   }
@@ -2331,7 +2332,7 @@ function heroLeagueCopy(league) {
 
 async function renderModeHeroCopy(league) {
   if (!els.heroCopy || PAGE !== "current" || isPreseasonMode() || isDraftCompletePreview() || isHistoricalCurrentPreview()) return;
-  const holiday = thanksgivingWeekendDate();
+  const holiday = featuredFootballSchedule();
   const label = nflData?.mode?.label;
   if (!holiday && !["Tuesday", "Wednesday", "Friday", "Saturday", "Sunday", "Monday"].includes(label)) return;
   setHeroCopyLoading();
@@ -3121,18 +3122,16 @@ function statRank(roster, rosters, key, direction) {
   return sorted.findIndex((item) => item.roster_id === roster.roster_id) + 1;
 }
 
-function playThanksgivingLeaves() {
-  const { year, month, day } = easternParts();
-  if (!thanksgivingWeekendDate() || year !== 2026 || month !== 11 || day < 25 || day > 30
-    || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+function playHolidayParticles(schedule) {
+  if (!schedule?.particles || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const layer = document.createElement("div");
   layer.className = "thanksgiving-leaves";
   layer.setAttribute("aria-hidden", "true");
-  const leaves = ["🍁", "🍂"];
+  const particles = schedule.particles;
   for (let index = 0; index < 16; index += 1) {
     const leaf = document.createElement("span");
-    leaf.textContent = leaves[index % leaves.length];
+    leaf.textContent = particles[index % particles.length];
     leaf.style.setProperty("--leaf-x", `${(index + Math.random()) * 6.25}%`);
     leaf.style.setProperty("--leaf-drift", `${Math.round(Math.random() * 100 - 50)}px`);
     leaf.style.setProperty("--leaf-delay", `${(Math.random() * 1.2).toFixed(2)}s`);
@@ -3150,52 +3149,80 @@ function thanksgivingWeekendDate() {
   return year === 2026 && month === 11 && day >= 25 && day <= 30 ? day : 0;
 }
 
-function thanksgivingWeekendGames(events, day) {
-  return events.filter((event) => {
-    const kickoff = easternParts(event.date);
-    return kickoff.year === 2026 && kickoff.month === 11 && kickoff.day >= day && kickoff.day <= 30;
-  }).sort((a, b) => new Date(a.date) - new Date(b.date));
+function featuredFootballSchedule() {
+  if (PAGE !== "current" || PRESENTATION_PREVIEW || isHistoricalCurrentPreview() || isPreseasonMode()) return null;
+  const { year, month, day } = easternParts(modeRolloverDate());
+  if (year !== 2026) return null;
+  if (thanksgivingWeekendDate()) return {
+    week: 12, month, day, end: 30, watchStart: day===28?29:day, watchEnd: day===28||day===29?30:day,
+    particles: ["🍁", "🍂"],
+    feature: {
+      25: ["Wednesday Night Football", "GB @ LAR"], 26: ["Thanksgiving Night Football", "KC @ BUF"],
+      27: ["Black Friday Football", "DEN @ PIT"], 28: ["Sunday Night Football Preview", "LV @ CLE"],
+      29: ["Sunday Night Football", "LV @ CLE"], 30: ["Monday Night Football", "CAR @ TB"],
+    }[day],
+    dayLabels: { 26: "Thanksgiving, Nov 26", 27: "Black Friday, Nov 27" },
+  };
+  if (month === 12 && day >= 18 && day <= 21) return {
+    week: 15, month, day, end: 21, watchStart: Math.max(day,19), watchEnd: Math.max(day,19),
+    feature: {
+      18: ["Saturday Football Preview", "SEA @ PHI"], 19: ["Saturday Football Doubleheader", "SEA @ PHI"],
+      20: ["Sunday Night Football", "DET @ MIN"], 21: ["Monday Night Football", "NE @ KC"],
+    }[day],
+  };
+  if (month === 12 && day >= 24 && day <= 28) return {
+    week: 16, month, day, end: 28, watchStart: day, watchEnd: day,
+    theme: "christmas", particles: ["❄️", "✦"],
+    feature: {
+      24: ["Christmas Eve Football", "HOU @ PHI"], 25: ["Christmas Day Tripleheader", "GB @ CHI"],
+      26: ["Saturday Football Doubleheader", "CIN @ IND"], 27: ["Sunday Night Football", "JAX @ DAL"],
+      28: ["Monday Night Football", "NYG @ DET"],
+    }[day],
+    dayLabels: { 24: "Christmas Eve, Dec 24", 25: "Christmas Day, Dec 25" },
+  };
+  return null;
 }
 
-function renderThanksgivingWeekend(events) {
+function featuredFootballGames(events, schedule) {
+  return events.filter(event => {
+    const kickoff = easternParts(event.date);
+    return kickoff.year === 2026 && kickoff.month === schedule.month && kickoff.day >= schedule.day && kickoff.day <= schedule.end;
+  }).sort((a,b)=>new Date(a.date)-new Date(b.date));
+}
+
+function renderFeaturedFootballSchedule(events) {
   const panel = document.querySelector("#thanksgiving-weekend");
   if (!panel) return;
-  const day = thanksgivingWeekendDate();
-  panel.hidden = !day;
-  if (!day) return;
+  const schedule = featuredFootballSchedule();
+  panel.hidden = !schedule;
+  if (!schedule) return;
   setHeroCopy("");
-  const games = thanksgivingWeekendGames(events, day);
-  const features = {
-    25: ["Wednesday Night Football", "GB @ LAR"],
-    26: ["Thanksgiving Night Football", "KC @ BUF"],
-    27: ["Black Friday Football", "DEN @ PIT"],
-    28: ["Sunday Night Football Preview", "LV @ CLE"],
-    29: ["Sunday Night Football", "LV @ CLE"],
-    30: ["Monday Night Football", "CAR @ TB"],
-  };
-  const [label, matchup] = features[day];
-  const featured = games.find((event) => event.shortName === matchup);
-  if (!featured) return;
+  const games = featuredFootballGames(events, schedule);
+  const [label, matchup] = schedule.feature;
+  const featured = games.find(event=>event.shortName===matchup);
+  if (!featured) {
+    panel.innerHTML = "";
+    panel.hidden = true;
+    return;
+  }
+  const wasExpanded = panel.querySelector("details")?.open;
   const game = parseGame(featured);
   const kickoff = new Intl.DateTimeFormat(undefined, {
     timeZone: displayTimeZone(), hour: "numeric", minute: "2-digit",
   });
   const days = groupBy(games, (event) => easternParts(event.date).day);
-  const dayNames = {
-    25: "Wednesday, Nov 25", 26: "Thanksgiving, Nov 26", 27: "Black Friday, Nov 27",
-    29: "Sunday, Nov 29", 30: "Monday, Nov 30",
-  };
+  const dayLabel=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"long",month:"short",day:"numeric"});
   panel.innerHTML = `
     <div class="holiday-feature">
       <p class="eyebrow">${label}</p>
       <h2>${escapeHtml(game.shortName)}</h2>
       <p>${escapeHtml([game.kickoff, game.broadcast, featured.status.type.state === "pre" ? "" : game.status].filter(Boolean).join(" · "))}</p>
     </div>
-    <details class="holiday-next-up">
+    <details class="holiday-next-up"${wasExpanded?" open":""}>
       <summary>Next Up <span>${games.length} games</span></summary>
       <div class="holiday-days">${[...days].map(([date, slate]) => `
         <section>
-          <h3>${dayNames[date]}</h3>
+          <h3>${escapeHtml(schedule.dayLabels?.[date]||dayLabel.format(new Date(slate[0].date)))}</h3>
           <ul>${slate.map((event) => {
             const item = parseGame(event);
             const state = event.status.type.state;
@@ -3418,12 +3445,13 @@ function modeDefinition(key) {
 }
 
 function applyModeTheme(mode) {
-  document.body.dataset.theme = mode.key;
+  document.body.dataset.theme = featuredFootballSchedule()?.theme || mode.key;
 }
 
 function renderHeroMode(mode) {
   if (els.heroModeLabel && mode?.label) {
-    els.heroModeLabel.textContent = thanksgivingWeekendDate() === 26 ? "Thanksgiving Football"
+    els.heroModeLabel.textContent = featuredFootballSchedule()?.theme === "christmas" ? "Christmas Week"
+      : thanksgivingWeekendDate() === 26 ? "Thanksgiving Football"
       : PAGE === "current" && !isPreseasonMode() ? weekdayName() : mode.label;
   }
 }
@@ -3460,18 +3488,15 @@ function hasCompletedWeek(rosters, league) {
   return rosters.some((roster) => stat(roster, "wins") || stat(roster, "losses") || totalPoints(roster, "fpts"));
 }
 
-function thanksgivingWatchDate(date, day) {
+function featuredFootballWatchDate(date, schedule) {
   const kickoff = easternParts(date);
-  const firstDay = day === 28 ? 29 : day;
-  const lastDay = day === 28 || day === 29 ? 30 : day;
-  return kickoff.year === 2026 && kickoff.month === 11
-    && kickoff.day >= firstDay && kickoff.day <= lastDay;
+  return kickoff.year === 2026 && kickoff.month === schedule.month
+    && kickoff.day >= schedule.watchStart && kickoff.day <= schedule.watchEnd;
 }
-
 function nextMatchdayGames(events) {
-  const holiday = thanksgivingWeekendDate();
-  if (holiday) {
-    return thanksgivingWeekendGames(events, holiday).filter((event) => thanksgivingWatchDate(event.date, holiday));
+  const schedule = featuredFootballSchedule();
+  if (schedule) {
+    return featuredFootballGames(events, schedule).filter(event=>featuredFootballWatchDate(event.date,schedule));
   }
   const targetEvents = targetGameWindowEvents(events);
   if (targetEvents.length) {
@@ -3644,7 +3669,7 @@ function shouldShowMatchupScores() {
 
 function hasCompletedGameInCurrentWeekWindow() {
   const day = easternParts().weekday;
-  if (!thanksgivingWeekendDate() && (day === 2 || day === 3)) return false;
+  if (!featuredFootballSchedule() && (day === 2 || day === 3)) return false;
   return (nflData?.events || []).some((event) => {
     if (event.status?.type?.state !== "post") return false;
     const date = new Date(event.date);
@@ -4739,8 +4764,8 @@ function playerGameWindow(player) {
   }
   if (!event) return { label: "No game found", isTarget: false, complete: false };
   const state = event.status?.type?.state;
-  const holiday = thanksgivingWeekendDate();
-  const isTarget = holiday ? thanksgivingWatchDate(event.date, holiday) : state === "in" || nextMatchdayGames(events).includes(event);
+  const holiday = featuredFootballSchedule();
+  const isTarget = holiday ? featuredFootballWatchDate(event.date, holiday) : state === "in" || nextMatchdayGames(events).includes(event);
   return {
     label: state === "post" ? "Final" : state === "in" ? "Live" : formatKickoff(event.date),
     isTarget,
@@ -4751,8 +4776,8 @@ function playerGameWindow(player) {
 
 function isSleeperPlayerInTargetWindow(player) {
   if (!player?.gameStart) return false;
-  const holiday = thanksgivingWeekendDate();
-  if (holiday) return thanksgivingWatchDate(player.gameStart, holiday);
+  const holiday = featuredFootballSchedule();
+  if (holiday) return featuredFootballWatchDate(player.gameStart, holiday);
   if (localGameState(player.gameStart) === "post" && displayDateKey(player.gameStart) !== modeDateKey()) return false;
   const targetWeekdays = targetMatchdayWeekdays(nflData?.events || []);
   if (!targetWeekdays.length) return false;
