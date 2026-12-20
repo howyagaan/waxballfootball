@@ -3560,8 +3560,8 @@ select {
   line-height: 1;
 }
 
-.player-list .watch-lineup-badge.is-benched,
-.watch-lineup-key .watch-lineup-badge.is-benched {
+.player-list .watch-lineup-badge:is(.is-benched, .is-reserve),
+.watch-lineup-key .watch-lineup-badge:is(.is-benched, .is-reserve) {
   color: #ff5d78;
 }
 

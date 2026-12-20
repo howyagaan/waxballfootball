@@ -2004,6 +2004,7 @@ async function renderSelectedTeam() {
             <span class="watch-lineup-key" aria-label="Lineup status key">
               <span class="watch-lineup-badge is-starting">S</span> Starting
               <span class="watch-lineup-badge is-benched">B</span> Benched
+              <span class="watch-lineup-badge is-reserve">IR</span> Injured Reserve
             </span>
           </div>
           ${temporaryLeagueAddLink(roster.roster_id)}
@@ -4269,7 +4270,11 @@ async function teamPlayerContext(roster, events, matchup = null) {
   const sourcePlayers = matchup?.players?.length ? matchup.players : roster.players || [];
   const benchIds = sourcePlayers.filter((id) => id && id !== "0" && !starterSet.has(id));
   const starters = starterIds.map((id) => playerSummary(id, players)).filter(Boolean);
-  const bench = benchIds.map((id) => playerSummary(id, players)).filter(Boolean);
+  const reserveIds = new Set((roster.reserve || []).map(String));
+  const bench = benchIds.map((id) => {
+    const player = playerSummary(id, players);
+    return player && { ...player, ir: reserveIds.has(String(id)) };
+  }).filter(Boolean);
   const teamsInNextGames = new Set(nextMatchdayGames(events).flatMap((event) => nflTeamsForEvent(event)));
   const watch = [...starters, ...bench]
     .filter((player) => teamsInNextGames.has(player.team) || isSleeperPlayerInTargetWindow(player))
@@ -4728,7 +4733,7 @@ function matchupScoreLine(matchup, roster, opponentRoster, users) {
 function watchPlayers(context, hateWatch) {
   const players = [
     ...(context?.starters || []).map((player) => ({ ...player, lineupStatus: "starting" })),
-    ...(context?.bench || []).map((player) => ({ ...player, lineupStatus: "benched" })),
+    ...(context?.bench || []).map((player) => ({ ...player, lineupStatus: player.ir ? "reserve" : "benched" })),
   ]
     .map((player) => ({ ...player, game: playerGameWindow(player) }))
     .filter((player) => player.game.isTarget)
@@ -4768,11 +4773,18 @@ function watchListRows(players, fallback) {
   if (!players.length) return `<p class="muted">${escapeHtml(fallback)}</p>`;
   return `
     <ul class="player-list">
-      ${players.map((player) => `
+      ${players.map((player) => {
+        const status = player.lineupStatus || "benched";
+        const [badge, label] = {
+          starting: ["S", "Starting"],
+          benched: ["B", "Benched"],
+          reserve: ["IR", "Injured Reserve"],
+        }[status];
+        return `
         <li>
           <span class="watch-player-name">
             ${playerNameHtml(player)}
-            <span class="watch-lineup-badge is-${escapeHtml(player.lineupStatus || "benched")}" aria-label="${player.lineupStatus === "starting" ? "Starting" : "Benched"}">${player.lineupStatus === "starting" ? "S" : "B"}</span>
+            <span class="watch-lineup-badge is-${status}" aria-label="${label}">${badge}</span>
           </span>
           <span class="watch-player-meta">
             ${escapeHtml([player.position, player.team, player.game.label || player.note].filter(Boolean).join(" · "))}
@@ -4780,7 +4792,8 @@ function watchListRows(players, fallback) {
             ${player.opponentRelationshipNote ? `<span class="watch-overlap-note ${player.opponentRelationshipConflict ? "watch-overlap-conflict" : "watch-overlap-opponent"}">${escapeHtml(player.opponentRelationshipNote)}</span>` : ""}
           </span>
         </li>
-      `).join("")}
+      `;
+      }).join("")}
     </ul>
   `;
 }
