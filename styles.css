@@ -2552,6 +2552,26 @@ body[data-theme="mnf"] .matchup-card {
   padding: 0.85rem;
 }
 
+.snapshot-grid > :is(#last-place-panel, #league-leader-panel) {
+  position: relative;
+}
+
+.snapshot-grid :is(#team-metric, #champion-metric) > a {
+  text-decoration: none;
+}
+
+.snapshot-grid :is(#team-metric, #champion-metric) > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+
+.snapshot-grid :is(#team-metric, #champion-metric) > a:focus-visible::after {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .snapshot-grid > .snapshot-tile-loss {
   border-color: rgba(255, 95, 87, 0.65);
   background:
@@ -3172,6 +3192,11 @@ select {
   border-width: 2px;
 }
 
+.matchup-placement {
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
 .matchup-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -3272,6 +3297,13 @@ select {
 
 .matchup-team .avatar {
   flex: 0 0 auto;
+}
+
+.matchup-opponent-avatars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
 }
 
 .matchup-team .team-copy {
@@ -7812,4 +7844,122 @@ footer {
     width: 1.75rem;
     height: 1.75rem;
   }
+}
+
+body[data-page="current"] .hero {
+  min-height: 0;
+  padding-top: clamp(1.3rem, 4vw, 3rem);
+}
+
+body[data-page="current"] .hero-main {
+  grid-column: 1 / -1;
+}
+
+body[data-page="current"] #standings-action {
+  width: auto;
+  min-height: 2.25rem;
+  margin: 0.65rem 0 0.25rem;
+  padding: 0.35rem 0.9rem;
+}
+
+body[data-page="current"] #weekly-slate-section,
+body[data-page="current"] .home-secondary {
+  min-width: 0;
+  margin-top: 0;
+}
+
+.home-secondary {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.home-secondary :is(.holiday-weekend, .home-article-preview, .hero-card) {
+  margin-top: 0;
+}
+
+.home-secondary-link,
+.home-article-preview .home-archive-link {
+  display: inline-flex;
+  width: auto;
+  min-height: 2.25rem;
+  align-items: center;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.home-archive-link {
+  margin: 0.15rem 0 0 0.75rem;
+}
+
+.home-season-state {
+  margin: 0.65rem 0;
+}
+
+.home-league-stakes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.home-league-stakes dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 750;
+}
+
+body[data-page="current"] :is(.mobile-table-card, #matchups, .matchup-card) {
+  background: #141b24;
+  box-shadow: none;
+}
+
+body[data-page="current"] :is(.mobile-table-card, #matchups) {
+  border-color: #2c3947;
+}
+
+body[data-page="current"] .matchup-card:not(.heated-rivalry-card, .matchup-card-closest, .matchup-card-blowout) {
+  border-color: #2c3947;
+}
+
+.matchup-placement-group {
+  border: 1px solid #2c3947;
+  border-radius: 14px;
+}
+
+.matchup-placement-group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.8rem;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.matchup-placement-group > summary .metric-label::before {
+  content: "▸";
+  margin-right: 0.4rem;
+}
+
+.matchup-placement-group[open] > summary .metric-label::before {
+  content: "▾";
+}
+
+.matchup-placement-group > .matchup-subsection {
+  padding: 0 0.65rem 0.65rem;
+}
+
+@media (max-width: 820px) {
+  body[data-page="current"] #weekly-slate-section { order: 2; }
+  body[data-page="current"] .home-secondary { order: 3; }
+  body[data-page="current"] .hero > .hero-actions { order: 4; }
 }

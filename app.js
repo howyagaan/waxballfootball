@@ -608,7 +608,7 @@ const els = {
   heroModeLabel: document.querySelector("#hero-mode-label"),
   heroTitle: document.querySelector(".hero h1"),
   heroCopy: document.querySelector("#hero-copy"),
-  sleeperLink: document.querySelector('.hero-actions a[href*="sleeper.com"]'),
+  sleeperLink: document.querySelector('#sleeper-link, .hero-actions a[href*="sleeper.com"]'),
   brandMark: document.querySelector("#league-brand-mark"),
   season: document.querySelector("#season-metric"),
   week: document.querySelector("#week-metric"),
@@ -891,7 +891,8 @@ async function loadAll() {
       applyWeekCompletePreview(currentData, currentWeek);
     }
     if (els.weekSelect) {
-      buildWeekOptions(visibleMatchupWeekLimit(currentData.week));
+      const limit = visibleMatchupWeekLimit(currentData.week);
+      buildWeekOptions(currentLeagueId === CURRENT_LEAGUE_ID && currentData.week >= 15 ? Math.max(limit, 17) : limit);
       els.weekSelect.value = String(currentWeek);
     }
 
@@ -922,6 +923,9 @@ async function loadSeason(leagueId, options = {}) {
   const matchupWeeks = options.matchupWeeks === "available"
     ? availableMatchupWeeks(week)
     : options.matchupWeeks || (options.includeDraft ? [week, 15, 16, 17] : [week]);
+  if (leagueId === CURRENT_LEAGUE_ID && options.matchupWeeks === "available" && week >= 15) {
+    matchupWeeks.push(...[16, 17].filter((preview) => !matchupWeeks.includes(preview)));
+  }
   const matchupsByWeek = await loadMatchupsForWeeks(leagueId, matchupWeeks);
   const historyRosters = String(leagueId) === ARCHIVE_2025_LEAGUE_ID
     ? standingsThroughWeek(rosters, matchupsByWeek, 14)
@@ -1172,22 +1176,22 @@ function renderCurrentPage() {
   if (els.heroTitle) els.heroTitle.textContent = `Waxball ${league.season || "2026"}`;
   if (els.sleeperLink) {
     els.sleeperLink.href = sleeperLeagueUrl(league);
-    els.sleeperLink.textContent = "Open Sleeper";
+    els.sleeperLink.textContent = "Open Sleeper ↗";
   }
   setHeroCopy(heroLeagueCopy(league));
   renderModeHeroCopy(league);
   els.season.textContent = league.season || "2026";
-  els.week.textContent = modeWeekLabel(nflData.mode, league);
+  els.week.textContent = modeWeekLabel(nflData.mode, league, currentData.week);
   els.toiletLabel.textContent = showCurrentLeader ? "Last Place" : "Prevailing 💩 King";
   els.lastPlacePanel?.classList.toggle("snapshot-tile-loss", showCurrentLeader);
-  els.teamMetric.textContent = showCurrentLeader
+  renderSnapshotManager(els.teamMetric, showCurrentLeader
     ? ownerIdentityName(lastPlaceRoster(rosters), users)
-    : archiveRowManagerName(history.biggestLoser, archiveData) || "--";
+    : archiveRowManagerName(history.biggestLoser, archiveData));
   els.leaderLabel.textContent = showCurrentLeader ? "League Leader" : "Defending Champ";
   els.leagueLeaderPanel?.classList.toggle("snapshot-tile-win", showCurrentLeader);
-  els.champion.textContent = showCurrentLeader && leader
+  renderSnapshotManager(els.champion, showCurrentLeader && leader
     ? ownerIdentityName(leader, users)
-    : archiveRowManagerName(history.champion, archiveData) || "--";
+    : archiveRowManagerName(history.champion, archiveData));
   if (els.refreshStamp) {
     els.refreshStamp.textContent = `Updated ${formatTime()}`;
   }
@@ -1792,15 +1796,85 @@ function weeklySlatePairs(matchups, week, data) {
   if (playoffStart > 0 && week >= playoffStart) {
     const round = week - playoffStart + 1;
     const byRoster = new Map(matchups.map((row) => [Number(row.roster_id), row]));
-    // Sleeper's bracket identifies the opponents. Weekly rows supply their scores.
-    return [...(data.winnersBracket || []), ...(data.losersBracket || [])]
-      .filter(({ r, t1, t2 }) => Number(r) === round && Number(t1) > 0 && Number(t2) > 0 && Number(t1) !== Number(t2))
-      .map(({ t1, t2 }) => [t1, t2].map((id) => byRoster.get(Number(id)) || { roster_id: Number(id) }));
+    return [data.winnersBracket || [], data.losersBracket || []].flatMap((bracket) => {
+      const isToiletBowl = bracket === data.losersBracket;
+      const bracketLabel = isToiletBowl
+        ? (week === 17 ? "TOILET BOWL 💩" : "TOILET BOWL")
+        : (week === 17 ? "CHAMPIONSHIP 🏆" : "PLAYOFFS");
+      const games = new Map(bracket.map((game) => [Number(game.m), game]));
+      const resolveSlot = (game, slot) => {
+        const entry = game[slot];
+        const source = game[`${slot}_from`] || entry;
+        const sourceOutcome = source?.w != null ? "w" : "l";
+        const previous = games.get(Number(source?.[sourceOutcome]));
+        const otherSlot = slot === "t1" ? "t2" : "t1";
+        // Sleeper can label the Toilet Bowl advancer as the winner of the bracket game.
+        const toiletByeMatch = playoffStart + Number(game.r) - 1 === 16 && isToiletBowl && previous
+          && Number(game[otherSlot]) > 0 && !game[`${otherSlot}_from`];
+        const toiletPlacement = isToiletBowl && Number(game.r) === 2 && Number(game.p) > 1;
+        const outcome = toiletByeMatch ? "l" : toiletPlacement ? "w" : sourceOutcome;
+        const rosterId = toiletByeMatch && sourceOutcome === "w"
+          ? Number(previous.l) || (Number(entry) !== Number(previous.w) ? Number(entry) : 0)
+          : Number(entry) || Number(previous?.[outcome]);
+        if (rosterId > 0) return byRoster.get(rosterId) || { roster_id: rosterId };
+
+        if ((week !== 16 && week !== 17) || Number(previous?.r) !== Number(game.r) - 1) return null;
+        const candidates = ["t1", "t2"].map((previousSlot) => resolveSlot(previous, previousSlot));
+        if (candidates.some((candidate) => !candidate)) return null;
+        const opponents = [...new Set(candidates.flatMap((candidate) =>
+          candidate.opponents || [candidate.roster_id]))];
+        if (opponents.length < 2) return null;
+        const avatarDivider = candidates[0].opponents?.length || 1;
+        return {
+          pendingOutcome: outcome === "w" ? "Winner" : "Loser",
+          sourceWeek: playoffStart + Number(previous.r) - 1,
+          opponents,
+          avatarDivider,
+        };
+      };
+
+      return bracket.filter((game) => Number(game.r) === round).flatMap((game) => {
+        const placement = week === 16 || week === 17 ? Number(game.p) : 0;
+        const isPlacement = placement > 1;
+        const pair = ["t1", "t2"].map((slot) => resolveSlot(game, slot));
+        if (pair.some((slot) => !slot)) return [];
+        if (week !== 17 && !isPlacement && !pair.some((slot) => slot.roster_id)) return [];
+        if (pair[0].roster_id && pair[0].roster_id === pair[1].roster_id) return [];
+        const leagueSize = Number(data.league.total_rosters) || data.rosters?.length;
+        const placementLabel = isToiletBowl && leagueSize
+          ? `${ordinal(leagueSize - placement)} / ${ordinal(leagueSize - placement + 1)} place`
+          : `${ordinal(placement)}-place game`;
+        return [Object.assign(pair, {
+          bracketLabel,
+          placementLabel: isPlacement ? placementLabel : "",
+        })];
+      });
+    });
   }
 
   const scheduled = matchups.filter((row) => Number(row.matchup_id) > 0);
   return [...groupBy(scheduled, (row) => Number(row.matchup_id)).values()]
     .filter((pair) => pair.length === 2 && Number(pair[0].roster_id) !== Number(pair[1].roster_id));
+}
+
+function renderMatchupGroups(groups, renderCard) {
+  const sections = groupBy(groups, (pair) => pair.placementLabel ? "PLACEMENT MATCHES" : pair.bracketLabel);
+  const placement = sections.get("PLACEMENT MATCHES");
+  sections.delete("PLACEMENT MATCHES");
+  if (placement) sections.set("PLACEMENT MATCHES", placement);
+  return [...sections].map(([label, pairs]) => {
+    const cards = pairs.map(renderCard).join("");
+    if (label === "PLACEMENT MATCHES") {
+      const expanded = els.matchups?.querySelector(".matchup-placement-group")?.open;
+      return `<details class="matchup-placement-group"${expanded ? " open" : ""}>
+        <summary><span class="metric-label">${label}</span><span>${pairs.length} ${pairs.length === 1 ? "game" : "games"}</span></summary>
+        <div class="matchup-subsection">${cards}</div>
+      </details>`;
+    }
+    return label
+      ? `<section class="matchup-subsection" aria-label="${label}"><span class="metric-label">${label}</span>${cards}</section>`
+      : cards;
+  }).join("");
 }
 
 function renderMatchups(matchups, rosters, users, week) {
@@ -1826,13 +1900,13 @@ function renderMatchups(matchups, rosters, users, week) {
     els.matchups.innerHTML = `
       <div class="matchup-subsection">
         <span class="metric-label">Week ${recapWeek} recap</span>
-        ${recapGroups.map((pair) => matchupCard(pair, rosters, users, {
+        ${renderMatchupGroups(recapGroups, (pair) => matchupCard(pair, rosters, users, {
           forceScores: true,
           finalScores: true,
           recapWeek,
           heatedRivalry: previousHeatedKeys.has(matchupPairKey(pair)),
           extremeTag: recapTags.get(matchupPairKey(pair)),
-        })).join("")}
+        }))}
       </div>
       ${nextWeek <= 18 ? `<button class="button matchup-preview-button" type="button" data-week-preview="${nextWeek}">Show Week ${nextWeek} preview</button>` : ""}
     `;
@@ -1840,13 +1914,13 @@ function renderMatchups(matchups, rosters, users, week) {
   }
   const completedSlate = isMatchupWeekCompleted(week);
   const completedTags = completedSlate ? matchupWeekExtremeTags(groups) : new Map();
-  els.matchups.innerHTML = groups.map((pair) => matchupCard(pair, rosters, users, {
+  els.matchups.innerHTML = renderMatchupGroups(groups, (pair) => matchupCard(pair, rosters, users, {
     heatedRivalry: heatedKeys.has(matchupPairKey(pair)),
     forceScores: completedSlate,
     finalScores: completedSlate,
     recapWeek: completedSlate ? Number(week) : null,
     extremeTag: completedTags.get(matchupPairKey(pair)),
-  })).join("");
+  }));
 }
 
 function renderTeamSelector(rosters, users) {
@@ -2478,11 +2552,14 @@ async function asyncModeHeroCopy() {
   return "";
 }
 
-function modeWeekLabel(mode, league) {
+function modeWeekLabel(mode, league, week) {
   if (isPreseasonMode()) return "Preseason";
   if (league?.status === "pre_draft") return "Pre-draft";
-  if (mode?.weekLabelPrefix) return `${mode.weekLabelPrefix} Week ${currentWeek}`;
-  return `Week ${currentWeek}`;
+  const playoffStart = Number(league?.settings?.playoff_week_start);
+  const weekLabel = playoffStart > 0 && week >= playoffStart
+    ? `Playoff Week ${week - playoffStart + 1}`
+    : `Week ${week}`;
+  return mode?.weekLabelPrefix ? `${mode.weekLabelPrefix} ${weekLabel}` : weekLabel;
 }
 
 function nextScheduledGameCopy(events, mode) {
@@ -3164,14 +3241,14 @@ function featuredFootballSchedule() {
     dayLabels: { 26: "Thanksgiving, Nov 26", 27: "Black Friday, Nov 27" },
   };
   if (month === 12 && day >= 18 && day <= 21) return {
-    week: 15, month, day, end: 21, watchStart: Math.max(day,19), watchEnd: Math.max(day,19),
+    week: 15, month, day, end: 21, watchStart: Math.max(day, 19), watchEnd: day === 20 ? 21 : Math.max(day, 19),
     feature: {
       18: ["Saturday Football Preview", "SEA @ PHI"], 19: ["Saturday Football Doubleheader", "SEA @ PHI"],
       20: ["Sunday Night Football", "DET @ MIN"], 21: ["Monday Night Football", "NE @ KC"],
     }[day],
   };
   if (month === 12 && day >= 24 && day <= 28) return {
-    week: 16, month, day, end: 28, watchStart: day, watchEnd: day,
+    week: 16, month, day, end: 28, watchStart: day, watchEnd: day === 27 ? 28 : day,
     theme: "christmas", particles: ["❄️", "✦"],
     feature: {
       24: ["Christmas Eve Football", "HOU @ PHI"], 25: ["Christmas Day Tripleheader", "GB @ CHI"],
@@ -3454,6 +3531,21 @@ function renderHeroMode(mode) {
       : thanksgivingWeekendDate() === 26 ? "Thanksgiving Football"
       : PAGE === "current" && !isPreseasonMode() ? weekdayName() : mode.label;
   }
+}
+
+function renderSnapshotManager(element, manager) {
+  const slug = manager?.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  if (!slug || manager === "Sleeper owner") {
+    element.textContent = manager || "--";
+    return;
+  }
+
+  const link = document.createElement("a");
+  link.href = `./managers.html#${slug}`;
+  link.textContent = manager;
+  const color = window.waxballManagerColor?.(manager);
+  if (color) link.style.color = color;
+  element.replaceChildren(link);
 }
 
 function renderLeagueAvatar(league) {
@@ -3807,7 +3899,7 @@ function isHeatedSelectedMatchup(matchup, matchups, rosters, users) {
 }
 
 function matchupPairKey(pair) {
-  if (!pair?.[0] || !pair?.[1]) return "";
+  if (!pair?.[0]?.roster_id || !pair?.[1]?.roster_id) return "";
   return pair
     .map((matchup) => Number(matchup.roster_id))
     .sort((a, b) => a - b)
@@ -4807,10 +4899,12 @@ function nflTeamsForEvent(event) {
 
 function matchupCard(pair, rosters, users, options = {}) {
   const [first, second] = pair;
+  const pending = Boolean(first.pendingOutcome || second?.pendingOutcome);
   const firstScore = scoreFor(first);
   const secondScore = second ? scoreFor(second) : 0;
   const matchupOptions = {
     ...options,
+    finalScores: options.finalScores && !pending,
     tied: Boolean(second && firstScore === secondScore),
   };
   const classNames = [
@@ -4820,6 +4914,7 @@ function matchupCard(pair, rosters, users, options = {}) {
   ].filter(Boolean).join(" ");
   return `
     <div class="${classNames}">
+      ${pair.placementLabel ? `<div class="metric-label matchup-placement">${escapeHtml(pair.placementLabel)}</div>` : ""}
       <div class="matchup-row">
         ${matchupTeam(first, rosters, users, firstScore > secondScore, "", matchupOptions)}
         <div class="versus">vs</div>
@@ -4832,7 +4927,7 @@ function matchupCard(pair, rosters, users, options = {}) {
 
 function matchupWeekExtremeTags(groups) {
   const scored = groups
-    .filter((pair) => pair?.[0] && pair?.[1])
+    .filter((pair) => pair?.[0]?.roster_id && pair?.[1]?.roster_id)
     .map((pair) => ({
       key: matchupPairKey(pair),
       margin: Math.abs(scoreFor(pair[0]) - scoreFor(pair[1])),
@@ -4850,6 +4945,29 @@ function matchupWeekExtremeTags(groups) {
 }
 
 function matchupTeam(matchup, rosters, users, leads, side = "", options = {}) {
+  if (matchup.pendingOutcome) {
+    const opponents = matchup.opponents.map((id) => rosters.find((item) => Number(item.roster_id) === id));
+    const names = opponents.map((roster, index) => roster
+      ? compactManagerName(ownerIdentityName(roster, users))
+      : `Roster ${matchup.opponents[index]}`);
+    const divider = matchup.avatarDivider;
+    const avatarLabel = [names.slice(0, divider), names.slice(divider)]
+      .map((group) => group.join(" vs. "))
+      .join(", or ");
+    return `
+      <div class="matchup-team ${side}">
+        <div class="matchup-opponent-avatars" role="img" aria-label="${escapeHtml(avatarLabel)}">
+          ${opponents.map((roster, index) => `
+            ${index === divider ? '<span aria-hidden="true">/</span>' : ""}
+            ${avatar(roster, users)}
+          `).join("")}
+        </div>
+        <div class="team-copy">
+          <strong>Week ${matchup.sourceWeek} ${matchup.pendingOutcome}</strong>
+        </div>
+      </div>
+    `;
+  }
   const roster = rosters.find((item) => item.roster_id === matchup.roster_id);
   const scoreLabel = options.forceScores || shouldShowMatchupScores()
     ? matchup.points == null && matchup.custom_points == null ? "—" : scoreFor(matchup).toFixed(2)
