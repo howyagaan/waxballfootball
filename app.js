@@ -608,7 +608,7 @@ const els = {
   heroModeLabel: document.querySelector("#hero-mode-label"),
   heroTitle: document.querySelector(".hero h1"),
   heroCopy: document.querySelector("#hero-copy"),
-  sleeperLink: document.querySelector('#sleeper-link, .hero-actions a[href*="sleeper.com"]'),
+  sleeperLink: document.querySelector('.hero-actions a[href*="sleeper.com"]'),
   brandMark: document.querySelector("#league-brand-mark"),
   season: document.querySelector("#season-metric"),
   week: document.querySelector("#week-metric"),
@@ -1176,7 +1176,7 @@ function renderCurrentPage() {
   if (els.heroTitle) els.heroTitle.textContent = `Waxball ${league.season || "2026"}`;
   if (els.sleeperLink) {
     els.sleeperLink.href = sleeperLeagueUrl(league);
-    els.sleeperLink.textContent = "Open Sleeper ↗";
+    els.sleeperLink.textContent = "Open Sleeper";
   }
   setHeroCopy(heroLeagueCopy(league));
   renderModeHeroCopy(league);
@@ -1864,13 +1864,6 @@ function renderMatchupGroups(groups, renderCard) {
   if (placement) sections.set("PLACEMENT MATCHES", placement);
   return [...sections].map(([label, pairs]) => {
     const cards = pairs.map(renderCard).join("");
-    if (label === "PLACEMENT MATCHES") {
-      const expanded = els.matchups?.querySelector(".matchup-placement-group")?.open;
-      return `<details class="matchup-placement-group"${expanded ? " open" : ""}>
-        <summary><span class="metric-label">${label}</span><span>${pairs.length} ${pairs.length === 1 ? "game" : "games"}</span></summary>
-        <div class="matchup-subsection">${cards}</div>
-      </details>`;
-    }
     return label
       ? `<section class="matchup-subsection" aria-label="${label}"><span class="metric-label">${label}</span>${cards}</section>`
       : cards;
@@ -4659,6 +4652,12 @@ function groupedWatchPlayers(mine, theirs) {
     }
     groups.at(-1)[item.side].push(item.player);
   });
+  const sortWithinGroup = (a, b) =>
+    lineupStatusRank(a.lineupStatus) - lineupStatusRank(b.lineupStatus) || watchPlayerSort(a, b);
+  for (const group of groups) {
+    group.mine.sort(sortWithinGroup);
+    group.theirs.sort(sortWithinGroup);
+  }
   return groups;
 }
 
@@ -4769,11 +4768,8 @@ function watchListRows(players, fallback) {
   if (!players.length) return `<p class="muted">${escapeHtml(fallback)}</p>`;
   return `
     <ul class="player-list">
-      ${players.map((player, index) => {
-        const startsNewGameWindow = index > 0
-          && playerGameSortValue(player) - playerGameSortValue(players[index - 1]) > 30 * 60 * 1000;
-        return `
-        <li class="${startsNewGameWindow ? "watch-game-divider" : ""}">
+      ${players.map((player) => `
+        <li>
           <span class="watch-player-name">
             ${playerNameHtml(player)}
             <span class="watch-lineup-badge is-${escapeHtml(player.lineupStatus || "benched")}" aria-label="${player.lineupStatus === "starting" ? "Starting" : "Benched"}">${player.lineupStatus === "starting" ? "S" : "B"}</span>
@@ -4784,8 +4780,7 @@ function watchListRows(players, fallback) {
             ${player.opponentRelationshipNote ? `<span class="watch-overlap-note ${player.opponentRelationshipConflict ? "watch-overlap-conflict" : "watch-overlap-opponent"}">${escapeHtml(player.opponentRelationshipNote)}</span>` : ""}
           </span>
         </li>
-      `;
-      }).join("")}
+      `).join("")}
     </ul>
   `;
 }
@@ -4964,6 +4959,7 @@ function matchupTeam(matchup, rosters, users, leads, side = "", options = {}) {
         </div>
         <div class="team-copy">
           <strong>Week ${matchup.sourceWeek} ${matchup.pendingOutcome}</strong>
+          <span class="score">0.00</span>
         </div>
       </div>
     `;

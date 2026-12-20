@@ -30,7 +30,7 @@
     <meta name="twitter:image" content="https://waxballfootball.com/assets/social/waxball-preview-full.jpg" />
     <link rel="icon" href="https://sleepercdn.com/avatars/thumbs/d67df8318914ca45733a411d66cbc8dd" type="image/png" />
     <link rel="apple-touch-icon" href="https://sleepercdn.com/avatars/thumbs/d67df8318914ca45733a411d66cbc8dd" />
-    <link rel="stylesheet" href="./styles.css?v=20261220-homepage-layout" />
+    <link rel="stylesheet" href="./styles.css?v=20261220-restore-homepage" />
   </head>
   <body data-page="current">
     <header class="topbar">
@@ -68,61 +68,67 @@
           <p id="hero-copy" class="hero-copy-loading" role="status" aria-label="Loading subtitle">
             <span class="hero-copy-spinner" aria-hidden="true"></span>
           </p>
-          <a id="standings-action" class="button primary" href="#standings">League Table</a>
+          <section id="thanksgiving-weekend" class="holiday-weekend" aria-label="Featured NFL schedule" hidden></section>
         </div>
 
-        <section id="weekly-slate-section" class="grid two-col">
-          <article id="matchups" class="panel feature-panel">
-            <div class="panel-head">
-              <div>
-                <p class="eyebrow weekly-slate-eyebrow">Weekly slate <span id="weekly-slate-stamp"></span></p>
-                <h2>Matchups</h2>
-                <a id="sleeper-link" class="home-secondary-link" href="https://sleeper.com/leagues/1312219624808419328" target="_blank" rel="noreferrer">Open Sleeper ↗</a>
-              </div>
-              <select id="week-select" aria-label="Select week"></select>
+        <aside class="hero-card" aria-label="League snapshot">
+          <div class="status-row">
+            <span id="status-dot" class="dot"></span>
+            <span id="status-message">Loading Waxball...</span>
+          </div>
+          <div class="snapshot-grid">
+            <div>
+              <span class="metric-label">Season</span>
+              <strong id="season-metric">2026</strong>
             </div>
-            <div id="matchups-list" class="matchup-list">
-              <p class="muted">Loading matchups...</p>
+            <div>
+              <span class="metric-label">State</span>
+              <strong id="week-metric">Pre-draft</strong>
             </div>
-          </article>
-        </section>
-        <div class="home-secondary">
-          <section id="thanksgiving-weekend" class="holiday-weekend" aria-label="Featured NFL schedule" hidden></section>
-          <section class="home-article-preview" aria-label="Latest Waxball article">
-            <a href="./articles/2026/week-14.html">
-              <img src="./assets/articles/2026/week-14/week-14-cover.png" alt="" loading="lazy" />
-              <span>
-                <em class="eyebrow">Week 14 Article</em>
-                <strong>THE BEGINNING OF THE END, TAKE THREE</strong>
-                <small>12/15/2026</small>
-              </span>
-            </a>
-            <a class="home-secondary-link home-archive-link" href="./articles-2026.html">All 2026 Articles →</a>
-          </section>
-          <aside class="hero-card" aria-label="League snapshot">
-            <div class="status-row">
-              <span id="status-dot" class="dot"></span>
-              <span id="status-message">Loading Waxball...</span>
+            <div id="last-place-panel">
+              <span class="metric-label" id="toilet-label">Prevailing 💩 King</span>
+              <strong id="team-metric">--</strong>
             </div>
-            <p class="home-season-state"><strong id="season-metric">2026</strong><span aria-hidden="true"> · </span><strong id="week-metric">Pre-draft</strong></p>
-            <div class="snapshot-grid">
-              <div id="last-place-panel">
-                <span class="metric-label" id="toilet-label">Prevailing 💩 King</span>
-                <strong id="team-metric">--</strong>
-              </div>
-              <div id="league-leader-panel">
-                <span class="metric-label" id="leader-label">Defending Champ</span>
-                <strong id="champion-metric">--</strong>
-              </div>
+            <div id="league-leader-panel">
+              <span class="metric-label" id="leader-label">Defending Champ</span>
+              <strong id="champion-metric">--</strong>
             </div>
-            <dl class="home-league-stakes">
-              <div><dt>Punishment</dt><dd>Brazilian Wax</dd></div>
-              <div><dt>Reward</dt><dd><span class="reward-first">1st: $1100</span> · <span class="reward-second">2nd: $100</span></dd></div>
-            </dl>
-          </aside>
+            <div>
+              <span class="metric-label">Punishment</span>
+              <strong>Brazilian Wax</strong>
+            </div>
+            <div>
+              <span class="metric-label">Reward</span>
+              <strong class="reward-stack">
+                <span class="reward-first">1st: $1100</span>
+                <span class="reward-second">2nd: $100</span>
+              </strong>
+            </div>
+          </div>
+        </aside>
+        <div class="hero-team-control" hidden>
+          <label class="hero-team-select" for="team-select">
+            <span>CHOOSE TEAM</span>
+            <select id="team-select" aria-label="Choose a team"></select>
+          </label>
         </div>
+
+        <section class="home-article-preview" aria-label="Latest Waxball article">
+          <a href="./articles/2026/week-14.html">
+            <img src="./assets/articles/2026/week-14/week-14-cover.png" alt="" loading="lazy" />
+            <span>
+              <em class="eyebrow">Week 14 Article</em>
+              <strong>THE BEGINNING OF THE END, TAKE THREE</strong>
+              <small>12/15/2026</small>
+            </span>
+          </a>
+        </section>
 
         <div class="hero-actions">
+          <a id="standings-action" class="button primary" href="#standings">League Table</a>
+          <a class="button" href="https://sleeper.com/leagues/1312219624808419328" target="_blank" rel="noreferrer">Open Sleeper</a>
+          <span class="hero-action-break" aria-hidden="true"></span>
+          <a class="button home-articles-button" href="./articles-2026.html">2026 Articles</a>
           <div id="draft-countdown" class="preseason-countdown draft-countdown" hidden>
             <span class="metric-label">Draft Day Countdown</span>
             <strong id="draft-countdown-value">--</strong>
@@ -147,13 +153,6 @@
             <p>Scheduled</p>
           </div>
         </div>
-        <div class="hero-team-control" hidden>
-          <label class="hero-team-select" for="team-select">
-            <span>CHOOSE TEAM</span>
-            <select id="team-select" aria-label="Choose a team"></select>
-          </label>
-        </div>
-
       </section>
 
       <section id="standings" class="section-head">
@@ -206,6 +205,21 @@
         </div>
       </section>
 
+      <section id="weekly-slate-section" class="grid two-col">
+        <article id="matchups" class="panel feature-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow weekly-slate-eyebrow">Weekly slate <span id="weekly-slate-stamp"></span></p>
+              <h2>Matchups</h2>
+            </div>
+            <select id="week-select" aria-label="Select week"></select>
+          </div>
+          <div id="matchups-list" class="matchup-list">
+            <p class="muted">Loading matchups...</p>
+          </div>
+        </article>
+      </section>
+
     </main>
 
     <div id="league-remove-modal" class="league-remove-modal" hidden>
@@ -230,6 +244,6 @@
     <script src="./assets/data/h2h-data.js"></script>
     <script src="./article-manager-colors.js?v=20261202-scorer-colors"></script>
     <script src="./assets/data/articles-2026.js?v=20261215-week14"></script>
-    <script src="./app.js?v=20261220-sunday-watch"></script>
+    <script src="./app.js?v=20261220-restore-homepage"></script>
   </body>
 </html>
