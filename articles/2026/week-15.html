@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Waxball 2026 · Playoff Week 1 · I'VE BOUGHT THIS GUN TO SHOOT MYSELF WITH</title>
+  <link rel="stylesheet" href="../../styles.css">
+  <style>
+    @media (max-width: 600px) {
+      .playoff-draft .wax-article-meta {
+        flex-wrap: nowrap;
+        gap: clamp(.2rem, 1vw, .45rem);
+      }
+      .playoff-draft .wax-article-meta span {
+        padding: .35rem clamp(.3rem, 1.5vw, .65rem);
+        font-size: clamp(.55rem, 2.2vw, .72rem);
+        letter-spacing: .05em;
+        white-space: nowrap;
+      }
+    }
+
+    .week15-scoring, .week16-bracket {
+      margin: 1.1rem 0;
+      padding: clamp(.65rem, 3vw, 1.2rem);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #111b29;
+    }
+    .week15-scoring { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+    .week15-scoring > .eyebrow { grid-column: 1 / -1; margin: 0 0 .15rem; text-align: center; }
+    .week15-scoring-group { border: 1px solid color-mix(in srgb, var(--accent) 45%, #263748); border-radius: 13px; padding: .55rem .25rem; background: color-mix(in srgb, var(--accent) 8%, #101827); }
+    .week15-scoring-group.high { --accent: #44e8a0; }
+    .week15-scoring-group.low { --accent: #ff6582; }
+    .week15-scoring-group h3, .week16-branch h3 { margin: 0 0 .55rem; color: var(--accent); font-size: clamp(.62rem, 2.4vw, .9rem); letter-spacing: .06em; }
+    .week15-scoring-group h3 { text-align: center; }
+    .week15-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+    .week15-person { display: grid; justify-items: center; align-content: center; gap: .18rem; min-width: 0; text-align: center; }
+    .week15-person img { display: block; width: clamp(1.75rem, 9vw, 3rem); height: auto; aspect-ratio: 1; object-fit: cover; border: 2px solid var(--manager); border-radius: 50%; background: #172133; }
+    .week15-person strong { color: var(--manager); font-size: clamp(.66rem, 2.5vw, .95rem); line-height: 1.05; }
+    .week15-person b { color: var(--ink); font-size: clamp(.73rem, 3vw, 1.15rem); font-variant-numeric: tabular-nums; }
+    .week16-bracket { display: grid; gap: .6rem; }
+    .playoff-draft .wax-article-copy.week15-intro { padding-block: 0; }
+    .playoff-draft .week15-intro > p:first-child { margin-top: 0; }
+    .playoff-draft .week15-intro::after { margin-bottom: 0; }
+    .playoff-draft .week15-scoring { margin-block: 0; }
+    .playoff-draft .week15-scoring + .wax-article-copy { padding-top: .25rem; }
+    .week15-scoring-bracket { margin: .45rem 0 0; color: var(--muted); font-size: .72rem; font-weight: 800; text-align: center; }
+    .week16-bracket:has(+ .week16-semis-heading) { margin-bottom: 0; }
+    .playoff-draft .week16-semis-heading { padding-block: .25rem 0; }
+    .week16-semis-heading h4 { margin-bottom: 0; }
+    .week16-semis-heading + .week13-card-grid { margin-top: 0; }
+    .week16-branch { padding: clamp(.5rem, 2vw, 1rem); border: 1px solid color-mix(in srgb, var(--accent) 40%, #172539); border-radius: 14px; background: repeating-linear-gradient(130deg, transparent 0 22px, color-mix(in srgb, var(--accent) 8%, transparent) 23px 25px), linear-gradient(120deg, color-mix(in srgb, var(--accent) 10%, #111b2c), #151a2d); }
+    .week16-branch.championship { --accent: #50dcc7; }
+    .week16-branch.toilet { --accent: #ffa76b; }
+    .week16-tree { display: grid; grid-template-columns: minmax(0, 1.55fr) clamp(.75rem, 5vw, 3.5rem) minmax(0, 1fr); align-items: center; }
+    .week16-games { display: grid; gap: .45rem; }
+    .week16-game { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .2rem; padding: .35rem .2rem; border: 1px solid color-mix(in srgb, var(--accent) 25%, #202a3c); border-radius: 10px; background: #111a29; color: var(--muted); font-size: .7rem; }
+    .week16-path { position: relative; height: 50%; border-block: 2px solid var(--accent); border-right: 2px solid var(--accent); margin-right: 35%; }
+    .week16-path::after { content: ""; position: absolute; top: 50%; left: 100%; width: 55%; border-top: 2px solid var(--accent); }
+    .week16-final { display: grid; justify-items: center; gap: .12rem; padding: .45rem .15rem; border: 1px solid var(--accent); border-radius: 12px; background: #121b2b; text-align: center; }
+    .week16-final span { font-size: clamp(1.8rem, 7vw, 3rem); line-height: 1.25; }
+    .week16-placement { font-size: clamp(.63rem, 2.3vw, .9rem); }
+    .week16-placement { display: flex; flex-wrap: wrap; gap: .35rem 1rem; color: var(--muted); }
+    .week16-placement b { color: var(--ink); }
+    .week13-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .75rem; margin: .75rem 0; }
+    .week13-card-grid .week13-feature { padding: clamp(.75rem, 3vw, 1.15rem); border: 1px solid var(--line); border-top: 2px solid var(--teal); border-radius: 15px; background: var(--panel-2); }
+    .week13-feature p { margin: .5rem 0 0; color: var(--muted); line-height: 1.5; }
+    .week14-matchup{text-align:center;background:linear-gradient(125deg,#2c2041,#161e2e 48%,#3b1b2a);border-color:#644565}
+    .week14-matchup figcaption{color:var(--muted);font-size:.78rem;font-weight:850;letter-spacing:.12em}
+    .week14-matchup-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+    .week14-matchup-teams>div{display:grid;justify-items:center;gap:.2rem;background:#111a2a;border-top:2px solid var(--team);border-radius:.7rem;padding:.6rem}
+    .week14-matchup-teams img{width:clamp(2.8rem,12vw,4rem);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid var(--team)}
+    .week14-matchup-teams b{font-size:clamp(1.4rem,6vw,2rem);font-variant-numeric:tabular-nums}
+    .week14-matchup { margin: 0; padding: clamp(.65rem, 3vw, 1rem); border: 1px solid #644565; border-radius: 15px; }
+    .playoff-draft .week14-matchup + .wax-article-copy { padding-top: .2rem; }
+    .week14-matchup-teams small { color: var(--muted); line-height: 1.1; }
+    .playoff-draft .week15-cover { width: min(100%, 28rem); }
+    .week15-rank-inline { color: inherit; text-decoration: underline; text-decoration-color: var(--teal); text-underline-offset: .16em; font-weight: 800; }
+  </style>
+</head>
+<body class="article-week2 article-week3 article-week4 playoff-draft" data-page="article">
+<header class="topbar">
+      <a class="brand" href="../../index.html" aria-label="Waxball home"><span class="brand-mark has-image"><img alt="" src="https://sleepercdn.com/avatars/thumbs/d67df8318914ca45733a411d66cbc8dd" /></span><span>Waxball</span></a>
+      <nav aria-label="Primary navigation"><a href="../../index.html">2026</a><span class="nav-divider" aria-hidden="true">|</span><details class="nav-archives nav-stats"><summary>Wax Stats</summary><div><a href="../../wax-stats.html">Wax Stats</a><a href="../../managers.html">Managers</a></div></details><a href="../../h2h.html">Rivals</a><a href="../../bylaws.html">Bylaws</a><details class="nav-archives"><summary>Archives</summary><div><a href="../../archive-2025.html">2025</a><a href="../../archive-2024.html">2024</a></div></details></nav>
+    </header>
+<main id="top" class="wax-article-page">
+  <section class="hero article-hero article-week4-hero">
+    <div class="hero-main"><p class="eyebrow">2026 Playoff Week 1</p><h1>I'VE BOUGHT THIS GUN TO SHOOT MYSELF WITH</h1><p>12/22/2026 - <strong>Nic Hamilton</strong></p></div>
+  </section>
+  <article class="wax-article-card">
+    <div class="wax-article-meta"><span>Waxball 2026</span><span>Playoff Week 1</span><span>2026-12-22</span></div>
+    <figure class="wax-article-image article-week4-cover week15-cover">
+      <img src="../../assets/articles/2026/week-15/week-15-cover.webp" alt="A handgun and two magazines on a wooden tabletop" width="2417" height="3655" decoding="async">
+    </figure>
+    <section class="article-audio-player" aria-labelledby="week-15-audio-title">
+      <div>
+        <span class="eyebrow">Audio article</span>
+        <strong id="week-15-audio-title">Listen to Week 15</strong>
+      </div>
+      <audio controls preload="metadata">
+        <source src="../../assets/articles/2026/week-15/week-15-2026.m4a" type="audio/mp4">
+        Your browser does not support embedded audio.
+      </audio>
+    </section>
+    <div class="wax-article-copy week15-intro">
+      <p>Two managers in the playoffs put up the lowest scores of the week, and two Toilet Bowl managers put up the highest. Really makes you think... does any of this even really fucking matter?</p>
+      <p>As always, I’m your seemingly perpetually mid, one-and-done <strong>Stat Fag Nic Hamilton</strong>. Let’s wrap up Playoff Week 1 of 2026.</p>
+    </div>
+    <section class="week15-scoring" aria-label="Week 15 scoring leaders and low scores">
+  <p class="eyebrow">WEEK 15 SCORING</p>
+  <div class="week15-scoring-group high"><h3><a href="#wax-stat-leaderboard" class="week15-rank-inline" data-week15-rank="Week 15 scoring highs" aria-haspopup="dialog">HIGHEST SCORES</a></h3><div class="week15-people"><div class="week15-person" style="--manager:rgb(245, 248, 251)"><img src="https://sleepercdn.com/uploads/900672fde92cf736a6566ddbb0cca367.jpg" alt="" width="48" height="48" decoding="async" loading="lazy"><strong>Will</strong><b>152.66</b></div><div class="week15-person" style="--manager:rgb(34, 197, 94)"><img src="https://sleepercdn.com/avatars/578c6b253dd7b4bab45382e1af102204" alt="" width="48" height="48" decoding="async" loading="lazy"><strong>Mosko</strong><b>134.30</b></div></div><p class="week15-scoring-bracket">Toilet Bowl</p></div>
+  <div class="week15-scoring-group low"><h3><a href="#wax-stat-leaderboard" class="week15-rank-inline" data-week15-rank="Week 15 scoring lows" aria-haspopup="dialog">LOWEST SCORES</a></h3><div class="week15-people"><div class="week15-person" style="--manager:rgb(168, 85, 247)"><img src="https://sleepercdn.com/avatars/36a6e6f787a4a7571b18868377ed1255" alt="" width="48" height="48" decoding="async" loading="lazy"><strong>Trav</strong><b>96.50</b></div><div class="week15-person" style="--manager:rgb(0, 206, 184)"><img src="https://sleepercdn.com/uploads/50247c564165a4494fedbf3b439d0884.jpg" alt="" width="48" height="48" decoding="async" loading="lazy"><strong>Nic</strong><b>102.60</b></div></div><p class="week15-scoring-bracket">Playoffs</p></div>
+</section>
+    <div class="wax-article-copy wax-article-no-divider">
+<h4>SOMEONE TURNED THIS TOILET UPSIDE DOWN</h4>
+<p>Will and Mosko both put up their second-highest scores on the season in the <a href="#wax-stat-leaderboard" class="week15-rank-inline" data-week15-rank="Highest combined score" aria-haspopup="dialog">fourth-highest scoring matchup of the year</a>. Unbelievably unlucky for Mosko, as his 134.3pts would've been enough to advance him in any playoff matchup or save him from the wax against either other Toilet Bowl opponent.</p>
+<p>It's the second instance in the six recorded playoff weeks played that two non-playoff teams have put up the highest and second-highest score of the week. In Week 16 of 2024, I secured 5th-place with 181.44 against Blue, and Havi scored 177.08 in the Toilet Bowl final to hand Mosko the wax that same week.</p>
+<p>Will loves the Toilet Bowl, maintaining his perfect 5-0 record, having never qualified for the playoffs. This is the second of those wins v Mosko, who lost to Will in Week 15 of 2024 and would go on to receive that year's punishment.</p>
+<p>Nic and Trav were lucky to make the playoffs as we put up the two lowest scores of the week and will face off in Week 16 for 5th-place. If I win that game, I'll have ended all three Waxball years in 5th-place. It's the second year running that I put up the second-lowest score of Playoff Week 1, both times coming after I put up the week's highest in Week 14. Make it make sense.</p>
+</div>
+
+    <hr class="wax-article-standalone-divider">
+    <figure class="week13-feature week14-matchup" aria-label="Milo Manheim vs Erik Ohno Dagoberg, Playoff Week 1">
+      <div class="week14-matchup-teams"><div style="--team:rgb(255, 93, 120)"><img src="https://sleepercdn.com/uploads/051e76a1d599ddc3bc2cc6236e1e2c22.jpg" alt="" width="64" height="64" loading="lazy"><strong>Milo</strong><small>Pooka Nocua</small><b>112.34</b></div><div style="--team:rgb(176, 32, 64)"><img src="https://sleepercdn.com/uploads/43a5a9f45d318e09a8249e784ef8a76b.jpg" alt="" width="64" height="64" loading="lazy"><strong>Erik</strong><small>Pamela Mari Ohno Dagoberg</small><b>111.48</b></div></div>
+    </figure>
+    <div class="wax-article-copy wax-article-no-divider">
+<h4>Millimeter Manheim</h4>
+<p>In 2025, Milo took the Championship from Blue by 0.8pts. This year, Milo escaped the wax by 0.86pts, defeating Erik in both manager's first Toilet Bowls, sending Erik to a matchup with Sam in Week 16. It's the <a href="#wax-stat-leaderboard" class="week15-rank-inline" data-week15-rank="Tightest game" aria-haspopup="dialog">6th-tightest game in Waxball history</a> and the <a href="#wax-stat-leaderboard" class="week15-rank-inline" data-week15-rank="Tightest postseason game" aria-haspopup="dialog">3rd-tightest in the playoffs</a>, after Milo's Championship win and my 0.80-point win over Havi in the 2024 Toilet Bowl opener.</p>
+<p>All four games this week were rematches from earlier in the season. Blue was the only one to flip the result. He lost to Trav by 52.02 in Week 9 and beat him by 33.96 this week, moving him into his second semi-final in a row. The other three winners were Christian over me, Will over Mosko and Milo over Erik, just like the first time this season.</p>
+</div>
+
+    <hr class="wax-article-standalone-divider">
+    <figure class="week16-bracket" aria-label="Week 16 postseason brackets">
+    <section class="week16-branch championship" aria-label="CHAMPIONSHIP">
+      <h3>CHAMPIONSHIP</h3>
+      <div class="week16-tree">
+        <div class="week16-games"><div class="week16-game"><div class="week15-person" style="--manager:rgb(255, 184, 77)"><img src="https://sleepercdn.com/uploads/4d14d0acde21311b3fe19cdf26b41a4b.jpg" alt="" width="48" height="48" decoding="async" loading="lazy"><strong>Miles E</strong></div><span aria-hidden="true">vs</span><div class="week15-person" style="--manager:rgb(255, 20, 147)"><img src="https://sleepercdn.com/avatars/51385ba57cd089261f6de9ce483b8716" alt="" width="48" height="48" decoding="async" loading="lazy"><strong>Christian</strong></div></div><div class="week16-game"><div class="week15-person" style="--manager:rgb(142, 161, 255)"><img src="https://sleepercdn.com/uploads/29493702a860e5a680771ccb5137801c.jpg" alt="" width="48" height="48" decoding="async" loading="lazy"><strong>Havi</strong></div><span aria-hidden="true">vs</span><div class="week15-person" style="--manager:rgb(86, 185, 255)"><img src="https://sleepercdn.com/avatars/0e80ea6494571184ea2bace60b12913b" alt="" width="48" height="48" decoding="async" loading="lazy"><strong>Blue</strong></div></div></div>
+        <div class="week16-path" aria-hidden="true"></div>
+        <div class="week16-final" role="img" aria-label="Championship final. Winners advance."><span aria-hidden="true">🏆</span></div>
+      </div>
+    </section>
+    <section class="week16-branch toilet" aria-label="TOILET BOWL">
+      <h3>TOILET BOWL</h3>
+      <div class="week16-tree">
+        <div class="week16-games"><div class="week16-game"><div class="week15-person" style="--manager:rgb(250, 204, 21)"><img src="https://sleepercdn.com/avatars/bdc677ff630d47c7175a1ef183e60ee0" alt="" width="48" height="48" decoding="async" loading="lazy"><strong>Paul</strong></div><span aria-hidden="true">vs</span><div class="week15-person" style="--manager:rgb(34, 197, 94)"><img src="https://sleepercdn.com/avatars/578c6b253dd7b4bab45382e1af102204" alt="" width="48" height="48" decoding="async" loading="lazy"><strong>Mosko</strong></div></div><div class="week16-game"><div class="week15-person" style="--manager:rgb(255, 138, 31)"><img src="https://sleepercdn.com/uploads/963b65f69cff620ed54635b84d33c5c4.jpg" alt="" width="48" height="48" decoding="async" loading="lazy"><strong>Sam</strong></div><span aria-hidden="true">vs</span><div class="week15-person" style="--manager:rgb(176, 32, 64)"><img src="https://sleepercdn.com/uploads/43a5a9f45d318e09a8249e784ef8a76b.jpg" alt="" width="48" height="48" decoding="async" loading="lazy"><strong>Erik</strong></div></div></div>
+        <div class="week16-path" aria-hidden="true"></div>
+        <div class="week16-final" role="img" aria-label="Toilet Bowl final. Losers advance."><span aria-hidden="true">💩</span></div>
+      </div>
+    </section>
+    <div class="week16-placement"><span><b>5TH PLACE</b> Nic vs. Trav</span><span><b>7TH PLACE</b> Will vs. Milo</span></div>
+  </figure>
+    <div class="wax-article-copy wax-article-no-divider week16-semis-heading">
+<h4>THE SEMIS</h4>
+<p>None of the eight managers still up for the trophy or the wax this week have met before in consequential playoff matchups. Here's a rundown of every important matchup in Week 16 of 2026.</p>
+</div>
+    <div class="week13-card-grid">
+      <div class="week13-feature"><strong>#1 Miles E VS. #5 Christian</strong><p>League top Miles gets Christian in the first playoff semi-final, whom he beat 145.68–92.66 in Week 9. It was Miles’ first win over Christian in four career meetings.</p>
+        <p>This is Miles' first ever consequential playoff game, but Christian is in extremely familiar territory, after beating regular season top Sam in 2024's semi-final and going on to win the Championship.</p>
+        <p>Had Miles been playing in Week 15, his highest possible score was 142.08. Christian's maximum possible was ~20pts higher at 161.24.</p></div>
+      <div class="week13-feature"><strong>#2 Havi VS. #3 Blue</strong><p>Somehow 2nd-place Havi enters this semi-final matchup against 3rd-place Blue as the major underdog. Blue has outscored Havi every week since Week 10, which just happened to be the week they played each other, with Havi pulling out a blowout 133.56–85.22 win.</p>
+        <p>It's Havi's first playoff game, after spending the previous two years in the Toilet Bowl final, losing in 2025. Blue was where Havi is last year, finishing 2nd and defeating his Week 16 opponent to make the Championship, where he would lose narrowly to Milo.</p></div>
+      <div class="week13-feature"><strong>#12 Paul VS. #9 Mosko</strong><p><a href="#wax-stat-leaderboard" class="week15-rank-inline" data-week15-rank="Least PF in a regular season" aria-haspopup="dialog">2026's lowest scorer</a> takes on 2026's regular season dunce in the first Toilet Bowl semi-final. Paul comes out of his Week 15 bye to face Mosko coming off of his 134pt week. Mosko took this matchup 111.94–97.80 in Week 5.</p>
+        <p>Mosko holds a 0-3 Toilet Bowl record after ultimately receiving the wax in 2024. Paul won the regular season last year and lost it this year. He has an 0-2 overall playoff record, though no one has yet come last in the regular season and also lost the Toilet Bowl that year.</p></div>
+      <div class="week13-feature"><strong>#11 Sam VS. #7 Erik</strong><p>Erik beat Sam for the first time in four meetings in Week 11, 111.60–90.94. Erik outscored Sam in 12 of the 14 regular season weeks (!!), although Sam actually flipped it in Week 15, as his highest possible score on his bye week was 15pts higher than Erik's, who had the lowest maximum score of Playoff Week 1 (118.48).</p>
+        <p>Erik has a 1-4 playoff record and Sam is 1-3, though this is Erik's first Toilet Bowl and Sam's second consecutively.</p></div>
+    </div>
+
+    <hr class="wax-article-standalone-divider article-week4-closing-divider">
+    <div class="wax-article-copy wax-article-no-divider article-copy-tight-top article-week4-closing">
+      <p>WEEK 16 KICKS OFF WITH <a href="https://www.nfl.com/schedules/2026/by-week/week-16">TEXANS @ EAGLES</a> ON CHRISTMAS EVE AT 8:15 P.M. ET ON PRIME VIDEO.</p>
+      <p>CHECK OUT YOUR <a href="../../managers.html">MANAGER DATABASE</a> AND <a href="../../h2h.html">RIVALRIES</a> FOR THE LATEST WAX STATS.</p>
+      <p>UNTIL NEXT TIME, HERE’S ME SAYING GOODBYE. GOODBYE!</p>
+    </div>
+  </article>
+  <nav class="article-footer-nav" aria-label="Article navigation">
+    <a class="button" href="../../articles/2026/week-14.html">Week 14</a>
+    <a class="button" href="../../index.html">2026 Home</a>
+  </nav>
+</main>
+<footer>Waxball Playoff Week 1 <span aria-hidden="true">|</span> <a href="../../index.html">Return to 2026</a></footer>
+<script src="../../article-manager-colors.js"></script>
+<script id="week15-rank-data" type="application/json">{"Highest combined score":[{"rank":1,"label":"Nic Hamilton vs Miles Blue","detail":"333.98 pts \u2022 2024 Week 16 \u2022 Toilet Bowl","managers":["Nic Hamilton","Miles Blue"]},{"rank":2,"label":"Erik Ohno Dagoberg vs Miles Elliot","detail":"332.64 pts \u2022 2024 Week 14","managers":["Erik Ohno Dagoberg","Miles Elliot"]},{"rank":3,"label":"Paul Legallet vs Will Price","detail":"326.58 pts \u2022 2026 Week 12","managers":["Paul Legallet","Will Price"]},{"rank":4,"label":"Travis Roy Rogers vs Sam Labovitz","detail":"313.94 pts \u2022 2025 Week 15 \u2022 Toilet Bowl","managers":["Travis Roy Rogers","Sam Labovitz"]},{"rank":5,"label":"Travis Roy Rogers vs Erik Ohno Dagoberg","detail":"307.92 pts \u2022 2024 Week 11","managers":["Travis Roy Rogers","Erik Ohno Dagoberg"]},{"rank":6,"label":"Travis Roy Rogers vs Erik Ohno Dagoberg","detail":"304.18 pts \u2022 2024 Week 15 \u2022 Playoffs","managers":["Travis Roy Rogers","Erik Ohno Dagoberg"]},{"rank":7,"label":"Milo Manheim vs Paul Legallet","detail":"300.04 pts \u2022 2025 Week 4","managers":["Milo Manheim","Paul Legallet"]},{"rank":8,"label":"Sam Labovitz vs Erik Ohno Dagoberg","detail":"299.92 pts \u2022 2024 Week 10","managers":["Sam Labovitz","Erik Ohno Dagoberg"]},{"rank":9,"label":"Jakob Cooper vs Travis Roy Rogers","detail":"297.86 pts \u2022 2025 Week 13","managers":["Jakob Cooper","Travis Roy Rogers"]},{"rank":10,"label":"Sam Labovitz vs Christian Engelhardt","detail":"296.38 pts \u2022 2024 Week 5","managers":["Sam Labovitz","Christian Engelhardt"]},{"rank":11,"label":"Travis Roy Rogers vs Paul Legallet","detail":"294.38 pts \u2022 2025 Week 12","managers":["Travis Roy Rogers","Paul Legallet"]},{"rank":12,"label":"Jakob Cooper vs Miles Blue","detail":"293.32 pts \u2022 2024 Week 8","managers":["Jakob Cooper","Miles Blue"]},{"rank":13,"label":"Erik Ohno Dagoberg vs Miles Elliot","detail":"293.00 pts \u2022 2026 Week 10","managers":["Erik Ohno Dagoberg","Miles Elliot"]},{"rank":14,"label":"Miles Elliot vs Will Price","detail":"290.20 pts \u2022 2026 Week 13","managers":["Miles Elliot","Will Price"]},{"rank":15,"label":"Miles Blue vs Paul Legallet","detail":"289.58 pts \u2022 2025 Week 6","managers":["Miles Blue","Paul Legallet"]},{"rank":16,"label":"Jakob Cooper vs Nic Hamilton","detail":"289.04 pts \u2022 2024 Week 14","managers":["Jakob Cooper","Nic Hamilton"]},{"rank":17,"label":"Will Price vs Jacob Moskovitz","detail":"286.96 pts \u2022 2026 Week 15 \u2022 Toilet Bowl","managers":["Will Price","Jacob Moskovitz"]},{"rank":18,"label":"Jacob Moskovitz vs Jakob Cooper","detail":"286.16 pts \u2022 2024 Week 16 \u2022 Toilet Bowl final","managers":["Jacob Moskovitz","Jakob Cooper"]},{"rank":19,"label":"Christian Engelhardt vs Erik Ohno Dagoberg","detail":"285.68 pts \u2022 2024 Week 16 \u2022 Championship","managers":["Christian Engelhardt","Erik Ohno Dagoberg"]},{"rank":20,"label":"Erik Ohno Dagoberg vs Jacob Moskovitz","detail":"284.60 pts \u2022 2024 Week 9","managers":["Erik Ohno Dagoberg","Jacob Moskovitz"]}],"Tightest game":[{"rank":1,"label":"Nic Hamilton vs Travis Roy Rogers","detail":"0.02 pts \u2022 2025 Week 3","managers":["Nic Hamilton","Travis Roy Rogers"]},{"rank":2,"label":"Miles Elliot vs Sam Labovitz","detail":"0.08 pts \u2022 2025 Week 2","managers":["Miles Elliot","Sam Labovitz"]},{"rank":3,"label":"Jakob Cooper vs Paul Legallet","detail":"0.10 pts \u2022 2026 Week 11","managers":["Jakob Cooper","Paul Legallet"]},{"rank":4,"label":"Jakob Cooper vs Nic Hamilton","detail":"0.80 pts \u2022 2024 Week 15 \u2022 Toilet Bowl","managers":["Jakob Cooper","Nic Hamilton"]},{"rank":4,"label":"Milo Manheim vs Miles Blue","detail":"0.80 pts \u2022 2025 Week 17 \u2022 Championship","managers":["Milo Manheim","Miles Blue"]},{"rank":6,"label":"Milo Manheim vs Erik Ohno Dagoberg","detail":"0.86 pts \u2022 2026 Week 15 \u2022 Toilet Bowl","managers":["Milo Manheim","Erik Ohno Dagoberg"]},{"rank":7,"label":"Will Price vs Erik Ohno Dagoberg","detail":"1.16 pts \u2022 2024 Week 8","managers":["Will Price","Erik Ohno Dagoberg"]},{"rank":8,"label":"Nic Hamilton vs Miles Blue","detail":"1.40 pts \u2022 2025 Week 4","managers":["Nic Hamilton","Miles Blue"]},{"rank":9,"label":"Miles Blue vs Christian Engelhardt","detail":"2.66 pts \u2022 2024 Week 11","managers":["Miles Blue","Christian Engelhardt"]},{"rank":10,"label":"Miles Blue vs Will Price","detail":"2.76 pts \u2022 2025 Week 2","managers":["Miles Blue","Will Price"]},{"rank":11,"label":"Christian Engelhardt vs Jakob Cooper","detail":"2.80 pts \u2022 2024 Week 7","managers":["Christian Engelhardt","Jakob Cooper"]},{"rank":12,"label":"Sam Labovitz vs Will Price","detail":"3.14 pts \u2022 2025 Week 16 \u2022 Toilet Bowl placement","managers":["Sam Labovitz","Will Price"]},{"rank":13,"label":"Milo Manheim vs Christian Engelhardt","detail":"3.28 pts \u2022 2025 Week 13","managers":["Milo Manheim","Christian Engelhardt"]},{"rank":14,"label":"Jacob Moskovitz vs Paul Legallet","detail":"3.34 pts \u2022 2025 Week 5","managers":["Jacob Moskovitz","Paul Legallet"]},{"rank":15,"label":"Jacob Moskovitz vs Jakob Cooper","detail":"3.38 pts \u2022 2026 Week 6","managers":["Jacob Moskovitz","Jakob Cooper"]},{"rank":16,"label":"Jacob Moskovitz vs Miles Elliot","detail":"3.40 pts \u2022 2026 Week 7","managers":["Jacob Moskovitz","Miles Elliot"]},{"rank":17,"label":"Jacob Moskovitz vs Sam Labovitz","detail":"3.74 pts \u2022 2025 Week 6","managers":["Jacob Moskovitz","Sam Labovitz"]},{"rank":18,"label":"Jakob Cooper vs Jacob Moskovitz","detail":"3.84 pts \u2022 2024 Week 1","managers":["Jakob Cooper","Jacob Moskovitz"]},{"rank":19,"label":"Nic Hamilton vs Sam Labovitz","detail":"3.98 pts \u2022 2026 Week 4","managers":["Nic Hamilton","Sam Labovitz"]},{"rank":20,"label":"Travis Roy Rogers vs Sam Labovitz","detail":"4.00 pts \u2022 2024 Week 16 \u2022 3rd-place game","managers":["Travis Roy Rogers","Sam Labovitz"]}],"Tightest postseason game":[{"rank":1,"label":"Jakob Cooper vs Nic Hamilton","detail":"0.80 pts \u2022 2024 Week 15 \u2022 Toilet Bowl","managers":["Jakob Cooper","Nic Hamilton"]},{"rank":1,"label":"Milo Manheim vs Miles Blue","detail":"0.80 pts \u2022 2025 Week 17 \u2022 Championship","managers":["Milo Manheim","Miles Blue"]},{"rank":3,"label":"Milo Manheim vs Erik Ohno Dagoberg","detail":"0.86 pts \u2022 2026 Week 15 \u2022 Toilet Bowl","managers":["Milo Manheim","Erik Ohno Dagoberg"]},{"rank":4,"label":"Sam Labovitz vs Will Price","detail":"3.14 pts \u2022 2025 Week 16 \u2022 Toilet Bowl placement","managers":["Sam Labovitz","Will Price"]},{"rank":5,"label":"Travis Roy Rogers vs Sam Labovitz","detail":"4.00 pts \u2022 2024 Week 16 \u2022 3rd-place game","managers":["Travis Roy Rogers","Sam Labovitz"]},{"rank":6,"label":"Miles Elliot vs Christian Engelhardt","detail":"8.76 pts \u2022 2025 Week 17 \u2022 Toilet Bowl placement","managers":["Miles Elliot","Christian Engelhardt"]},{"rank":7,"label":"Travis Roy Rogers vs Jakob Cooper","detail":"13.88 pts \u2022 2025 Week 17 \u2022 Toilet Bowl final","managers":["Travis Roy Rogers","Jakob Cooper"]},{"rank":8,"label":"Paul Legallet vs Jacob Moskovitz","detail":"14.36 pts \u2022 2025 Week 17 \u2022 3rd-place game","managers":["Paul Legallet","Jacob Moskovitz"]},{"rank":9,"label":"Nic Hamilton vs Erik Ohno Dagoberg","detail":"15.34 pts \u2022 2025 Week 16 \u2022 5th-place game","managers":["Nic Hamilton","Erik Ohno Dagoberg"]},{"rank":10,"label":"Travis Roy Rogers vs Sam Labovitz","detail":"18.30 pts \u2022 2025 Week 15 \u2022 Toilet Bowl","managers":["Travis Roy Rogers","Sam Labovitz"]},{"rank":11,"label":"Will Price vs Jacob Moskovitz","detail":"18.36 pts \u2022 2026 Week 15 \u2022 Toilet Bowl","managers":["Will Price","Jacob Moskovitz"]},{"rank":12,"label":"Paul Legallet vs Milo Manheim","detail":"19.74 pts \u2022 2025 Week 16 \u2022 Playoffs","managers":["Paul Legallet","Milo Manheim"]},{"rank":13,"label":"Christian Engelhardt vs Erik Ohno Dagoberg","detail":"27.56 pts \u2022 2024 Week 16 \u2022 Championship","managers":["Christian Engelhardt","Erik Ohno Dagoberg"]},{"rank":14,"label":"Nic Hamilton vs Miles Blue","detail":"28.90 pts \u2022 2024 Week 16 \u2022 Toilet Bowl","managers":["Nic Hamilton","Miles Blue"]},{"rank":15,"label":"Christian Engelhardt vs Nic Hamilton","detail":"28.94 pts \u2022 2026 Week 15 \u2022 Playoffs","managers":["Christian Engelhardt","Nic Hamilton"]},{"rank":16,"label":"Travis Roy Rogers vs Erik Ohno Dagoberg","detail":"29.58 pts \u2022 2024 Week 15 \u2022 Playoffs","managers":["Travis Roy Rogers","Erik Ohno Dagoberg"]},{"rank":17,"label":"Jacob Moskovitz vs Erik Ohno Dagoberg","detail":"30.06 pts \u2022 2025 Week 15 \u2022 Playoffs","managers":["Jacob Moskovitz","Erik Ohno Dagoberg"]},{"rank":18,"label":"Miles Blue vs Travis Roy Rogers","detail":"33.96 pts \u2022 2026 Week 15 \u2022 Playoffs","managers":["Miles Blue","Travis Roy Rogers"]},{"rank":19,"label":"Will Price vs Christian Engelhardt","detail":"35.32 pts \u2022 2025 Week 15 \u2022 Toilet Bowl","managers":["Will Price","Christian Engelhardt"]},{"rank":20,"label":"Will Price vs Miles Elliot","detail":"39.94 pts \u2022 2024 Week 16 \u2022 Toilet Bowl","managers":["Will Price","Miles Elliot"]}],"Week 15 scoring highs":[{"label":"Will Price","points":152.66,"detail":"152.66 pts \u2022 Toilet Bowl","rank":1},{"label":"Jacob Moskovitz","points":134.3,"detail":"134.30 pts \u2022 Toilet Bowl","rank":2},{"label":"Christian Engelhardt","points":131.54,"detail":"131.54 pts \u2022 Playoffs","rank":3},{"label":"Miles Blue","points":130.46,"detail":"130.46 pts \u2022 Playoffs","rank":4},{"label":"Milo Manheim","points":112.34,"detail":"112.34 pts \u2022 Toilet Bowl","rank":5},{"label":"Erik Ohno Dagoberg","points":111.48,"detail":"111.48 pts \u2022 Toilet Bowl","rank":6},{"label":"Nic Hamilton","points":102.6,"detail":"102.60 pts \u2022 Playoffs","rank":7},{"label":"Travis Roy Rogers","points":96.5,"detail":"96.50 pts \u2022 Playoffs","rank":8}],"Week 15 scoring lows":[{"label":"Travis Roy Rogers","points":96.5,"detail":"96.50 pts \u2022 Playoffs","rank":1},{"label":"Nic Hamilton","points":102.6,"detail":"102.60 pts \u2022 Playoffs","rank":2},{"label":"Erik Ohno Dagoberg","points":111.48,"detail":"111.48 pts \u2022 Toilet Bowl","rank":3},{"label":"Milo Manheim","points":112.34,"detail":"112.34 pts \u2022 Toilet Bowl","rank":4},{"label":"Miles Blue","points":130.46,"detail":"130.46 pts \u2022 Playoffs","rank":5},{"label":"Christian Engelhardt","points":131.54,"detail":"131.54 pts \u2022 Playoffs","rank":6},{"label":"Jacob Moskovitz","points":134.3,"detail":"134.30 pts \u2022 Toilet Bowl","rank":7},{"label":"Will Price","points":152.66,"detail":"152.66 pts \u2022 Toilet Bowl","rank":8}],"Least PF in a regular season":[{"rank":1,"label":"Jacob Moskovitz \u2022 2026","detail":"1465.20 PF \u2022 14 games","managers":["Jacob Moskovitz"]},{"rank":2,"label":"Sam Labovitz \u2022 2026","detail":"1474.32 PF \u2022 14 games","managers":["Sam Labovitz"]},{"rank":3,"label":"Miles Elliot \u2022 2025","detail":"1474.92 PF \u2022 14 games","managers":["Miles Elliot"]},{"rank":4,"label":"Will Price \u2022 2024","detail":"1480.14 PF \u2022 14 games","managers":["Will Price"]},{"rank":5,"label":"Jakob Cooper \u2022 2025","detail":"1485.64 PF \u2022 14 games","managers":["Jakob Cooper"]},{"rank":6,"label":"Sam Labovitz \u2022 2025","detail":"1545.44 PF \u2022 14 games","managers":["Sam Labovitz"]},{"rank":7,"label":"Will Price \u2022 2025","detail":"1554.10 PF \u2022 14 games","managers":["Will Price"]},{"rank":8,"label":"Travis Roy Rogers \u2022 2025","detail":"1569.46 PF \u2022 14 games","managers":["Travis Roy Rogers"]},{"rank":9,"label":"Travis Roy Rogers \u2022 2026","detail":"1574.66 PF \u2022 14 games","managers":["Travis Roy Rogers"]},{"rank":10,"label":"Jacob Moskovitz \u2022 2025","detail":"1585.04 PF \u2022 14 games","managers":["Jacob Moskovitz"]},{"rank":11,"label":"Nic Hamilton \u2022 2024","detail":"1587.44 PF \u2022 14 games","managers":["Nic Hamilton"]},{"rank":12,"label":"Christian Engelhardt \u2022 2025","detail":"1596.18 PF \u2022 14 games","managers":["Christian Engelhardt"]},{"rank":13,"label":"Christian Engelhardt \u2022 2026","detail":"1604.06 PF \u2022 14 games","managers":["Christian Engelhardt"]},{"rank":14,"label":"Milo Manheim \u2022 2025","detail":"1615.04 PF \u2022 14 games","managers":["Milo Manheim"]},{"rank":15,"label":"Paul Legallet \u2022 2026","detail":"1621.02 PF \u2022 14 games","managers":["Paul Legallet"]},{"rank":16,"label":"Jakob Cooper \u2022 2026","detail":"1637.28 PF \u2022 14 games","managers":["Jakob Cooper"]},{"rank":17,"label":"Nic Hamilton \u2022 2025","detail":"1639.22 PF \u2022 14 games","managers":["Nic Hamilton"]},{"rank":18,"label":"Milo Manheim \u2022 2026","detail":"1658.36 PF \u2022 14 games","managers":["Milo Manheim"]},{"rank":19,"label":"Will Price \u2022 2026","detail":"1658.58 PF \u2022 14 games","managers":["Will Price"]},{"rank":20,"label":"Erik Ohno Dagoberg \u2022 2025","detail":"1682.20 PF \u2022 14 games","managers":["Erik Ohno Dagoberg"]}]}</script>
+<script>
+const week15Ranks = JSON.parse(document.querySelector("#week15-rank-data").textContent);
+const rankColors = {"Christian Engelhardt": "255,20,147", "Erik Ohno Dagoberg": "176,32,64", "Jacob Moskovitz": "34,197,94", "Jakob Cooper": "142,161,255", "Miles Blue": "86,185,255", "Miles Elliot": "255,184,77", "Milo Manheim": "255,93,120", "Nic Hamilton": "0,206,184", "Paul Legallet": "250,204,21", "Sam Labovitz": "255,138,31", "Travis Roy Rogers": "168,85,247", "Will Price": "245,248,251"};
+const waxStatsPath = "../../";
+const escapeRankText = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+})[char]);
+
+let week15RankTrigger;
+
+function closeWeek15Ranking() {
+  const popover = document.querySelector("#wax-stat-leaderboard");
+  if (popover && !popover.hidden) {
+    popover.hidden = true;
+    week15RankTrigger?.focus();
+  }
+}
+
+function showWeek15Ranking(key) {
+  const heading = key === "Best all-play record" ? "All-Play Record" : key;
+  const note = key === "Best all-play record" ? "Completed Regular Season Only"
+    : key === "Most brutal schedule" ? "Regular season only" : "";
+  const rows = week15Ranks[key].slice(0, key === "Most brutal schedule" ? 10 : 20);
+  let popover = document.querySelector("#wax-stat-leaderboard");
+  if (!popover) {
+    popover = document.createElement("aside");
+    popover.id = "wax-stat-leaderboard";
+    popover.className = "manager-rank-popover";
+    popover.setAttribute("aria-modal", "true");
+    popover.setAttribute("role", "dialog");
+    document.body.append(popover);
+  }
+  popover.setAttribute("aria-label", `${heading} leaderboard`);
+  popover.innerHTML = `
+    <div class="manager-rank-dialog wax-stat-rank-dialog">
+      <button class="manager-rank-close" type="button" data-close-wax-stat aria-label="Close leaderboard">&times;</button>
+      <button class="share-capture-button" type="button" data-share-capture data-share-title="Wax Stats - ${escapeRankText(heading)}">Share</button>
+      <p class="eyebrow">Wax Stats leaderboard</p>
+      <h3>${escapeRankText(heading)}</h3>
+      ${note ? `<p class="manager-rank-note">${escapeRankText(note)}</p>` : ""}
+      <ol class="manager-rank-list wax-stat-rank-list">
+        ${rows.map((row) => {
+          const manager = row.label.split(" • ")[0];
+          const color = rankColors[manager];
+          const slug = manager.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          const label = color
+            ? `<a class="wax-stat-profile-row-link" href="${waxStatsPath}managers.html#${slug}" aria-label="Open ${escapeRankText(manager)} in the Manager Database"><span class="wax-manager-name" style="--wax-manager-name-color:rgb(${color})">${escapeRankText(manager)}</span>${escapeRankText(row.label.slice(manager.length))}</a>`
+            : escapeRankText(row.label);
+          const style = color ? `--manager-color-rgb:${color};--manager-color:rgb(${color});--manager-readable-color:rgb(${color});--manager-text-shadow:none;--manager-text-stroke:0 transparent` : "";
+          return `<li style="${style}">
+            <small class="rank-line-title" data-share-only>${escapeRankText(heading)}</small>
+            <span>${row.rank}</span><strong>${label}</strong>
+            <em>${escapeRankText(row.detail)}</em>
+            <button class="share-capture-button rank-line-share" type="button" data-share-capture data-share-title="${escapeRankText(row.label)} - ${escapeRankText(heading)}">Share</button>
+          </li>`;
+        }).join("")}
+      </ol>
+    </div>`;
+  popover.hidden = false;
+  popover.querySelector(".manager-rank-close").focus();
+}
+document.addEventListener("click", (event) => {
+  const trigger = event.target.closest("[data-week15-rank]");
+  if (trigger) {
+    event.preventDefault();
+    week15RankTrigger = trigger;
+    showWeek15Ranking(trigger.dataset.week15Rank);
+    return;
+  }
+  const popover = event.target.closest("#wax-stat-leaderboard");
+  if (popover && (event.target === popover || event.target.closest("[data-close-wax-stat]"))) closeWeek15Ranking();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeWeek15Ranking();
+});
+</script>
+<script src="../../share-capture.js?v=20260928-rival-top-three"></script>
+</body>
+</html>

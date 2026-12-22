@@ -1807,27 +1807,39 @@ function weeklySlatePairs(matchups, week, data) {
         const source = game[`${slot}_from`] || entry;
         const sourceOutcome = source?.w != null ? "w" : "l";
         const previous = games.get(Number(source?.[sourceOutcome]));
-        const otherSlot = slot === "t1" ? "t2" : "t1";
-        // Sleeper can label the Toilet Bowl advancer as the winner of the bracket game.
-        const toiletByeMatch = playoffStart + Number(game.r) - 1 === 16 && isToiletBowl && previous
-          && Number(game[otherSlot]) > 0 && !game[`${otherSlot}_from`];
-        const toiletPlacement = isToiletBowl && Number(game.r) === 2 && Number(game.p) > 1;
-        const outcome = toiletByeMatch ? "l" : toiletPlacement ? "w" : sourceOutcome;
-        const rosterId = toiletByeMatch && sourceOutcome === "w"
-          ? Number(previous.l) || (Number(entry) !== Number(previous.w) ? Number(entry) : 0)
-          : Number(entry) || Number(previous?.[outcome]);
+        const rosterId = Number(entry) || Number(previous?.[sourceOutcome]);
         if (rosterId > 0) return byRoster.get(rosterId) || { roster_id: rosterId };
 
         if ((week !== 16 && week !== 17) || Number(previous?.r) !== Number(game.r) - 1) return null;
+        const sourceWeek = playoffStart + Number(previous.r) - 1;
+        // In Sleeper's Toilet Bowl bracket, the team that loses on points advances.
+        const advances = sourceOutcome === "w";
+        const preferHigherScore = isToiletBowl ? !advances : advances;
         const candidates = ["t1", "t2"].map((previousSlot) => resolveSlot(previous, previousSlot));
         if (candidates.some((candidate) => !candidate)) return null;
+
+        if (sourceWeek <= Number(data.league.settings.last_scored_leg)) {
+          const sourceMatchups = data.matchupsByWeek?.[sourceWeek] || [];
+          const [first, second] = candidates.map(({ roster_id }) =>
+            sourceMatchups.find((row) => Number(row.roster_id) === roster_id));
+          // Completed scores are available before Sleeper fills in the next bracket round.
+          if (first && second && Number(first.matchup_id) > 0 && first.matchup_id === second.matchup_id) {
+            const margin = scoreFor(first) - scoreFor(second);
+            if (Math.abs(margin) >= 0.005) {
+              const qualified = (margin > 0) === preferHigherScore ? first : second;
+              const qualifiedId = Number(qualified.roster_id);
+              return byRoster.get(qualifiedId) || { roster_id: qualifiedId };
+            }
+          }
+        }
+
         const opponents = [...new Set(candidates.flatMap((candidate) =>
           candidate.opponents || [candidate.roster_id]))];
         if (opponents.length < 2) return null;
         const avatarDivider = candidates[0].opponents?.length || 1;
         return {
-          pendingOutcome: outcome === "w" ? "Winner" : "Loser",
-          sourceWeek: playoffStart + Number(previous.r) - 1,
+          pendingOutcome: preferHigherScore ? "Winner" : "Loser",
+          sourceWeek,
           opponents,
           avatarDivider,
         };
@@ -1842,7 +1854,7 @@ function weeklySlatePairs(matchups, week, data) {
         if (pair[0].roster_id && pair[0].roster_id === pair[1].roster_id) return [];
         const leagueSize = Number(data.league.total_rosters) || data.rosters?.length;
         const placementLabel = isToiletBowl && leagueSize
-          ? `${ordinal(leagueSize - placement)} / ${ordinal(leagueSize - placement + 1)} place`
+          ? `${ordinal(leagueSize - placement)}-place game`
           : `${ordinal(placement)}-place game`;
         return [Object.assign(pair, {
           bracketLabel,

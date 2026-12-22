@@ -1,5 +1,13 @@
 window.WAXBALL_ARTICLES_2026 = [
   {
+    week: 15,
+    headline: "I'VE BOUGHT THIS GUN TO SHOOT MYSELF WITH",
+    url: "./articles/2026/week-15.html",
+    thumbnail: "./assets/articles/2026/week-15/week-15-cover.webp",
+    published: true,
+    publishedAt: "2026-12-22",
+  },
+  {
     week: 14,
     headline: "THE BEGINNING OF THE END, TAKE THREE",
     url: "./articles/2026/week-14.html",
