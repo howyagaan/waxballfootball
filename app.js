@@ -344,6 +344,54 @@ const QUERY_PARAMS = new URLSearchParams(window.location.search);
 const SEASON_PREVIEW = QUERY_PARAMS.get("season");
 const WEEK_PREVIEW = Number(QUERY_PARAMS.get("week"));
 const DATE_PREVIEW = QUERY_PARAMS.get("date");
+const FINALS_PREVIEW = QUERY_PARAMS.get("finalsPreview") === "1";
+const FINALS_PREVIEW_PATHS = {
+  championship: [
+    {
+      manager: "Miles Blue",
+      name: "Blue",
+      seed: 3,
+      record: "8–6",
+      story: [
+        "Trav beat Blue by 52.02 in Week 9. Blue got his revenge in the quarters, winning 130.46–96.50. Call it an 86-point swing.",
+        "Havi blew him out in Week 10, too. Blue outscored him every week after that through the playoff opener. <strong>In this preview,</strong> he gets even with Havi and takes another crack at the title after losing last year’s final by 0.80.",
+      ],
+    },
+    {
+      manager: "Christian Engelhardt",
+      name: "Christian",
+      seed: 5,
+      record: "8–6",
+      story: [
+        "Christian took care of Nic 131.54–102.60 in the quarters. Next up was No. 1 Miles E, who’d hung 145.68 on him in Week 9 and won by 53.02.",
+        "Christian’s been here before. He knocked out top-seeded Sam on his way to the 2024 title. <strong>In this preview,</strong> he pulls the same trick on Miles E.",
+      ],
+    },
+  ],
+  toilet: [
+    {
+      manager: "Paul Legallet",
+      name: "Paul",
+      seed: 12,
+      record: "4–10",
+      story: [
+        "Paul went from first in the regular season last year to dead last this year. That got him a Week 15 bye and a date with Mosko, who’d already beaten him 111.94–97.80 in Week 5.",
+        "<strong>In this preview,</strong> Mosko gets him again. Paul has one game left to avoid becoming the first manager to finish last in the regular season and get waxed in the same year.",
+      ],
+    },
+    {
+      manager: "Sam Labovitz",
+      name: "Sam",
+      seed: 11,
+      record: "5–9",
+      story: [
+        "Sam dropped his last five regular-season games and took a Week 15 bye straight into his second Toilet Bowl in a row.",
+        "He won his first three meetings with Erik, but Erik finally got him 111.60–90.94 in Week 11. <strong>In this preview,</strong> Erik does it again and sends Sam to the final.",
+      ],
+    },
+  ],
+};
+
 const PRESENTATION_PREVIEW = QUERY_PARAMS.get("presentation") || document.body.dataset.presentation || "";
 const DRAFT_COMPLETE_PREVIEW = QUERY_PARAMS.get("preview") === "post-draft";
 const WEEK_COMPLETE_PREVIEW = QUERY_PARAMS.get("preview") === "week-complete";
@@ -844,6 +892,7 @@ function init() {
     return;
   }
 
+  renderFinalsSpotlight();
   const featuredSchedule = featuredFootballSchedule();
   playHolidayParticles(featuredSchedule);
   if (featuredSchedule) {
@@ -917,7 +966,8 @@ async function loadSeason(leagueId, options = {}) {
     fetchOptionalJson(`/league/${leagueId}/losers_bracket`, []),
   ]);
 
-  const week = (leagueId === CURRENT_LEAGUE_ID && featuredFootballSchedule()?.week) || displayWeek(league, state);
+  const specialWeek = isFinalsMode() ? 17 : featuredFootballSchedule()?.week;
+  const week = (leagueId === CURRENT_LEAGUE_ID && specialWeek) || displayWeek(league, state);
   const transactions = options.includeTransactions ? await loadTransactions(leagueId) : [];
   const draftPicks = options.includeDraft ? await fetchOptionalJson(`/draft/${ARCHIVE_2025_DRAFT_ID}/picks`, []) : [];
   const matchupWeeks = options.matchupWeeks === "available"
@@ -1084,8 +1134,9 @@ async function loadNflContext() {
 
   const state = await fetchJson("/state/nfl");
   const holiday = featuredFootballSchedule();
-  const seasonYear = holiday ? 2026 : Number(state.season) || new Date().getFullYear();
-  const weekNumber = holiday ? holiday.week : clampWeek(state.display_week || state.week || 1);
+  const specialWeek = isFinalsMode() ? 17 : holiday?.week;
+  const seasonYear = specialWeek ? 2026 : Number(state.season) || new Date().getFullYear();
+  const weekNumber = specialWeek || clampWeek(state.display_week || state.week || 1);
   const events = sleeperMatchdayEvents(seasonYear, weekNumber);
   return {
     season: { year: seasonYear },
@@ -1172,6 +1223,7 @@ function renderCurrentPage() {
   applyModeTheme(nflData.mode);
   renderHeroMode(nflData.mode);
   renderFeaturedFootballSchedule(nflData.events);
+  renderFinalsSpotlight(currentData, nflData.events);
   renderLeagueAvatar(league);
   if (els.heroTitle) els.heroTitle.textContent = `Waxball ${league.season || "2026"}`;
   if (els.sleeperLink) {
@@ -1856,12 +1908,14 @@ function weeklySlatePairs(matchups, week, data) {
         if (week !== 17 && !isPlacement && !pair.some((slot) => slot.roster_id)) return [];
         if (pair[0].roster_id && pair[0].roster_id === pair[1].roster_id) return [];
         const leagueSize = Number(data.league.total_rosters) || data.rosters?.length;
-        const placementLabel = isToiletBowl && leagueSize
-          ? `${ordinal(leagueSize - placement)}-place game`
-          : `${ordinal(placement)}-place game`;
+        const finish = isToiletBowl && leagueSize ? leagueSize - placement : placement;
+        const placementLabel = `${ordinal(finish)}-place game`;
         return [Object.assign(pair, {
           bracketLabel,
+          finalBracket: Number(game.p) === 1 ? (isToiletBowl ? "toilet" : "championship") : "",
           placementLabel: isPlacement ? placementLabel : "",
+          finish: isPlacement ? finish : null,
+          placementWinnerId: isPlacement ? Number(isToiletBowl ? game.l : game.w) : null,
         })];
       });
     });
@@ -1870,6 +1924,113 @@ function weeklySlatePairs(matchups, week, data) {
   const scheduled = matchups.filter((row) => Number(row.matchup_id) > 0);
   return [...groupBy(scheduled, (row) => Number(row.matchup_id)).values()]
     .filter((pair) => pair.length === 2 && Number(pair[0].roster_id) !== Number(pair[1].roster_id));
+}
+
+function isFinalsMode() {
+  if (PAGE !== "current" || PRESENTATION_PREVIEW || isHistoricalCurrentPreview()) return false;
+  const date = easternDateKey();
+  return date >= "2026-12-30" && date < "2027-01-06";
+}
+
+function finalsPreviewDetails(paths, rosters) {
+  const [first, second] = paths;
+  const history = managerMatchupHistoryThrough(first.manager, second.manager, 2026, 16);
+  const resultClass = (score, opponentScore) => {
+    if (score === opponentScore) return "";
+    return score > opponentScore ? "finals-history-winner" : "finals-history-loser";
+  };
+  const games = history.games.slice().reverse().map((game) => {
+    const firstScore = Number(game.scores[game.managers.indexOf(first.manager)]);
+    const secondScore = Number(game.scores[game.managers.indexOf(second.manager)]);
+    return `
+      <li>
+        <span>${game.season} · Week ${game.week}</span>
+        <strong class="finals-history-sides">
+          <span class="${resultClass(firstScore, secondScore)}">${escapeHtml(first.name)} ${firstScore.toFixed(2)}</span>
+          <span aria-hidden="true">·</span>
+          <span class="${resultClass(secondScore, firstScore)}">${escapeHtml(second.name)} ${secondScore.toFixed(2)}</span>
+        </strong>
+      </li>
+    `;
+  }).join("");
+  return `
+    <div class="finals-preview-details">
+      ${paths.map(({ manager, name, seed, record, story }, index) => {
+        const color = window.waxballManagerColor?.(manager);
+        return `
+          <section class="finals-preview-path"${color ? ` style="--finalist-color: ${escapeHtml(color)}"` : ""}>
+            <h4>HOW ${escapeHtml(name.toUpperCase())} GOT HERE</h4>
+            <dl class="finals-preview-stats" aria-label="Regular-season stats">
+              <div><dt>Seed</dt><dd>No. ${seed}</dd></div>
+              <div><dt>Record</dt><dd>${escapeHtml(record)}</dd></div>
+              <div><dt><abbr title="Points for">PF</abbr></dt><dd>${points(rosters[index], "fpts")}</dd></div>
+            </dl>
+            ${story.map((paragraph) => `<p>${paragraph}</p>`).join("")}
+          </section>
+        `;
+      }).join("")}
+      <section class="finals-preview-history">
+        <h4>MATCHUP HISTORY</h4>
+        <p class="finals-history-sides">
+          <strong class="${resultClass(history.firstWins, history.secondWins)}">${escapeHtml(first.name)} ${history.firstWins}</strong>
+          <span>–</span>
+          <strong class="${resultClass(history.secondWins, history.firstWins)}">${history.secondWins} ${escapeHtml(second.name)}</strong>
+          ${history.ties ? `<span>· ${history.ties} tied</span>` : ""}
+        </p>
+        <ul>${games}</ul>
+        <a href="${rivalryPageUrl(first.manager, second.manager)}">Rivalry score ${rivalryScoreOutOf100(history)}/100</a>
+      </section>
+    </div>
+  `;
+}
+
+function renderFinalsSpotlight(data, events = []) {
+  const spotlight = document.querySelector("#finals-spotlight");
+  if (!spotlight) return;
+  const active = isFinalsMode();
+  spotlight.hidden = !active;
+  if (!active) return;
+  if (els.heroModeLabel) els.heroModeLabel.textContent = "Finals Week";
+  setHeroCopy("");
+
+  const week = 17;
+  const pairs = data ? weeklySlatePairs(data.matchupsByWeek?.[week] || [], week, data) : [];
+  const complete = Number(data?.league?.settings?.last_scored_leg) >= week;
+  const started = events.some((event) => ["in", "post"].includes(event.status?.type?.state));
+  const finals = [
+    { key: "championship", icon: "🏆", title: "Championship", stakes: '<strong class="reward-stack finals-stakes"><span class="reward-first">1st: $1100</span><span class="reward-second">2nd: $100</span></strong>' },
+    { key: "toilet", icon: "💩", title: "Toilet Bowl Final", stakes: '<strong class="finals-stakes">Loser: BRAZILIAN WAX</strong>' },
+  ];
+
+  spotlight.querySelector("#finals-matchups").innerHTML = finals.map(({ key, icon, title, stakes }) => {
+    const paths = FINALS_PREVIEW ? FINALS_PREVIEW_PATHS[key] : null;
+    const previewPair = data && paths?.map(({ manager }) =>
+      data.rosters.find((roster) => ownerIdentityName(roster, data.users) === manager));
+    const preview = previewPair?.every(Boolean);
+    const pair = preview ? previewPair : pairs.find((matchup) => matchup.finalBracket === key);
+    const status = preview ? "Preview" : complete && pair?.every((entry) => entry.roster_id) ? "Final" : started ? "In progress" : "Upcoming";
+    return `
+      <section class="finals-card finals-card--${key}" aria-labelledby="finals-${key}-title">
+        <header class="finals-card-heading">
+          <span class="finals-emblem" aria-hidden="true">${icon}</span>
+          <div>
+            <h3 id="finals-${key}-title">${title}</h3>
+            ${stakes}
+          </div>
+          ${pair ? `<span class="finals-status">${status}</span>` : ""}
+        </header>
+        ${pair ? matchupCard(pair, data.rosters, data.users, {
+          showManager: true,
+          forceScores: !preview && (complete || started),
+          finalScores: !preview && complete,
+          recapWeek: !preview && complete ? week : null,
+          hideHistory: preview,
+          hideScore: preview,
+        }) : `<p class="finals-pending">${data ? "Awaiting the Week 17 bracket." : "Loading the Week 17 bracket…"}</p>`}
+        ${preview ? finalsPreviewDetails(paths, previewPair) : ""}
+      </section>
+    `;
+  }).join("");
 }
 
 function renderMatchupGroups(groups, renderCard) {
@@ -1883,6 +2044,62 @@ function renderMatchupGroups(groups, renderCard) {
       ? `<section class="matchup-subsection" aria-label="${label}"><span class="metric-label">${label}</span>${cards}</section>`
       : cards;
   }).join("");
+}
+
+function renderFinalsByes(groups, data) {
+  const priorWeek = 16;
+  const priorMatchups = data.matchupsByWeek?.[priorWeek] || [];
+  const scheduled = new Set(groups.flatMap((pair) => pair.flatMap((entry) => entry.opponents || [entry.roster_id])));
+  const scored = Number(data.league.settings.last_scored_leg) >= priorWeek;
+  const placements = weeklySlatePairs(priorMatchups, priorWeek, data)
+    .filter((pair) => pair.finish && pair.every(({ roster_id }) => roster_id && !scheduled.has(roster_id)))
+    .sort((first, second) => first.finish - second.finish);
+  const previewWinners = { 5: "Nic Hamilton", 7: "Will Price" };
+  const entries = placements.flatMap((pair) => {
+    const [first, second] = pair;
+    const hasScores = scored && Number(first.matchup_id) > 0 && first.matchup_id === second.matchup_id;
+    const margin = hasScores ? scoreFor(first) - scoreFor(second) : 0;
+    const winnerId = pair.placementWinnerId || (Math.abs(margin) >= .005
+      ? (margin > 0 ? first.roster_id : second.roster_id)
+      : null);
+    const previewWinner = FINALS_PREVIEW && !winnerId && pair.find(({ roster_id }) => {
+      const roster = data.rosters.find((item) => item.roster_id === roster_id);
+      return roster && ownerIdentityName(roster, data.users) === previewWinners[pair.finish];
+    });
+    const winner = pair.find((team) => team.roster_id === winnerId) || previewWinner;
+    if (!winner) {
+      return [{ label: `${ordinal(pair.finish)} / ${ordinal(pair.finish + 1)}`, teams: pair }];
+    }
+    return [
+      { label: ordinal(pair.finish), teams: [winner], preview: Boolean(previewWinner) },
+      { label: ordinal(pair.finish + 1), teams: [winner === first ? second : first] },
+    ];
+  });
+  if (!entries.length) return "";
+  return `
+    <section class="matchup-subsection" aria-label="Week 17 byes">
+      <span class="metric-label">Week 17 byes${entries.some((entry) => entry.preview) ? " · Preview" : ""}</span>
+      <div class="matchup-card finals-bye-list">
+        ${entries.map(({ label, teams }) => `
+          <div class="finals-bye-row">
+            <strong class="finals-bye-place">${label}</strong>
+            <div class="finals-bye-teams">
+              ${teams.map(({ roster_id }) => {
+                const roster = data.rosters.find((item) => item.roster_id === roster_id);
+                if (!roster) return "";
+                const manager = ownerIdentityName(roster, data.users);
+                return `<button type="button" class="finals-bye-team" data-roster-link="${roster_id}">
+                  ${avatar(roster, data.users)}
+                  <span>${escapeHtml(compactManagerName(manager))}</span>
+                </button>`;
+              }).join("")}
+            </div>
+            ${teams.length > 1 ? '<small>Placement pending</small>' : ""}
+          </div>
+        `).join("")}
+      </div>
+    </section>
+  `;
 }
 
 function renderMatchups(matchups, rosters, users, week) {
@@ -1922,13 +2139,14 @@ function renderMatchups(matchups, rosters, users, week) {
   }
   const completedSlate = isMatchupWeekCompleted(week);
   const completedTags = completedSlate ? matchupWeekExtremeTags(groups) : new Map();
-  els.matchups.innerHTML = renderMatchupGroups(groups, (pair) => matchupCard(pair, rosters, users, {
+  const slate = renderMatchupGroups(groups, (pair) => matchupCard(pair, rosters, users, {
     heatedRivalry: heatedKeys.has(matchupPairKey(pair)),
     forceScores: completedSlate,
     finalScores: completedSlate,
     recapWeek: completedSlate ? Number(week) : null,
     extremeTag: completedTags.get(matchupPairKey(pair)),
   }));
+  els.matchups.innerHTML = slate + (Number(week) === 17 ? renderFinalsByes(groups, currentData) : "");
 }
 
 function renderTeamSelector(rosters, users) {
@@ -2384,7 +2602,7 @@ function formatArticleDate(value) {
 }
 
 function heroLeagueCopy(league) {
-  if (featuredFootballSchedule()) return "";
+  if (isFinalsMode() || featuredFootballSchedule()) return "";
   if (isDraftCompletePreview()) {
     return "Draft complete preview: the draft countdown is gone, standings are live, the team selector is back, and Week 1 matchups are ready for Sleeper data.";
   }
@@ -2414,7 +2632,7 @@ function heroLeagueCopy(league) {
 }
 
 async function renderModeHeroCopy(league) {
-  if (!els.heroCopy || PAGE !== "current" || isPreseasonMode() || isDraftCompletePreview() || isHistoricalCurrentPreview()) return;
+  if (!els.heroCopy || isFinalsMode() || PAGE !== "current" || isPreseasonMode() || isDraftCompletePreview() || isHistoricalCurrentPreview()) return;
   const holiday = featuredFootballSchedule();
   const label = nflData?.mode?.label;
   if (!holiday && !["Tuesday", "Wednesday", "Friday", "Saturday", "Sunday", "Monday"].includes(label)) return;
@@ -3536,7 +3754,8 @@ function applyModeTheme(mode) {
 
 function renderHeroMode(mode) {
   if (els.heroModeLabel && mode?.label) {
-    els.heroModeLabel.textContent = featuredFootballSchedule()?.theme === "christmas" ? "Christmas Week"
+    els.heroModeLabel.textContent = isFinalsMode() ? "Finals Week"
+      : featuredFootballSchedule()?.theme === "christmas" ? "Christmas Week"
       : thanksgivingWeekendDate() === 26 ? "Thanksgiving Football"
       : PAGE === "current" && !isPreseasonMode() ? weekdayName() : mode.label;
   }
@@ -4943,7 +5162,7 @@ function matchupCard(pair, rosters, users, options = {}) {
         <div class="versus">vs</div>
         ${second ? matchupTeam(second, rosters, users, secondScore > firstScore, "away", matchupOptions) : `<div class="matchup-team away"><span class="avatar">--</span><div class="team-copy"><strong>Bye</strong></div></div>`}
       </div>
-      ${matchupHistoryLine(first, second, rosters, users, options)}
+      ${options.hideHistory ? "" : matchupHistoryLine(first, second, rosters, users, options)}
     </div>
   `;
 }
@@ -4993,6 +5212,9 @@ function matchupTeam(matchup, rosters, users, leads, side = "", options = {}) {
     `;
   }
   const roster = rosters.find((item) => item.roster_id === matchup.roster_id);
+  const manager = options.showManager && roster ? ownerIdentityName(roster, users) : "";
+  const managerColor = manager && window.waxballManagerColor?.(manager);
+  const managerStyle = managerColor ? ` style="--matchup-manager-color: ${escapeHtml(managerColor)}"` : "";
   const scoreLabel = options.forceScores || shouldShowMatchupScores()
     ? matchup.points == null && matchup.custom_points == null ? "—" : scoreFor(matchup).toFixed(2)
     : currentMatchupStanding(roster, rosters);
@@ -5002,11 +5224,12 @@ function matchupTeam(matchup, rosters, users, leads, side = "", options = {}) {
     ? leads ? "selected-win" : "selected-loss"
     : "";
   return `
-    <button class="matchup-team ${side} ${resultState} ${selectedResult}" type="button" data-roster-link="${escapeHtml(matchup.roster_id)}" aria-label="Open ${escapeHtml(roster ? teamName(roster, users) : `Roster ${matchup.roster_id}`)} team page">
+    <button class="matchup-team ${side} ${resultState} ${selectedResult}"${managerStyle} type="button" data-roster-link="${escapeHtml(matchup.roster_id)}" aria-label="Open ${escapeHtml(roster ? teamName(roster, users) : `Roster ${matchup.roster_id}`)} team page">
       ${avatar(roster, users)}
       <div class="team-copy">
         <strong>${escapeHtml(roster ? teamName(roster, users) : `Roster ${matchup.roster_id}`)}</strong>
-        <span class="score ${leads ? "leads" : ""}">${escapeHtml(scoreLabel)}</span>
+        ${manager ? `<span class="finals-manager">${escapeHtml(manager)}</span>` : ""}
+        ${options.hideScore ? "" : `<span class="score ${leads ? "leads" : ""}">${escapeHtml(scoreLabel)}</span>`}
       </div>
     </button>
   `;

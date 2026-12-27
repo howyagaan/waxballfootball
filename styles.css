@@ -7838,3 +7838,371 @@ footer {
     height: 1.75rem;
   }
 }
+
+.finals-spotlight {
+  grid-column: 1 / -1;
+  min-width: 0;
+  scroll-margin-top: 6.5rem;
+}
+
+@media (max-width: 820px) {
+  .finals-spotlight {
+    order: 2;
+  }
+}
+
+.finals-spotlight[hidden] {
+  display: none;
+}
+
+.finals-matchups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: .8rem;
+}
+
+@media (min-width: 821px) {
+  .hero:has(> .finals-spotlight:not([hidden])) {
+    padding-top: clamp(1.8rem, 3.5vw, 3rem);
+  }
+
+  .hero:has(> .finals-spotlight:not([hidden])) > .hero-card {
+    margin-top: 0;
+    padding: .8rem;
+    border-color: var(--line);
+    background: linear-gradient(150deg, var(--panel-2), var(--panel) 55%);
+  }
+
+  .hero:has(> .finals-spotlight:not([hidden])) .status-row {
+    margin-bottom: .65rem;
+    font-size: .8rem;
+  }
+
+  .hero:has(> .finals-spotlight:not([hidden])) .snapshot-grid {
+    gap: .5rem;
+  }
+
+  .hero:has(> .finals-spotlight:not([hidden])) .snapshot-grid > div {
+    padding: .6rem .7rem;
+  }
+
+  .finals-matchups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.finals-card {
+  padding: clamp(.75rem, 2.5vw, 1.2rem);
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--finals-accent) 54%, #243141);
+  border-top: 3px solid var(--finals-accent);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at top left, color-mix(in srgb, var(--finals-accent) 19%, transparent), transparent 65%),
+    repeating-linear-gradient(135deg, transparent 0 18px, #ffffff05 19px 20px),
+    #111a28;
+}
+
+.finals-card--championship { --finals-accent: #ffcb72; }
+.finals-card--toilet { --finals-accent: #ff5f70; }
+
+.finals-card-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .55rem;
+  margin-bottom: .7rem;
+}
+
+.finals-emblem {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--finals-accent) 44%, transparent);
+  border-radius: 12px;
+  background: #0d1522;
+  font-size: 1.25rem;
+}
+
+.finals-card-heading h3 {
+  margin: 0;
+  color: var(--finals-accent);
+  font-size: clamp(1.05rem, 3.6vw, 1.5rem);
+  line-height: 1.08;
+}
+
+.finals-stakes,
+.finals-pending {
+  margin: .22rem 0 0;
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.finals-stakes { display: block; }
+.finals-stakes.reward-stack {
+  display: flex;
+  gap: .55rem;
+  white-space: nowrap;
+}
+
+.finals-card--toilet .finals-stakes {
+  color: var(--finals-accent);
+}
+
+.finals-status {
+  color: var(--finals-accent);
+  font-size: .64rem;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.finals-card .matchup-card {
+  background: #0d1523;
+  border-color: #ffffff20;
+  box-shadow: none;
+}
+
+.finals-card :is(.matchup-team, .matchup-team.away) {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.finals-card .matchup-team .avatar {
+  width: clamp(1.65rem, 7vw, 2.6rem);
+  height: clamp(1.65rem, 7vw, 2.6rem);
+}
+
+.finals-card .team-copy strong {
+  justify-content: center;
+  color: var(--matchup-manager-color, var(--ink));
+}
+
+.finals-card .team-copy .finals-manager {
+  display: block;
+  white-space: normal;
+  margin-top: .25rem;
+  color: var(--matchup-manager-color, var(--muted));
+  font-size: .72rem;
+}
+
+.finals-card .matchup-team[data-roster-link] {
+  --finalist-portrait-size: clamp(3.75rem, 18vw, 6.5rem);
+  gap: .6rem;
+  padding: clamp(.5rem, 2.4vw, 1rem) 0;
+}
+
+.finals-card .matchup-team[data-roster-link] .avatar {
+  width: min(100%, var(--finalist-portrait-size));
+  height: auto;
+  aspect-ratio: 1;
+  border: 2px solid var(--matchup-manager-color, var(--finals-accent));
+  box-shadow: 0 0 0 4px #ffffff0c;
+}
+
+.finals-card .matchup-team[data-roster-link] .team-copy strong {
+  white-space: normal;
+}
+
+.finals-card .matchup-row:has(> .matchup-team[data-roster-link]) .versus {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--finals-accent) 30%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--finals-accent) 7%, transparent);
+  color: var(--finals-accent);
+  font-size: .68rem;
+}
+
+.finals-preview-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+  margin-top: .7rem;
+  font-size: .82rem;
+  line-height: 1.4;
+}
+
+.finals-preview-details > section {
+  min-width: 0;
+  padding: .65rem;
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+  background: #0d1523;
+}
+
+.finals-preview-details h4 {
+  margin: 0 0 .4rem;
+  color: var(--finals-accent);
+  font-size: .68rem;
+  letter-spacing: .045em;
+}
+
+.finals-preview-details > .finals-preview-path {
+  border-color: color-mix(in srgb, var(--finalist-color, var(--finals-accent)) 40%, #0d1523);
+  border-top: 2px solid var(--finalist-color, var(--finals-accent));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--finalist-color, var(--finals-accent)) 12%, #0d1523), #0d1523 65%);
+}
+
+.finals-preview-path h4 {
+  color: var(--finalist-color, var(--finals-accent));
+}
+
+.finals-preview-stats {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  justify-content: space-between;
+  column-gap: .25rem;
+  margin: .5rem 0 .65rem;
+  padding: .45rem .4rem;
+  border: 1px solid #ffffff20;
+  border-radius: 8px;
+  background: #0b1321;
+  font-variant-numeric: tabular-nums;
+}
+
+.finals-preview-stats dt {
+  color: var(--muted);
+  font-size: .57rem;
+  font-weight: 800;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.finals-preview-stats dd {
+  margin: .12rem 0 0;
+  color: var(--ink);
+  font-size: .75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.finals-preview-stats abbr {
+  text-decoration: none;
+}
+
+@media (max-width: 420px) {
+  .finals-preview-stats {
+    column-gap: .15rem;
+    padding-inline: .25rem;
+  }
+
+  .finals-preview-stats dt {
+    font-size: .5rem;
+  }
+
+  .finals-preview-stats dd {
+    font-size: .65rem;
+  }
+}
+
+.finals-preview-details p {
+  margin: .3rem 0 0;
+  color: var(--muted);
+}
+
+.finals-preview-details strong {
+  color: var(--ink);
+}
+
+@media (max-width: 375px) {
+  .finals-preview-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.finals-preview-history {
+  grid-column: 1 / -1;
+}
+
+.finals-preview-history ul {
+  margin: .55rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finals-preview-history li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .15rem .55rem;
+  padding: .3rem 0;
+  border-top: 1px solid #ffffff20;
+  color: var(--muted);
+}
+
+.finals-preview-history a {
+  color: var(--finals-accent);
+  text-decoration: underline;
+}
+
+.finals-history-sides {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .15rem .3rem;
+}
+
+.finals-preview-history .finals-history-winner {
+  color: #34e39a;
+}
+
+.finals-preview-history .finals-history-loser {
+  color: #ff6d82;
+}
+
+.finals-bye-list {
+  display: grid;
+  gap: .6rem;
+}
+
+.finals-bye-row {
+  display: grid;
+  grid-template-columns: 4.7rem minmax(0, 1fr);
+  align-items: center;
+  gap: .2rem .65rem;
+}
+
+.finals-bye-row + .finals-bye-row {
+  border-top: 1px solid var(--line);
+  padding-top: .6rem;
+}
+
+.finals-bye-place {
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+.finals-bye-teams,
+.finals-bye-team {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+
+.finals-bye-team {
+  flex-wrap: nowrap;
+  border: 0;
+  border-radius: 6px;
+  padding: .15rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.finals-bye-team .avatar {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+
+.finals-bye-row small {
+  grid-column: 2;
+  color: var(--muted);
+}
