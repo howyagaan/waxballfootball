@@ -1490,7 +1490,9 @@ function renderStandings(rosters, users) {
   const projectedResults = useProjection ? projectedResultsByRoster() : new Map();
   const displayedThroughWeek = useProjection ? currentData?.week || currentWeek : completedThroughCurrentSeasonWeek();
   const allPlay = allPlayRecords(currentData?.matchupsByWeek || {}, displayedThroughWeek);
-  const recentResults = recentResultsByRoster(currentData?.matchupsByWeek || {}, displayedThroughWeek);
+  const playoffStart = Number(currentData?.league?.settings?.playoff_week_start);
+  const recentResultsThrough = playoffStart > 0 ? Math.min(displayedThroughWeek, playoffStart - 1) : displayedThroughWeek;
+  const recentResults = recentResultsByRoster(currentData?.matchupsByWeek || {}, recentResultsThrough);
   const regularRanks = new Map(sortRosters(rosters, users).map((roster, index) => [Number(roster.roster_id), index + 1]));
   const clinches = PAGE === "current" && !isHistoricalCurrentPreview()
     ? standingsClinchStatus(rosters, users, currentData)
@@ -1569,10 +1571,11 @@ function projectedResultsByRoster() {
 function recentResultsByRoster(matchupsByWeek, throughWeek, limit = 5) {
   const results = new Map();
   for (let week = 1; week <= Number(throughWeek || 0); week += 1) {
-    const grouped = groupBy(matchupsByWeek[week] || [], (matchup) => matchup.matchup_id || matchup.roster_id);
+    const scheduled = (matchupsByWeek[week] || []).filter((matchup) => Number(matchup.matchup_id) > 0);
+    const grouped = groupBy(scheduled, (matchup) => Number(matchup.matchup_id));
     for (const pair of grouped.values()) {
       const [first, second] = pair;
-      if (!first || !second) continue;
+      if (pair.length !== 2 || Number(first.roster_id) === Number(second.roster_id)) continue;
       const firstId = Number(first.roster_id);
       const secondId = Number(second.roster_id);
       const firstScore = scoreFor(first);
