@@ -353,8 +353,10 @@ const FINALS_PREVIEW_PATHS = {
       seed: 3,
       record: "8–6",
       story: [
-        "Trav beat Blue by 52.02 in Week 9. Blue got his revenge in the quarters, winning 130.46–96.50. Call it an 86-point swing.",
-        "Havi blew him out in Week 10, too. Blue outscored him every week after that through the playoff opener. <strong>In this preview,</strong> he gets even with Havi and takes another crack at the title after losing last year’s final by 0.80.",
+        `Blue went ${finalsRankLink("Miles Blue", "allPlay", "93–61 in all-play")} this year, second only to Miles E. He led the league in scoring in <strong>Weeks 2, 7 and 8</strong>, then finished <strong>11th and 12th in Weeks 9 and 10</strong>. He scored 160.58 across those two weeks combined, just 8.14 more than he put up in Week 14 alone.`,
+        "Trav beat Blue by 52.02 in Week 9. Blue took the quarterfinal <strong>130.46–96.50</strong>, an 85.98-point swing. Havi blew him out in Week 10, too. Blue outscored him every week after that through the playoff opener and took him down in the semi-final.",
+        `Blue is ${finalsRankLink("Miles Blue", "record", "24–18")} all-time in the regular season, tied for the league lead with Erik and Miles E. He brings a ${finalsRankLink("Miles Blue", "playoffs", "4-2 playoff record")} into his second Championship final in a row.`,
+        `He put up the highest score of the week (${finalsRankLink("Miles Blue", "2025w16", "158.00")}) against Mosko in last year’s semifinal, then the second-highest of Week 17 (${finalsRankLink("Miles Blue", "2025w17", "139.92")}), losing the title to the highest-scorer Milo by just 0.80.`,
       ],
     },
     {
@@ -363,8 +365,10 @@ const FINALS_PREVIEW_PATHS = {
       seed: 5,
       record: "8–6",
       story: [
-        "Christian took care of Nic 131.54–102.60 in the quarters. Next up was No. 1 Miles E, who’d hung 145.68 on him in Week 9 and won by 53.02.",
-        "Christian’s been here before. He knocked out top-seeded Sam on his way to the 2024 title. <strong>In this preview,</strong> he pulls the same trick on Miles E.",
+        `Christian's all-play record was the ${finalsRankLink("Christian Engelhardt", "allPlay", "3rd-worst in the league")} this year, at <strong>71-83</strong>. He's the <strong>second manager with a losing all-play record</strong> to make the Championship final, after last year's champ Milo.`,
+        `Christian has a losing all-time record at <a class="finals-rank-link" href="#finals-rank-dialog" data-finals-rank="Christian Engelhardt" aria-haspopup="dialog">20-22</a>, despite making <strong>two Championship finals</strong>. One of the clutchiest players in Waxball, he holds a ${finalsRankLink("Christian Engelhardt", "playoffs", "6-1 all-time playoff record")}.`,
+        `He carries a ${finalsRankLink("Christian Engelhardt", "wins", "5-game win streak")} into his second Championship final, after <strong>winning the cup in 2024</strong>. In that year, he knocked out <strong>top-seeded Sam</strong> on his way to the 2024 title. He pulled the same trick on <strong>Miles</strong> this year.`,
+        "If he were to win, he'd become both the first manager to win two finals and the lowest-seeded manager to win a final.",
       ],
     },
   ],
@@ -385,8 +389,10 @@ const FINALS_PREVIEW_PATHS = {
       seed: 11,
       record: "5–9",
       story: [
-        "Sam dropped his last five regular-season games and took a Week 15 bye straight into his second Toilet Bowl in a row.",
-        "He won his first three meetings with Erik, but Erik finally got him 111.60–90.94 in Week 11. <strong>In this preview,</strong> Erik does it again and sends Sam to the final.",
+        `Sam had the league's ${finalsRankLink("Sam Labovitz", "allPlay", "worst all-play record")} this regular season at <strong>45-109</strong>.`,
+        `He carries a ${finalsRankLink("Sam Labovitz", "losses", "6-game losing streak")} into his <strong>first Toilet Bowl final</strong>, after <strong>winning the regular season in 2024</strong> and escaping in the first round of 2025's loser's bracket.`,
+        `Sam's ${finalsRankLink("Sam Labovitz", "high", "career high")} of <strong>166.12</strong> came in the Toilet Bowl last year.`,
+        "He won his first three meetings with Erik, but Erik finally got him <strong>111.60–90.94</strong> in Week 11 and then again in <strong>Week 16</strong> to send Sam to the final.",
       ],
     },
   ],
@@ -782,6 +788,13 @@ function init() {
     if (currentData) renderStandings(currentData.rosters, currentData.users);
   });
   document.addEventListener("click", (event) => {
+    const finalsRank = event.target.closest("[data-finals-rank]");
+    if (finalsRank) {
+      event.preventDefault();
+      showFinalsRanking(finalsRank.dataset.finalsRank, finalsRank.dataset.finalsStat || "record");
+      return;
+    }
+
     const standingsSortTarget = event.target.closest("[data-standings-sort]");
     if (standingsSortTarget) {
       const key = standingsSortTarget.dataset.standingsSort;
@@ -1932,7 +1945,125 @@ function isFinalsMode() {
   return date >= "2026-12-30" && date < "2027-01-06";
 }
 
-function finalsPreviewDetails(paths, rosters) {
+function finalsRankLink(manager, stat, label) {
+  return `<a class="finals-rank-link" href="#finals-rank-dialog" data-finals-rank="${escapeHtml(manager)}" data-finals-stat="${escapeHtml(stat)}" aria-haspopup="dialog">${escapeHtml(label)}</a>`;
+}
+
+function finalsRankingGames() {
+  const lastScored = Number(currentData?.league.settings?.last_scored_leg || 0);
+  const previewWeek = FINALS_PREVIEW && lastScored === 15 ? 16 : 0;
+  const games = mergeH2HGames(
+    window.WAXBALL_H2H_DATA?.matchups || [],
+    currentSeasonCompletedH2HGames(Math.min(16, Math.max(lastScored, previewWeek))),
+  );
+  return { games, provisional: Boolean(previewWeek && games.some((game) => game.season === 2026 && game.week === 16)) };
+}
+
+function finalsRankingBoard(stat) {
+  if (stat === "allPlay") {
+    const records = allPlayRecords(currentData.matchupsByWeek, 14);
+    const rows = currentData.rosters.flatMap((roster) => {
+      const record = records.get(Number(roster.roster_id));
+      if (!record) return [];
+      return [{ manager: ownerIdentityName(roster, currentData.users), value: record.wins + record.ties / 2, detail: formatAllPlayRecord(record) }];
+    });
+    return { title: "2026 Regular-Season All-Play", note: "Each team’s score compared with every other team each week.", rows };
+  }
+
+  const { games, provisional } = finalsRankingGames();
+  const week = /^2025w(16|17)$/.exec(stat);
+  if (week) {
+    const rows = games.filter((game) => game.season === 2025 && game.week === Number(week[1]))
+      .flatMap((game) => game.managers.map((manager, index) => {
+        const value = Number(game.scores[index]);
+        return { manager, value, detail: `${value.toFixed(2)} pts · ${game.stage}` };
+      }));
+    return { title: `2025 Week ${week[1]} Scores`, note: "Ranked among the matchups played that week.", rows };
+  }
+
+  const rowsByManager = new Map();
+  games.slice().sort((a, b) => a.season - b.season || a.week - b.week).forEach((game) => {
+    const regular = game.week <= 14 && game.stage === "Regular season";
+    const seasonStreak = stat === "wins" || stat === "losses";
+    if ((stat === "record" && !regular) || (stat === "playoffs" && regular) ||
+        (seasonStreak && game.season !== 2026)) return;
+    game.managers.forEach((manager, index) => {
+      const row = rowsByManager.get(manager) || { manager, wins: 0, losses: 0, ties: 0, streak: 0, high: -Infinity };
+      const points = Number(game.scores[index]);
+      const opposingPoints = Number(game.scores[1 - index]);
+      const result = Math.sign(points - opposingPoints);
+      row.wins += Number(result > 0);
+      row.losses += Number(result < 0);
+      row.ties += Number(result === 0);
+      row.streak = result && Math.sign(row.streak) === result ? row.streak + result : result;
+      if (points > row.high) {
+        row.high = points;
+        row.highGame = game;
+      }
+      rowsByManager.set(manager, row);
+    });
+  });
+  const throughWeek = provisional ? "Week 16 scores are provisional in this preview." : "";
+  const definitions = {
+    record: ["All-Time Regular-Season Record", "Ranked by winning percentage."],
+    playoffs: ["Career Postseason Record", ["Includes playoffs, Toilet Bowl and placement games.", throughWeek].filter(Boolean).join(" ")],
+    high: ["Career High Scores", ["Includes regular-season and postseason matchups.", throughWeek].filter(Boolean).join(" ")],
+    wins: ["Active Winning Streaks", ["Consecutive 2026 matchup wins. Byes are skipped.", throughWeek].filter(Boolean).join(" ")],
+    losses: ["Active Losing Streaks", ["Consecutive 2026 matchup losses. Byes are skipped.", throughWeek].filter(Boolean).join(" ")],
+  };
+  const [title, note] = definitions[stat];
+  const rows = [...rowsByManager.values()].flatMap((row) => {
+    if (stat === "high") {
+      return [{ manager: row.manager, value: row.high, detail: `${row.high.toFixed(2)} pts · ${row.highGame.season} Week ${row.highGame.week}` }];
+    }
+    if (stat === "wins" || stat === "losses") {
+      const value = stat === "wins" ? row.streak : -row.streak;
+      return value > 0
+        ? [{ manager: row.manager, value, detail: `${value} ${stat === "wins" ? (value === 1 ? "win" : "wins") : (value === 1 ? "loss" : "losses")}` }]
+        : [];
+    }
+    const value = (row.wins + row.ties / 2) / (row.wins + row.losses + row.ties);
+    return [{ manager: row.manager, value, detail: `${row.wins}–${row.losses}${row.ties ? `–${row.ties}` : ""} · ${(value * 100).toFixed(1)}%` }];
+  });
+  return { title, note, rows };
+}
+
+function showFinalsRanking(activeManager, stat) {
+  const dialog = document.querySelector("#finals-rank-dialog");
+  const { title, note, rows } = finalsRankingBoard(stat);
+  rows.sort((a, b) => b.value - a.value || a.manager.localeCompare(b.manager));
+  let rank = 0;
+  dialog.querySelector("h3").textContent = title;
+  dialog.querySelector(".manager-rank-note").textContent = note;
+  dialog.querySelector("ol").innerHTML = rows.map((row, index) => {
+    if (index === 0 || rows[index - 1].value !== row.value) rank = index + 1;
+    const color = window.waxballManagerColor?.(row.manager);
+    return `<li${row.manager === activeManager ? ' class="is-active"' : ""}>
+      <span${color ? ` style="color: ${escapeHtml(color)}"` : ""}>#${rank}</span>
+      <strong>${escapeHtml(row.manager)}</strong>
+      <em>${escapeHtml(row.detail)}</em>
+    </li>`;
+  }).join("");
+  dialog.showModal();
+  dialog.scrollTop = 0;
+}
+
+function finalsPath({ manager, name, seed, record, story }, roster) {
+  const color = window.waxballManagerColor?.(manager);
+  return `
+    <section class="finals-preview-path"${color ? ` style="--finalist-color: ${escapeHtml(color)}"` : ""}>
+      <h4>HOW ${escapeHtml(name.toUpperCase())} GOT HERE</h4>
+      <dl class="finals-preview-stats" aria-label="Regular-season stats">
+        <div><dt>Seed</dt><dd>No. ${seed}</dd></div>
+        <div><dt>Record</dt><dd>${escapeHtml(record)}</dd></div>
+        <div><dt><abbr title="Points for">PF</abbr></dt><dd>${points(roster, "fpts")}</dd></div>
+      </dl>
+      ${story.map((paragraph) => `<p>${paragraph}</p>`).join("")}
+    </section>
+  `;
+}
+
+function finalsMatchupDetails(paths, rosters, note) {
   const [first, second] = paths;
   const history = managerMatchupHistoryThrough(first.manager, second.manager, 2026, 16);
   const resultClass = (score, opponentScore) => {
@@ -1955,20 +2086,7 @@ function finalsPreviewDetails(paths, rosters) {
   }).join("");
   return `
     <div class="finals-preview-details">
-      ${paths.map(({ manager, name, seed, record, story }, index) => {
-        const color = window.waxballManagerColor?.(manager);
-        return `
-          <section class="finals-preview-path"${color ? ` style="--finalist-color: ${escapeHtml(color)}"` : ""}>
-            <h4>HOW ${escapeHtml(name.toUpperCase())} GOT HERE</h4>
-            <dl class="finals-preview-stats" aria-label="Regular-season stats">
-              <div><dt>Seed</dt><dd>No. ${seed}</dd></div>
-              <div><dt>Record</dt><dd>${escapeHtml(record)}</dd></div>
-              <div><dt><abbr title="Points for">PF</abbr></dt><dd>${points(rosters[index], "fpts")}</dd></div>
-            </dl>
-            ${story.map((paragraph) => `<p>${paragraph}</p>`).join("")}
-          </section>
-        `;
-      }).join("")}
+      ${paths.map((path, index) => finalsPath(path, rosters[index])).join("")}
       <section class="finals-preview-history">
         <h4>MATCHUP HISTORY</h4>
         <p class="finals-history-sides">
@@ -1979,6 +2097,7 @@ function finalsPreviewDetails(paths, rosters) {
         </p>
         <ul>${games}</ul>
         <a href="${rivalryPageUrl(first.manager, second.manager)}">Rivalry score ${rivalryScoreOutOf100(history)}/100</a>
+        ${note ? `<p class="finals-matchup-note">${escapeHtml(note)}</p>` : ""}
       </section>
     </div>
   `;
@@ -2003,11 +2122,23 @@ function renderFinalsSpotlight(data, events = []) {
   ];
 
   spotlight.querySelector("#finals-matchups").innerHTML = finals.map(({ key, icon, title, stakes }) => {
-    const paths = FINALS_PREVIEW ? FINALS_PREVIEW_PATHS[key] : null;
-    const previewPair = data && paths?.map(({ manager }) =>
+    const paths = FINALS_PREVIEW_PATHS[key];
+    const livePair = pairs.find((matchup) => matchup.finalBracket === key);
+    const pathRosters = data && (FINALS_PREVIEW || key === "championship") && paths.map(({ manager }) =>
       data.rosters.find((roster) => ownerIdentityName(roster, data.users) === manager));
-    const preview = previewPair?.every(Boolean);
-    const pair = preview ? previewPair : pairs.find((matchup) => matchup.finalBracket === key);
+    const hasPathRosters = Boolean(pathRosters && pathRosters.every(Boolean));
+    const liveChampionship = key === "championship" && hasPathRosters && pathRosters.every((roster) =>
+      livePair?.some((entry) => entry.roster_id === roster.roster_id));
+    const preview = FINALS_PREVIEW && hasPathRosters && !liveChampionship;
+    const showMatchupDetails = preview || liveChampionship;
+    const note = key === "championship"
+      ? "The first Championship final filled only by two men who've been here before. Blue was 0.80 points from his first title last year. Christian is chasing his second. They both finished 8–6 in 2026, but Blue scored 99.46 more points and won their Week 7 meeting by 45.72. Christian’s only win in the series came by 2.66 in 2024, the closest they’ve ever played. They've never met in the playoffs before."
+      : "";
+    const pair = preview ? pathRosters : livePair;
+    const samPath = FINALS_PREVIEW_PATHS.toilet.find(({ name }) => name === "Sam");
+    const samRoster = !preview && key === "toilet" && pair && data.rosters.find((roster) =>
+      pair.some((entry) => entry.roster_id === roster.roster_id) &&
+      ownerIdentityName(roster, data.users) === samPath.manager);
     const status = preview ? "Preview" : complete && pair?.every((entry) => entry.roster_id) ? "Final" : started ? "In progress" : "Upcoming";
     return `
       <section class="finals-card finals-card--${key}" aria-labelledby="finals-${key}-title">
@@ -2024,13 +2155,17 @@ function renderFinalsSpotlight(data, events = []) {
           forceScores: !preview && (complete || started),
           finalScores: !preview && complete,
           recapWeek: !preview && complete ? week : null,
-          hideHistory: preview,
-          hideScore: preview,
+          hideHistory: showMatchupDetails,
+          hideScore: preview || !(complete || started),
         }) : `<p class="finals-pending">${data ? "Awaiting the Week 17 bracket." : "Loading the Week 17 bracket…"}</p>`}
-        ${preview ? finalsPreviewDetails(paths, previewPair) : ""}
+        ${showMatchupDetails ? finalsMatchupDetails(paths, pathRosters, note) : samRoster
+          ? `<div class="finals-preview-details finals-single-path">${finalsPath(samPath, samRoster)}</div>`
+          : ""}
       </section>
     `;
   }).join("");
+  spotlight.querySelectorAll(".finals-preview-path p, .finals-matchup-note")
+    .forEach((paragraph) => window.waxballColorManagerNames?.(paragraph));
 }
 
 function renderMatchupGroups(groups, renderCard) {
@@ -3522,7 +3657,7 @@ function renderFeaturedFootballSchedule(events) {
       <h2>${escapeHtml(game.shortName)}</h2>
       <p>${escapeHtml([game.kickoff, game.broadcast, featured.status.type.state === "pre" ? "" : game.status].filter(Boolean).join(" · "))}</p>
     </div>
-    <details class="holiday-next-up"${wasExpanded?" open":""}>
+    ${games.length > 1 ? `<details class="holiday-next-up"${wasExpanded ? " open" : ""}>
       <summary>Next Up <span>${games.length} games</span></summary>
       <div class="holiday-days">${[...days].map(([date, slate]) => `
         <section>
@@ -3534,7 +3669,7 @@ function renderFeaturedFootballSchedule(events) {
             return `<li><strong>${escapeHtml(item.shortName)}</strong><span>${escapeHtml([timing, item.broadcast, state === "pre" ? "" : item.status].filter(Boolean).join(" · "))}</span></li>`;
           }).join("")}</ul>
         </section>`).join("")}</div>
-    </details>`;
+    </details>` : ""}`;
 }
 
 function detectFootballMode(events) {
@@ -4250,18 +4385,19 @@ function h2hGameKey(game) {
   ].join("||");
 }
 
-function currentSeasonCompletedH2HGames() {
+function currentSeasonCompletedH2HGames(throughWeek) {
   if (PAGE !== "current" || !currentData?.matchupsByWeek) return [];
-  const completedThrough = Math.max(
+  const completedThrough = throughWeek ?? Math.max(
     completedThroughCurrentSeasonWeek(),
     isTuesdayMode() ? latestScoredMatchupWeek() : 0,
   );
   return Object.entries(currentData.matchupsByWeek).flatMap(([week, matchups]) => {
     if (Number(week) > completedThrough) return [];
-    const grouped = groupBy(matchups, (matchup) => matchup.matchup_id || matchup.roster_id);
+    const scheduled = matchups.filter((matchup) => Number(matchup.matchup_id) > 0);
+    const grouped = groupBy(scheduled, (matchup) => Number(matchup.matchup_id));
     return Array.from(grouped.values()).flatMap((pair, index) => {
+      if (pair.length !== 2) return [];
       const [first, second] = pair;
-      if (!first || !second) return [];
       const firstScore = scoreFor(first);
       const secondScore = scoreFor(second);
       if (!firstScore && !secondScore) return [];

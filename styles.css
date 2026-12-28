@@ -7979,6 +7979,12 @@ footer {
   color: var(--matchup-manager-color, var(--ink));
 }
 
+.finals-card .team-copy .score {
+  display: block;
+  margin-top: .2rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .finals-card .team-copy .finals-manager {
   display: block;
   white-space: normal;
@@ -8114,7 +8120,8 @@ footer {
   }
 }
 
-.finals-preview-history {
+.finals-preview-history,
+.finals-single-path > .finals-preview-path {
   grid-column: 1 / -1;
 }
 
@@ -8205,4 +8212,40 @@ footer {
 .finals-bye-row small {
   grid-column: 2;
   color: var(--muted);
+}
+
+.finals-rank-link {
+  color: var(--finalist-color, var(--teal));
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.finals-rank-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(34rem, calc(100% - 2rem));
+  overscroll-behavior: contain;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.finals-rank-dialog::backdrop {
+  background: rgba(2, 6, 10, .68);
+}
+
+.finals-rank-dialog .manager-rank-list li {
+  grid-template-columns: 2rem minmax(0, 1fr);
+  padding-right: .65rem;
+  cursor: default;
+}
+
+
+.finals-preview-history .finals-matchup-note {
+  margin-top: .7rem;
+  padding-top: .65rem;
+  border-top: 1px solid var(--line);
 }

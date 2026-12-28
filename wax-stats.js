@@ -1,4 +1,5 @@
 (() => {
+  const { isPlacementGame, scoredPairs } = window.waxballCompetitiveMatchups;
   const data = window.WAXBALL_H2H_DATA || {};
   const managers = Array.isArray(data.managers) ? data.managers : [];
   const EPSILON = 0.005;
@@ -286,40 +287,52 @@
   async function fetchSleeperPlayerPprRows() {
     const players = await fetchJson("/players/nfl");
     const seasonRows = await Promise.all(SLEEPER_PLAYER_LEAGUES.map(async ({ season, leagueId }) => {
-      const [users, rosters, weeklyMatchups] = await Promise.all([
+      const [league, users, rosters, winners, losers, weeklyMatchups] = await Promise.all([
+        fetchOptionalJson(`/league/${leagueId}`, null),
         fetchOptionalJson(`/league/${leagueId}/users`, []),
         fetchOptionalJson(`/league/${leagueId}/rosters`, []),
+        fetchOptionalJson(`/league/${leagueId}/winners_bracket`, []),
+        fetchOptionalJson(`/league/${leagueId}/losers_bracket`, []),
         Promise.all(SLEEPER_WEEKS.map(async (week) => ({
           week,
           matchups: await fetchOptionalJson(`/league/${leagueId}/matchups/${week}`, []),
         }))),
       ]);
+      if (!league) return [];
+      const brackets = [{ games: winners, toiletBowl: false }, { games: losers, toiletBowl: true }];
+      const matchupsByWeek = Object.fromEntries(weeklyMatchups.map(({ week, matchups }) => [week, matchups]));
       const usersById = new Map(users.map((user) => [user.user_id, user]));
       const rostersById = new Map(rosters.map((roster) => [Number(roster.roster_id), roster]));
-      return weeklyMatchups.flatMap(({ week, matchups }) => matchups.flatMap((matchup) => {
-        const roster = rostersById.get(Number(matchup.roster_id));
-        const user = usersById.get(roster?.owner_id);
-        const manager = canonicalManagerName(user);
-        const team = teamName(user);
-        return Object.entries(matchup.players_points || {}).map(([playerId, points]) => {
-          const player = players[playerId] || {};
-          const position = player.position || "";
-          if (position === "DEF") return null;
-          const playerPoints = Number(points);
-          if (!Number.isFinite(playerPoints)) return null;
-          return {
-            manager,
-            team,
-            season,
-            week,
-            points: playerPoints,
-            playerName: player.full_name || player.search_full_name || playerId,
-            playerTeam: player.team || "FA",
-            position,
-            game: { season, week, stage: "Regular season" },
-          };
-        }).filter(Boolean);
-      }));
+      return weeklyMatchups.flatMap(({ week, matchups }) => {
+        const stages = new Map(scoredPairs(league, week, matchupsByWeek, brackets)
+          .flatMap(({ pair, stage }) => pair.map((row) => [Number(row.roster_id), stage])));
+        return matchups.flatMap((matchup) => {
+          const stage = stages.get(Number(matchup.roster_id));
+          if (Number(matchup.matchup_id) > 0 && !stage) return [];
+          const roster = rostersById.get(Number(matchup.roster_id));
+          const user = usersById.get(roster?.owner_id);
+          const manager = canonicalManagerName(user);
+          const team = teamName(user);
+          return Object.entries(matchup.players_points || {}).map(([playerId, points]) => {
+            const player = players[playerId] || {};
+            const position = player.position || "";
+            if (position === "DEF") return null;
+            const playerPoints = Number(points);
+            if (!Number.isFinite(playerPoints)) return null;
+            return {
+              manager,
+              team,
+              season,
+              week,
+              points: playerPoints,
+              playerName: player.full_name || player.search_full_name || playerId,
+              playerTeam: player.team || "FA",
+              position,
+              game: { season, week, stage: stage || "Bye" },
+            };
+          }).filter(Boolean);
+        });
+      });
     }));
     return seasonRows.flat();
   }
@@ -332,21 +345,27 @@
 
   async function loadCompletedSleeperMatchups() {
     try {
-      const [league, state, rosters, users] = await Promise.all([
+      const [league, state, rosters, users, winners, losers] = await Promise.all([
         fetchJson(`/league/${CURRENT_LEAGUE_ID}`),
         fetchJson("/state/nfl"),
         fetchJson(`/league/${CURRENT_LEAGUE_ID}/rosters`),
         fetchJson(`/league/${CURRENT_LEAGUE_ID}/users`),
+        fetchOptionalJson(`/league/${CURRENT_LEAGUE_ID}/winners_bracket`, []),
+        fetchOptionalJson(`/league/${CURRENT_LEAGUE_ID}/losers_bracket`, []),
       ]);
+      const brackets = [{ games: winners, toiletBowl: false }, { games: losers, toiletBowl: true }];
       const completedThrough = completedThroughWeek(league, state);
       const displayedWeek = Number(state?.display_week || state?.week || league?.settings?.leg || 1);
-      const fetchThrough = Math.max(completedThrough, isTuesdayRefresh() ? displayedWeek : 0);
+      const playoffStart = Number(league.settings?.playoff_week_start);
+      const showTuesdayWeek = isTuesdayRefresh() && (!playoffStart || displayedWeek < playoffStart);
+      const fetchThrough = Math.max(completedThrough, showTuesdayWeek ? displayedWeek : 0);
       if (fetchThrough < 1) return [];
       const weeks = Array.from({ length: Math.min(fetchThrough, 18) }, (_, index) => index + 1);
       const weekMatchups = await Promise.all(
         weeks.map(async (week) => [week, await fetchOptionalJson(`/league/${CURRENT_LEAGUE_ID}/matchups/${week}`, [])]),
       );
-      return weekMatchups.flatMap(([week, matchups]) => sleeperWeekToGames(league, rosters, users, week, matchups));
+      const matchupsByWeek = Object.fromEntries(weekMatchups);
+      return weeks.flatMap((week) => sleeperWeekToGames(league, rosters, users, week, matchupsByWeek, brackets));
     } catch (error) {
       return [];
     }
@@ -359,26 +378,26 @@
   }
 
   function completedThroughWeek(league, state) {
-    if (league?.status === "complete") return Number(league.settings?.last_scored_leg || league.settings?.leg || 18);
+    const lastScoredWeek = Number(league.settings?.last_scored_leg);
+    if (league.status === "complete") return lastScoredWeek || Number(league.settings?.leg || 18);
+    const playoffStart = Number(league.settings?.playoff_week_start);
+    if (playoffStart && lastScoredWeek >= playoffStart - 1) return lastScoredWeek;
     const previousWeek = Number(state?.previous_week || 0);
     const stateWeek = Number(state?.display_week || state?.week || 1);
     const leagueWeek = Number(league?.settings?.leg || stateWeek || 1);
     return Math.max(0, Math.min(18, Math.max(previousWeek, Math.min(stateWeek, leagueWeek) - 1)));
   }
 
-  function sleeperWeekToGames(league, rosters, users, week, matchups) {
-    const grouped = groupBy(matchups, (matchup) => matchup.matchup_id || matchup.roster_id);
-    return [...grouped.values()]
-      .filter((pair) => pair.length === 2)
-      .map((pair) => {
-        const [left, right] = pair;
+  function sleeperWeekToGames(league, rosters, users, week, matchupsByWeek, brackets) {
+    return scoredPairs(league, week, matchupsByWeek, brackets)
+      .map(({ pair: [left, right], stage }) => {
         const leftRoster = rosters.find((roster) => roster.roster_id === left.roster_id);
         const rightRoster = rosters.find((roster) => roster.roster_id === right.roster_id);
         return {
           id: `${league.season || 2026}-w${week}-m${left.matchup_id || left.roster_id}`,
           season: Number(league.season || 2026),
           week,
-          stage: "Regular season",
+          stage,
           managers: [ownerName(leftRoster, users), ownerName(rightRoster, users)],
           teams: [ownerTeamName(leftRoster, users), ownerTeamName(rightRoster, users)],
           scores: [matchupScore(left), matchupScore(right)],
@@ -407,7 +426,7 @@
       const key = gameKey(game);
       if (key) merged.set(key, game);
     });
-    return [...merged.values()];
+    return [...merged.values()].filter((game) => !isPlacementGame(game));
   }
 
   function gameKey(game) {
@@ -418,15 +437,6 @@
       Number(game.week || 0),
       ...gameManagers.map((manager) => String(manager || "").trim()).sort(),
     ].join("||");
-  }
-
-  function groupBy(items, keyFn) {
-    return items.reduce((groups, item) => {
-      const key = keyFn(item);
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(item);
-      return groups;
-    }, new Map());
   }
 
   function winnerIndex(game) {

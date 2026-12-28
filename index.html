@@ -30,7 +30,7 @@
     <meta name="twitter:image" content="https://waxballfootball.com/assets/social/waxball-preview-full.jpg" />
     <link rel="icon" href="https://sleepercdn.com/avatars/thumbs/d67df8318914ca45733a411d66cbc8dd" type="image/png" />
     <link rel="apple-touch-icon" href="https://sleepercdn.com/avatars/thumbs/d67df8318914ca45733a411d66cbc8dd" />
-    <link rel="stylesheet" href="./styles.css?v=20261230-finals-byes" />
+    <link rel="stylesheet" href="./styles.css?v=20261230-finals-stable-rankings" />
   </head>
   <body data-page="current">
     <header class="topbar">
@@ -239,6 +239,16 @@
       </div>
     </div>
 
+    <dialog id="finals-rank-dialog" class="manager-rank-dialog finals-rank-dialog" aria-labelledby="finals-rank-title">
+      <form method="dialog">
+        <button class="manager-rank-close" type="submit" aria-label="Close stat standings">×</button>
+      </form>
+      <p class="eyebrow">League Rank</p>
+      <h3 id="finals-rank-title"></h3>
+      <p class="manager-rank-note"></p>
+      <ol class="manager-rank-list"></ol>
+    </dialog>
+
     <footer>
       Waxball HQ <span aria-hidden="true">|</span> Sleeper league data and NFL
       context refresh while the page is open. <a href="./archive-2025.html">2025 Archive</a>
@@ -247,8 +257,8 @@
     </footer>
 
     <script src="./assets/data/h2h-data.js"></script>
-    <script src="./article-manager-colors.js?v=20261202-scorer-colors"></script>
+    <script src="./article-manager-colors.js?v=20261230-finals-colors"></script>
     <script src="./assets/data/articles-2026.js?v=20261222-week15"></script>
-    <script src="./app.js?v=20261230-finals-bye-preview"></script>
+    <script src="./app.js?v=20261230-christian-title-stakes"></script>
   </body>
 </html>

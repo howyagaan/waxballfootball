@@ -99,6 +99,8 @@
     return color ? `rgb(${color})` : null;
   };
 
+  window.waxballColorManagerNames = colorManagerNames;
+
   const article = document.querySelector(".wax-article-page");
   if (!article) return;
   colorManagerNames(article);

@@ -1,4 +1,5 @@
 (function () {
+  const { isPlacementGame, scoredPairs } = window.waxballCompetitiveMatchups;
   const data = window.WAXBALL_H2H_DATA || { managers: [], matchups: [] };
   const managers = [...data.managers].sort((a, b) => a.localeCompare(b));
   const API_BASE = "https://api.sleeper.app/v1";
@@ -214,26 +215,26 @@
     if (!rows.length) return null;
     const regularRows = rows.filter((row) => isRegular(row.game));
     const playoffRows = rows.filter((row) => !isRegular(row.game));
-    const total = rows.reduce((sum, row) => sum + row.points, 0);
-    const against = rows.reduce((sum, row) => sum + row.opponentPoints, 0);
+    const total = regularRows.reduce((sum, row) => sum + row.points, 0);
+    const against = regularRows.reduce((sum, row) => sum + row.opponentPoints, 0);
     const regularWins = regularRows.filter((row) => row.result === "W").length;
     const playoffWins = playoffRows.filter((row) => row.result === "W").length;
-    const high = rows.reduce((best, row) => !best || row.points > best.points ? row : best, null);
-    const low = rows.reduce((worst, row) => !worst || row.points < worst.points ? row : worst, null);
+    const high = regularRows.reduce((best, row) => !best || row.points > best.points ? row : best, null);
+    const low = regularRows.reduce((worst, row) => !worst || row.points < worst.points ? row : worst, null);
     const teams = [...new Set(rows.map((row) => row.team).filter(Boolean))];
 
     return {
       season,
-      games: rows.length,
-      wins: rows.filter((row) => row.result === "W").length,
-      losses: rows.filter((row) => row.result === "L").length,
+      games: regularRows.length,
+      wins: regularRows.filter((row) => row.result === "W").length,
+      losses: regularRows.filter((row) => row.result === "L").length,
       regularWins,
       regularLosses: regularRows.length - regularWins,
       playoffWins,
       playoffLosses: playoffRows.length - playoffWins,
       pf: total,
       pa: against,
-      average: total / rows.length,
+      average: regularRows.length ? total / regularRows.length : 0,
       regularFinish: regularFinishMaps.get(season)?.get(manager) || "--",
       finalFinish: FINAL_FINISH[season]?.[manager] || "--",
       high,
@@ -246,11 +247,12 @@
     const rows = managerRows(manager);
     const seasons = [...new Set(rows.map((row) => row.game.season))].sort();
     const summaries = seasons.map((season) => seasonSummary(manager, season)).filter(Boolean);
-    const wins = rows.filter((row) => row.result === "W").length;
-    const total = rows.reduce((sum, row) => sum + row.points, 0);
-    const against = rows.reduce((sum, row) => sum + row.opponentPoints, 0);
-    const high = rows.reduce((best, row) => !best || row.points > best.points ? row : best, null);
-    const low = rows.reduce((worst, row) => !worst || row.points < worst.points ? row : worst, null);
+    const regularRows = rows.filter((row) => isRegular(row.game));
+    const wins = regularRows.filter((row) => row.result === "W").length;
+    const total = regularRows.reduce((sum, row) => sum + row.points, 0);
+    const against = regularRows.reduce((sum, row) => sum + row.opponentPoints, 0);
+    const high = regularRows.reduce((best, row) => !best || row.points > best.points ? row : best, null);
+    const low = regularRows.reduce((worst, row) => !worst || row.points < worst.points ? row : worst, null);
     const playoffRows = rows.filter((row) => !isRegular(row.game));
     const playoffWins = playoffRows.filter((row) => row.result === "W").length;
 
@@ -258,12 +260,12 @@
       manager,
       initials: initials(manager),
       seasons: summaries,
-      games: rows.length,
+      games: regularRows.length,
       wins,
-      losses: rows.length - wins,
+      losses: regularRows.length - wins,
       pf: total,
       pa: against,
-      average: rows.length ? total / rows.length : 0,
+      average: regularRows.length ? total / regularRows.length : 0,
       playoffRecord: `${playoffWins}-${playoffRows.length - playoffWins}`,
       high,
       low,
@@ -336,7 +338,7 @@
     const averagePositions = averageStandingPositions();
     return {
       record: {
-        title: "All-Time Record",
+        title: "All-Time Regular-Season Record",
         rows: rankRows(profiles.map((profile) => ({
           manager: profile.manager,
           value: ratio(profile.wins, profile.games),
@@ -344,7 +346,7 @@
         }))),
       },
       average: {
-        title: "Average Score",
+        title: "Regular-Season Average Score",
         rows: rankRows(profiles.map((profile) => ({
           manager: profile.manager,
           value: profile.average,
@@ -352,7 +354,7 @@
         }))),
       },
       pf: {
-        title: "All-Time Points For",
+        title: "All-Time Regular-Season Points For",
         rows: rankRows(profiles.map((profile) => ({
           manager: profile.manager,
           value: profile.pf,
@@ -360,7 +362,7 @@
         }))),
       },
       pa: {
-        title: "All-Time Points Against",
+        title: "All-Time Regular-Season Points Against",
         rows: rankRows(profiles.map((profile) => ({
           manager: profile.manager,
           value: profile.pa,
@@ -368,7 +370,7 @@
         }))),
       },
       avgPa: {
-        title: "Average Points Against",
+        title: "Regular-Season Average Points Against",
         rows: rankRows(profiles.map((profile) => ({
           manager: profile.manager,
           value: profile.games ? profile.pa / profile.games : 0,
@@ -376,7 +378,7 @@
         }))),
       },
       pointDiff: {
-        title: "All-Time Point Difference",
+        title: "All-Time Regular-Season Point Differential",
         rows: rankRows(profiles.map((profile) => {
           const diff = profile.pf - profile.pa;
           return {
@@ -408,7 +410,7 @@
         })), "asc"),
       },
       high: {
-        title: "Highest Personal Score",
+        title: "Highest Regular-Season Score",
         rows: rankRows(profiles.map((profile) => ({
           manager: profile.manager,
           value: profile.high?.points || 0,
@@ -416,7 +418,7 @@
         }))),
       },
       low: {
-        title: "Lowest Personal Score",
+        title: "Lowest Regular-Season Score",
         rows: rankRows(profiles.map((profile) => ({
           manager: profile.manager,
           value: profile.low?.points || 0,
@@ -497,7 +499,7 @@
           </div>
           <button class="share-capture-button manager-profile-share" type="button" data-share-capture data-share-title="${escapeHtml(profile.manager)} - Manager Database">Share</button>
         </header>
-        <p class="manager-rank-hint">Click Rank for full standings</p>
+        <p class="manager-rank-hint">Regular-season stats · Click Rank for full standings</p>
         <section class="manager-stat-strip" aria-label="${escapeHtml(manager)} all-time stats">
           ${statCard("All-time record", `${profile.wins}-${profile.losses}`, leaderboards, "record", manager)}
           ${statCard("Average score", pts(profile.average), leaderboards, "average", manager)}
@@ -598,21 +600,27 @@
 
   async function loadCompletedSleeperMatchups() {
     try {
-      const [league, state, rosters, users] = await Promise.all([
+      const [league, state, rosters, users, winners, losers] = await Promise.all([
         fetchJson(`/league/${CURRENT_LEAGUE_ID}`),
         fetchJson("/state/nfl"),
         fetchJson(`/league/${CURRENT_LEAGUE_ID}/rosters`),
         fetchJson(`/league/${CURRENT_LEAGUE_ID}/users`),
+        fetchOptionalJson(`/league/${CURRENT_LEAGUE_ID}/winners_bracket`, []),
+        fetchOptionalJson(`/league/${CURRENT_LEAGUE_ID}/losers_bracket`, []),
       ]);
+      const brackets = [{ games: winners, toiletBowl: false }, { games: losers, toiletBowl: true }];
       const completedThrough = completedThroughWeek(league, state);
       const displayedWeek = Number(state?.display_week || state?.week || league?.settings?.leg || 1);
-      const fetchThrough = Math.max(completedThrough, isTuesdayRefresh() ? displayedWeek : 0);
+      const playoffStart = Number(league.settings?.playoff_week_start);
+      const showTuesdayWeek = isTuesdayRefresh() && (!playoffStart || displayedWeek < playoffStart);
+      const fetchThrough = Math.max(completedThrough, showTuesdayWeek ? displayedWeek : 0);
       if (fetchThrough < 1) return [];
       const weeks = Array.from({ length: Math.min(fetchThrough, 18) }, (_, index) => index + 1);
       const weekMatchups = await Promise.all(
         weeks.map(async (week) => [week, await fetchOptionalJson(`/league/${CURRENT_LEAGUE_ID}/matchups/${week}`, [])]),
       );
-      return weekMatchups.flatMap(([week, weeklyMatchups]) => sleeperWeekToGames(league, rosters, users, week, weeklyMatchups));
+      const matchupsByWeek = Object.fromEntries(weekMatchups);
+      return weeks.flatMap((week) => sleeperWeekToGames(league, rosters, users, week, matchupsByWeek, brackets));
     } catch (error) {
       return [];
     }
@@ -639,26 +647,26 @@
   }
 
   function completedThroughWeek(league, state) {
-    if (league?.status === "complete") return Number(league.settings?.last_scored_leg || league.settings?.leg || 18);
+    const lastScoredWeek = Number(league.settings?.last_scored_leg);
+    if (league.status === "complete") return lastScoredWeek || Number(league.settings?.leg || 18);
+    const playoffStart = Number(league.settings?.playoff_week_start);
+    if (playoffStart && lastScoredWeek >= playoffStart - 1) return lastScoredWeek;
     const previousWeek = Number(state?.previous_week || 0);
     const stateWeek = Number(state?.display_week || state?.week || 1);
     const leagueWeek = Number(league?.settings?.leg || stateWeek || 1);
     return Math.max(0, Math.min(18, Math.max(previousWeek, Math.min(stateWeek, leagueWeek) - 1)));
   }
 
-  function sleeperWeekToGames(league, rosters, users, week, weeklyMatchups) {
-    const grouped = groupBy(weeklyMatchups, (matchup) => matchup.matchup_id || matchup.roster_id);
-    return [...grouped.values()]
-      .filter((pair) => pair.length === 2)
-      .map((pair) => {
-        const [left, right] = pair;
+  function sleeperWeekToGames(league, rosters, users, week, matchupsByWeek, brackets) {
+    return scoredPairs(league, week, matchupsByWeek, brackets)
+      .map(({ pair: [left, right], stage }) => {
         const leftRoster = rosters.find((roster) => roster.roster_id === left.roster_id);
         const rightRoster = rosters.find((roster) => roster.roster_id === right.roster_id);
         return {
           id: `${league.season || 2026}-w${week}-m${left.matchup_id || left.roster_id}`,
           season: Number(league.season || 2026),
           week,
-          stage: "Regular season",
+          stage,
           managers: [ownerName(leftRoster, users), ownerName(rightRoster, users)],
           teams: [ownerTeamName(leftRoster, users), ownerTeamName(rightRoster, users)],
           scores: [matchupScore(left), matchupScore(right)],
@@ -687,7 +695,7 @@
       const key = gameKey(game);
       if (key) merged.set(key, game);
     });
-    return [...merged.values()];
+    return [...merged.values()].filter((game) => !isPlacementGame(game));
   }
 
   function gameKey(game) {
@@ -698,15 +706,6 @@
       Number(game.week || 0),
       ...gameManagers.map((manager) => String(manager || "").trim()).sort(),
     ].join("||");
-  }
-
-  function groupBy(items, keyFn) {
-    return items.reduce((groups, item) => {
-      const key = keyFn(item);
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(item);
-      return groups;
-    }, new Map());
   }
 
   renderBubbles();
