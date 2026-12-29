@@ -356,7 +356,7 @@ const FINALS_PREVIEW_PATHS = {
         `Blue went ${finalsRankLink("Miles Blue", "allPlay", "93–61 in all-play")} this year, second only to Miles E. He led the league in scoring in <strong>Weeks 2, 7 and 8</strong>, then finished <strong>11th and 12th in Weeks 9 and 10</strong>. He scored 160.58 across those two weeks combined, just 8.14 more than he put up in Week 14 alone.`,
         "Trav beat Blue by 52.02 in Week 9. Blue took the quarterfinal <strong>130.46–96.50</strong>, an 85.98-point swing. Havi blew him out in Week 10, too. Blue outscored him every week after that through the playoff opener and took him down in the semi-final.",
         `Blue is ${finalsRankLink("Miles Blue", "record", "24–18")} all-time in the regular season, tied for the league lead with Erik and Miles E. He brings a ${finalsRankLink("Miles Blue", "playoffs", "4-2 playoff record")} into his second Championship final in a row.`,
-        `He put up the highest score of the week (${finalsRankLink("Miles Blue", "2025w16", "158.00")}) against Mosko in last year’s semifinal, then the second-highest of Week 17 (${finalsRankLink("Miles Blue", "2025w17", "139.92")}), losing the title to the highest-scorer Milo by just 0.80.`,
+        `He put up the highest score of the week (${finalsRankLink("Miles Blue", "2025w16", "158.00")}) against Mosko in last year’s semifinal, then the second-highest of Week 17 (${finalsRankLink("Miles Blue", "2025w17", "139.12")}), losing the title to the highest-scorer Milo by just 0.80.`,
       ],
     },
     {
@@ -374,13 +374,14 @@ const FINALS_PREVIEW_PATHS = {
   ],
   toilet: [
     {
-      manager: "Paul Legallet",
-      name: "Paul",
-      seed: 12,
-      record: "4–10",
+      manager: "Jacob Moskovitz",
+      name: "Mosko",
+      seed: 9,
+      record: "6–8",
       story: [
-        "Paul went from first in the regular season last year to dead last this year. That got him a Week 15 bye and a date with Mosko, who’d already beaten him 111.94–97.80 in Week 5.",
-        "<strong>In this preview,</strong> Mosko gets him again. Paul has one game left to avoid becoming the first manager to finish last in the regular season and get waxed in the same year.",
+        `Mosko went ${finalsRankLink("Jacob Moskovitz", "allPlay", "49–105 in all-play")}, ahead of only Sam, and scored the fewest points in the regular season. He put up <strong>134.30</strong> in the Toilet Bowl opener, but Will scored <strong>152.66</strong> to escape.`,
+        "Mosko beat Paul in Week 5, but Paul took the rematch <strong>117.32–99.80</strong>, a game Mosko would have won with a fully optimized lineup.",
+        "Mosko has one more shot to avoid becoming Waxball’s first two-time wax recipient. He lost the 2024 Toilet Bowl final to Havi and finished the 2025 season on the podium in 3rd.",
       ],
     },
     {
@@ -1942,7 +1943,7 @@ function weeklySlatePairs(matchups, week, data) {
 function isFinalsMode() {
   if (PAGE !== "current" || PRESENTATION_PREVIEW || isHistoricalCurrentPreview()) return false;
   const date = easternDateKey();
-  return date >= "2026-12-30" && date < "2027-01-06";
+  return date >= "2026-12-29" && date < "2027-01-06";
 }
 
 function finalsRankLink(manager, stat, label) {
@@ -2124,16 +2125,17 @@ function renderFinalsSpotlight(data, events = []) {
   spotlight.querySelector("#finals-matchups").innerHTML = finals.map(({ key, icon, title, stakes }) => {
     const paths = FINALS_PREVIEW_PATHS[key];
     const livePair = pairs.find((matchup) => matchup.finalBracket === key);
-    const pathRosters = data && (FINALS_PREVIEW || key === "championship") && paths.map(({ manager }) =>
+    const pathRosters = data && paths.map(({ manager }) =>
       data.rosters.find((roster) => ownerIdentityName(roster, data.users) === manager));
     const hasPathRosters = Boolean(pathRosters && pathRosters.every(Boolean));
-    const liveChampionship = key === "championship" && hasPathRosters && pathRosters.every((roster) =>
+    const liveFinal = hasPathRosters && pathRosters.every((roster) =>
       livePair?.some((entry) => entry.roster_id === roster.roster_id));
-    const preview = FINALS_PREVIEW && hasPathRosters && !liveChampionship;
-    const showMatchupDetails = preview || liveChampionship;
+    const bracketPending = !livePair?.every((entry) => entry.roster_id);
+    const preview = hasPathRosters && !liveFinal && (FINALS_PREVIEW || (bracketPending && !complete && !started));
+    const showMatchupDetails = preview || liveFinal;
     const note = key === "championship"
       ? "The first Championship final filled only by two men who've been here before. Blue was 0.80 points from his first title last year. Christian is chasing his second. They both finished 8–6 in 2026, but Blue scored 99.46 more points and won their Week 7 meeting by 45.72. Christian’s only win in the series came by 2.66 in 2024, the closest they’ve ever played. They've never met in the playoffs before."
-      : "";
+      : "Sam won their Week 9 meeting by 41.46, but Mosko outscored him by 18.20 in the semifinals. They had the two lowest regular-season points totals, separated by just 9.12. Sam is trying to avoid his first wax, and Mosko is trying to avoid his second.";
     const pair = preview ? pathRosters : livePair;
     const samPath = FINALS_PREVIEW_PATHS.toilet.find(({ name }) => name === "Sam");
     const samRoster = !preview && key === "toilet" && pair && data.rosters.find((roster) =>
@@ -2152,6 +2154,7 @@ function renderFinalsSpotlight(data, events = []) {
         </header>
         ${pair ? matchupCard(pair, data.rosters, data.users, {
           showManager: true,
+          linkToManager: true,
           forceScores: !preview && (complete || started),
           finalScores: !preview && complete,
           recapWeek: !preview && complete ? week : null,
@@ -3896,15 +3899,21 @@ function renderHeroMode(mode) {
   }
 }
 
+function managerDatabaseHref(manager) {
+  if (!manager || manager === "Sleeper owner") return "";
+  const slug = manager.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return slug ? `./managers.html#${slug}` : "";
+}
+
 function renderSnapshotManager(element, manager) {
-  const slug = manager?.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  if (!slug || manager === "Sleeper owner") {
+  const href = managerDatabaseHref(manager);
+  if (!href) {
     element.textContent = manager || "--";
     return;
   }
 
   const link = document.createElement("a");
-  link.href = `./managers.html#${slug}`;
+  link.href = href;
   link.textContent = manager;
   const color = window.waxballManagerColor?.(manager);
   if (color) link.style.color = color;
@@ -5359,15 +5368,21 @@ function matchupTeam(matchup, rosters, users, leads, side = "", options = {}) {
   const selectedResult = isSelected && options.finalScores && !options.tied
     ? leads ? "selected-win" : "selected-loss"
     : "";
+  const managerHref = options.linkToManager ? managerDatabaseHref(manager) : "";
+  const team = roster ? teamName(roster, users) : `Roster ${matchup.roster_id}`;
+  const tag = managerHref ? "a" : "button";
+  const target = managerHref
+    ? `href="${escapeHtml(managerHref)}" aria-label="Open ${escapeHtml(manager)} in the Manager Database"`
+    : `type="button" data-roster-link="${escapeHtml(matchup.roster_id)}" aria-label="Open ${escapeHtml(team)} team page"`;
   return `
-    <button class="matchup-team ${side} ${resultState} ${selectedResult}"${managerStyle} type="button" data-roster-link="${escapeHtml(matchup.roster_id)}" aria-label="Open ${escapeHtml(roster ? teamName(roster, users) : `Roster ${matchup.roster_id}`)} team page">
+    <${tag} class="matchup-team ${side} ${resultState} ${selectedResult}"${managerStyle} ${target}>
       ${avatar(roster, users)}
       <div class="team-copy">
-        <strong>${escapeHtml(roster ? teamName(roster, users) : `Roster ${matchup.roster_id}`)}</strong>
+        <strong>${escapeHtml(team)}</strong>
         ${manager ? `<span class="finals-manager">${escapeHtml(manager)}</span>` : ""}
         ${options.hideScore ? "" : `<span class="score ${leads ? "leads" : ""}">${escapeHtml(scoreLabel)}</span>`}
       </div>
-    </button>
+    </${tag}>
   `;
 }
 

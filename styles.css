@@ -7993,13 +7993,14 @@ footer {
   font-size: .72rem;
 }
 
-.finals-card .matchup-team[data-roster-link] {
+.finals-card .matchup-team:is([data-roster-link], [href]) {
+  text-decoration: none;
   --finalist-portrait-size: clamp(3.75rem, 18vw, 6.5rem);
   gap: .6rem;
   padding: clamp(.5rem, 2.4vw, 1rem) 0;
 }
 
-.finals-card .matchup-team[data-roster-link] .avatar {
+.finals-card .matchup-team:is([data-roster-link], [href]) .avatar {
   width: min(100%, var(--finalist-portrait-size));
   height: auto;
   aspect-ratio: 1;
@@ -8007,11 +8008,11 @@ footer {
   box-shadow: 0 0 0 4px #ffffff0c;
 }
 
-.finals-card .matchup-team[data-roster-link] .team-copy strong {
+.finals-card .matchup-team:is([data-roster-link], [href]) .team-copy strong {
   white-space: normal;
 }
 
-.finals-card .matchup-row:has(> .matchup-team[data-roster-link]) .versus {
+.finals-card .matchup-row:has(> .matchup-team:is([data-roster-link], [href])) .versus {
   display: grid;
   place-items: center;
   width: 2rem;
